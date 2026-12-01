@@ -193,7 +193,7 @@ impl App {
         };
         let tech = self.tech_of(idx).unwrap_or_default();
         let surround = cfg.surround(&tech, false);
-        let page_on = (0..self.displays.len()).find(|&i| i != idx);
+        let page_on = self.window_screen(idx);
         let mut stage = Stage {
             idx,
             surround,
@@ -257,20 +257,30 @@ impl App {
             .and_then(|i| self.displays.get(i))
             .map(|d| desktop_rect(&d.d));
         if let Some(to) = other
-            && stage_os::own_window_off(crate::PRODUCT_NAME, desktop_rect(&measured.d), to)
+            && stage_os::own_window_off(crate::PRODUCT_NAME, Some(desktop_rect(&measured.d)), to)
         {
             self.ctx.request_repaint();
         }
     }
 
-    /// The screen the window goes to while screen `idx` is worked on: the main one when that is free, else the
-    /// first other one. None with one screen.
-    fn window_screen(&self, idx: usize) -> Option<usize> {
+    /// The screen the window is on while screen `idx` is worked on: the one it really is on now when that is not
+    /// `idx` (asked of the system, so a cover is never put over the window), else the main screen when that is free,
+    /// else the first other one. None with one screen.
+    pub(super) fn window_screen(&self, idx: usize) -> Option<usize> {
+        if let Some((x, y)) = stage_os::own_window_centre(crate::PRODUCT_NAME)
+            && let Some(i) = self.displays.iter().position(|d| {
+                let r = desktop_rect(&d.d);
+                x >= r[0] && x < r[2] && y >= r[1] && y < r[3]
+            })
+            && i != idx
+        {
+            return Some(i);
+        }
         self.displays
             .iter()
             .enumerate()
             .filter(|(i, _)| *i != idx)
-            .max_by_key(|(_, d)| d.d.primary)
+            .max_by_key(|(i, d)| (d.d.primary, std::cmp::Reverse(*i)))
             .map(|(i, _)| i)
     }
 
@@ -291,6 +301,32 @@ impl App {
             if let Ok(c) = cover_window::Cover::open(screen_area(&d.d), Scene::default()) {
                 self.dark_covers.push(c);
             }
+        }
+        // The hang step shows where the meter goes first; its cover comes when the reading starts.
+        if self.pos.step != "hang" {
+            self.cover_measured(idx);
+        }
+    }
+
+    /// Black over the screen being read, above the taskbar and anything else on it, with a hole in the middle
+    /// where the colour tool draws its patch. Goes with the other covers when the step is left.
+    pub(super) fn cover_measured(&mut self, idx: usize) {
+        if self.shot.is_some() || self.stage.is_some() {
+            return;
+        }
+        let (Some(d), Ok(cfg)) = (self.displays.get(idx), measuring::config()) else {
+            return;
+        };
+        let d = &d.d;
+        let patch = cfg.patch_px(d.height, crate::argyll::PATCH_CENTRE.2);
+        let half = (cfg.keep_out_px(patch, d.width, edid_width_cm(d)) / 2.0) as i32;
+        let (cx, cy) = (d.width as i32 / 2, d.height as i32 / 2);
+        let scene = Scene {
+            hole: Some([cx - half, cy - half, cx + half, cy + half]),
+            ..Scene::default()
+        };
+        if let Ok(c) = cover_window::Cover::open(screen_area(d), scene) {
+            self.dark_covers.push(c);
         }
     }
 
@@ -314,22 +350,11 @@ impl App {
         stage.os.clip = Some(to);
         let _ = stage.os.save(&stage.run_dir);
         stage_os::confine_pointer(to);
-        // The window goes to the measuring screen and fills it.
-        let d = &page_d.d;
-        let primary = self
-            .displays
-            .iter()
-            .find(|d| d.d.primary)
-            .map_or(1.0, |d| d.d.scale_or_1());
-        let at = if cfg!(target_os = "macos") {
-            pos2(d.x as f32, d.y as f32)
-        } else {
-            pos2(d.x as f32 / primary, d.y as f32 / primary)
-        };
+        // The window goes to the measuring screen (moved by the system itself, in desktop pixels: a maximised
+        // window ignores a position sent through the window library) and fills it.
+        stage_os::own_window_off(crate::PRODUCT_NAME, None, to);
         // Maximised without a frame rather than full screen: a full-screen drawn window is what graphics drivers' game
         // overlays announce themselves on.
-        self.ctx
-            .send_viewport_cmd(ViewportCommand::OuterPosition(at));
         self.ctx
             .send_viewport_cmd(ViewportCommand::Decorations(false));
         self.ctx.send_viewport_cmd(ViewportCommand::Maximized(true));

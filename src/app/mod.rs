@@ -2063,6 +2063,8 @@ impl App {
                     let unit = self.unit(i);
                     let pipe = self.pipe.clone();
                     self.displays[i].error = None;
+                    // The reading starts: black over the rest of this screen, taskbar included.
+                    self.cover_measured(i);
                     self.spawn(Request::Before(unit, pipe));
                 }
             }

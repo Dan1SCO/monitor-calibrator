@@ -302,3 +302,26 @@ The build of section 6 ran on the Samsung with the colorimeter. What the stick's
   a screen is finished with nobody in the room.
 
 Built, linted, tests pass, `flow-check` passes. Not yet run in the window when this was written.
+
+## 9. Fourth commit (about 22:35): the cover went over the app's own screen; the taskbar on the measured screen
+
+The owner's second run reached the measure step in automatic mode. After the colorimeter was lined up the program's
+window could not be seen, and the taskbar still showed on the Samsung.
+
+- **Cause of the hidden window:** two pieces of code each guessed which screen the window was on. The reading steps
+  had moved and maximised it on one screen (the last of the two H24T27); the measuring run (`Stage`) assumed the
+  first other screen, tried to move the maximised window there through the window library (which did nothing), and
+  put its black cover over the screen the window was really on. Now `App::window_screen` asks the system where the
+  window is (`stage_os::own_window_centre`), the run uses that screen as its page (`page_on`), and a move is done by
+  the system itself (`stage_os::own_window_off` with `from = None`), not through `ViewportCommand::OuterPosition`.
+- **Taskbar on the measured screen:** in the reading steps the measured screen had no cover of the kit's, only the
+  colour tool's own black fill, which the taskbar sits above. `App::cover_measured` now puts the topmost black
+  cover with a hole for the patch on it, in the reading steps and from the moment the hang step's reading starts.
+- **Not done, and why:** the owner expected the main display to be switched so notification pop-ups cannot land on
+  the measured screen. Nothing changes the Windows main display. It is a system-wide change (icons, the taskbar and
+  every program's windows move) and was never built. Pop-ups appear at a corner of the main screen, the patch is in
+  the middle, so they do not cover it; they do add light at the edge of an OLED. If wanted, the safe way is Windows'
+  "Do not disturb", through the safe-change engine.
+
+Built, linted, tests pass. The app was reopened with this build; no measuring run had been made with it when this
+was written.

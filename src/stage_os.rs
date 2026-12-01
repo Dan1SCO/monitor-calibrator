@@ -121,10 +121,61 @@ pub fn front_and_at(x: i32, y: i32, screen: Rect) -> Option<(String, String)> {
     }
 }
 
-/// Move this program's own main window (found by its title) off the screen `from` to the middle of `to` (each in
-/// desktop pixels), keeping its size where it fits, so that nothing the kit or the colour tool draws on `from` can
-/// cover it. True when a window was moved. Windows only; elsewhere the window stays.
-pub fn own_window_off(title: &str, from: Rect, to: Rect) -> bool {
+/// The middle of this program's own main window (found by its title) in desktop pixels; None when it cannot be
+/// told (not Windows, or the window is minimised).
+pub fn own_window_centre(title: &str) -> Option<(i32, i32)> {
+    #[cfg(windows)]
+    {
+        use windows::{
+            Win32::{
+                Foundation::{HWND, LPARAM, RECT},
+                UI::WindowsAndMessaging::*,
+            },
+            core::BOOL,
+        };
+        let mut all: Vec<isize> = Vec::new();
+        unsafe extern "system" fn each(h: HWND, l: LPARAM) -> BOOL {
+            // SAFETY: `l` is the address of the Vec passed below, alive for the whole enumeration.
+            let v = unsafe { &mut *(l.0 as *mut Vec<isize>) };
+            v.push(h.0 as isize);
+            BOOL(1)
+        }
+        // SAFETY: the callback only pushes into the Vec whose address is passed.
+        let _ = unsafe { EnumWindows(Some(each), LPARAM(&raw mut all as isize)) };
+        let me = std::process::id();
+        for h in all {
+            let hwnd = HWND(h as *mut _);
+            // SAFETY: plain queries on a window of this process.
+            unsafe {
+                let mut pid = 0u32;
+                GetWindowThreadProcessId(hwnd, Some(&mut pid));
+                if pid != me || !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
+                    continue;
+                }
+                let mut text = [0u16; 128];
+                let n = GetWindowTextW(hwnd, &mut text) as usize;
+                if String::from_utf16_lossy(&text[..n]) != title {
+                    continue;
+                }
+                let mut r = RECT::default();
+                if GetWindowRect(hwnd, &mut r).is_ok() {
+                    return Some(((r.left + r.right) / 2, (r.top + r.bottom) / 2));
+                }
+            }
+        }
+        None
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = title;
+        None
+    }
+}
+
+/// Move this program's own main window (found by its title) to the middle of `to` (desktop pixels), keeping its
+/// size where it fits: only when it is on the screen `from`, or wherever it is when `from` is None. A window already
+/// on `to` is left alone. True when a window was moved. Windows only; elsewhere the window stays.
+pub fn own_window_off(title: &str, from: Option<Rect>, to: Rect) -> bool {
     #[cfg(windows)]
     {
         use windows::{
@@ -164,7 +215,13 @@ pub fn own_window_off(title: &str, from: Rect, to: Rect) -> bool {
                     continue;
                 }
                 let (cx, cy) = ((r.left + r.right) / 2, (r.top + r.bottom) / 2);
-                if cx < from[0] || cx >= from[2] || cy < from[1] || cy >= from[3] {
+                if let Some(from) = from
+                    && (cx < from[0] || cx >= from[2] || cy < from[1] || cy >= from[3])
+                {
+                    continue;
+                }
+                // Already there: leave it as it is (maximised or not).
+                if cx >= to[0] && cx < to[2] && cy >= to[1] && cy < to[3] {
                     continue;
                 }
                 if IsZoomed(hwnd).as_bool() {
