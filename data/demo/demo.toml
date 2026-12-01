@@ -30,6 +30,14 @@ profile = "PG27AQN sRGB BT.1886"
 goal_nits = 127.6
 notes = ["Brightness was matched to the MSI next to it: 127.6 cd/m2."]
 before_note = "Before is the monitor's out-of-box settings set again for this check, with no calibration curve loaded."
+# DDC read back in colour-check\ddc-before-state.txt and ddc-restored.txt. 0x14 read 11 (User) in both, so no
+# colour temperature change is claimed. Gamma is MCCS 0x72: high byte = gamma x 100 - 100 (0x78 = 2.2, 0x8C = 2.4).
+changes = [
+  { what = "Brightness", old = "250", new = "104" },
+  { what = "Green", old = "100", new = "97" },
+  { what = "Blue", old = "100", new = "94" },
+  { what = "Gamma", old = "2.2", new = "2.4" },
+]
 
 [[screen]]
 file = "rog-pg27aqn-live-check"
@@ -39,11 +47,3 @@ target = "dark-room"
 # patches. Its white (128.2 cd/m2, xy 0.3131,0.3299) matches colour-check\after.ti3 (128.3, 0.3132,0.3300).
 before = "rog-pg27aqn-live-check.ti3"
 goal_nits = 127.6
-# DDC read back in colour-check\ddc-before-state.txt and ddc-restored.txt. 0x14 read 11 (User) in both, so no
-# colour temperature change is claimed. Gamma is MCCS 0x72: high byte = gamma x 100 - 100 (0x78 = 2.2, 0x8C = 2.4).
-changes = [
-  { what = "Brightness", old = "250", new = "104" },
-  { what = "Green", old = "100", new = "97" },
-  { what = "Blue", old = "100", new = "94" },
-  { what = "Gamma", old = "2.2", new = "2.4" },
-]

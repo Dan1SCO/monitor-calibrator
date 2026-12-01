@@ -45,6 +45,15 @@ Minor edge cases and later work, found while building the wizard.
   other screen" switch (off by default) leaves them as they are and the report says so; the stray-light check reads
   black with the other screens dark and as they are, and above a data threshold says calmly "Light from your other
   screen is reaching this one" (lamps, windows and bias lights in the same check and sentence).
+- PR 2 also, Refine: one button on the finish screen and in Check this screen when the score is under the ceiling;
+  repeats measure, correct, measure on the residual (as `screen-lab\calibration\refine-srgb.ps1`: the grey ramp read
+  through the current curve, the residual folded into the curve, `iccvcgt -i`, loader paused), a pass at a time, one
+  line per pass ("pass 2: 0.42 to 0.31"), the best pass kept, time stated up front. It stops when a pass no longer
+  beats the noise floor measured at the start (white, mid grey and near black read several times, plus the screen's
+  drift, never below the meter model's published limits in data); inside it the report says "As accurate as this
+  meter can measure" with that ceiling ("98, the most this meter can confirm on this screen"), never a claimed 100,
+  and names what refining cannot reach (saturated colours need colour-managed apps or a LUT; black and contrast are the
+  panel's). "What we did" from the settings difference of the export and compare model (PR 3).
 - PR 2 also, one screen: a tiny progress track at the edge farthest from the meter, a constant-light marker moving
   along a fixed dim track (never a growing fill), time left in small dim text; the stray-light check reads black with it
   shown and hidden and falls back to between-patch only above a data threshold, recorded. A keep-out box around the

@@ -508,8 +508,8 @@ impl Band {
 /// How an error stat moved between two readings: a percentage only when it is honest.
 enum Outcome {
     Improved(f64),
-    /// Within the tolerance before; the word says whether it still moved closer.
-    AlreadyGood(&'static str),
+    /// Within the tolerance before; the percentage when it still moved closer.
+    AlreadyGood(Option<f64>),
     Worse,
     Same,
 }
@@ -519,12 +519,12 @@ fn compare_errors(l: &Limits, before: f64, after: f64, band: Band) -> Outcome {
         return Outcome::Worse;
     }
     if before <= band.good && after <= band.good {
-        let closer = before > 0.0 && (before - after) / before * 100.0 >= l.min_pct;
-        return Outcome::AlreadyGood(if closer {
-            "already_good_closer"
+        let pct = if before > 0.0 {
+            ((before - after) / before * 100.0).round()
         } else {
-            "already_good"
-        });
+            0.0
+        };
+        return Outcome::AlreadyGood((pct >= l.min_pct).then_some(pct.min(l.max_pct)));
     }
     let pct = ((before - after) / before * 100.0).round();
     if pct < l.min_pct {
@@ -535,8 +535,12 @@ fn compare_errors(l: &Limits, before: f64, after: f64, band: Band) -> Outcome {
 }
 
 /// The line and mark of an error stat read before and after; `improved` words a gain, `same` the screen as it is now.
+/// `shown` is the before and after as the stat shows them, for the percentage line of a stat that was already good.
+#[allow(clippy::too_many_arguments)]
 fn compared(
     cfg: &Config,
+    id: &str,
+    shown: (String, String),
     before: f64,
     after: f64,
     band: Band,
@@ -546,7 +550,22 @@ fn compared(
 ) -> (String, Mark) {
     match compare_errors(&cfg.limits, before, after, band) {
         Outcome::Improved(pct) => (improved(pct), band.mark(after)),
-        Outcome::AlreadyGood(k) => (cfg.word(k), Mark::Good),
+        Outcome::AlreadyGood(Some(pct)) => (
+            format!(
+                "{} {}",
+                fill(
+                    &cfg.stat_word(id, "down"),
+                    &[
+                        ("pct", format!("{pct:.0}")),
+                        ("before", shown.0),
+                        ("after", shown.1)
+                    ]
+                ),
+                cfg.word("already_within")
+            ),
+            Mark::Good,
+        ),
+        Outcome::AlreadyGood(None) => (cfg.word("already_good"), Mark::Good),
         Outcome::Worse => {
             *worse = true;
             (cfg.word("worse"), Mark::Bad)
@@ -649,6 +668,8 @@ pub fn build(cfg: &Config, inp: &Input) -> Page {
         let (line, mark) = match (acc_b, acc_a) {
             (Some((b, ..)), Some((a, ..))) => compared(
                 cfg,
+                id,
+                (f1(b), f1(a)),
                 b,
                 a,
                 band,
@@ -728,6 +749,8 @@ pub fn build(cfg: &Config, inp: &Input) -> Page {
         let (line, mark) = match (inp.before, inp.after) {
             (Some(bx), Some(ax)) => compared(
                 cfg,
+                id,
+                (format!("{:.0} K", bx.cct_k), format!("{:.0} K", ax.cct_k)),
                 d(bx),
                 d(ax),
                 band,
@@ -835,6 +858,8 @@ pub fn build(cfg: &Config, inp: &Input) -> Page {
         let (line, mark) = match (inp.before.zip(b), inp.after.zip(a)) {
             (Some((bx, bv)), Some((ax, av))) => compared(
                 cfg,
+                id,
+                (f1(bv), f1(av)),
                 bv,
                 av,
                 band,
