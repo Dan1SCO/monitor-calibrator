@@ -435,6 +435,8 @@ impl App {
             self.busy_idx = req.idx();
             self.progress = None;
             self.cancel = Arc::new(AtomicBool::new(false));
+            // Nothing of ours may sit over the colorimeter's patch; only the white surround of the dimming test stays.
+            self.overlays.retain(|o| o.kind == OverlayKind::White);
         }
         jobs::spawn(req, self.cancel.clone(), self.emit());
     }
@@ -482,7 +484,8 @@ impl App {
         Unit {
             idx,
             display: d.d.clone(),
-            argyll_no: d.argyll_no.unwrap_or(1),
+            // 0 is no Argyll display: a screen that could not be matched is never ticked, so this is not reached.
+            argyll_no: d.argyll_no.unwrap_or(0),
             instrument: self.instruments.first().map_or(1, |i| i.0),
             ccss: self.ccss_of(idx),
             run_dir: d.run_dir.clone().unwrap_or_default(),
@@ -535,6 +538,14 @@ impl App {
             g.nits = None;
         }
         g
+    }
+
+    /// How far a measured white is from this screen's goal white, in u'v' (D65 on the standard path).
+    pub fn goal_distance(&self, idx: usize, a: &Analysis) -> f64 {
+        crate::solve::uv_distance(
+            a.white_uv,
+            crate::solve::uv_from_xy(self.goal_for(idx).white_xy),
+        )
     }
 
     pub fn goal_nits(&self, idx: usize) -> Option<f64> {
@@ -603,7 +614,6 @@ impl App {
                 self.start_dimming(idx);
             }
             "measure" if self.displays[idx].profile.is_none() && !self.is_busy() => {
-                self.overlay_circle(idx);
                 let goal = self.goal_for(idx);
                 let unit = self.unit(idx);
                 let pipe = self.pipe.clone();
@@ -668,6 +678,14 @@ impl App {
     fn on_event(&mut self, e: Event) {
         match e {
             Event::Progress { idx: _, progress } => self.progress = Some(progress),
+            Event::Note { idx, key } => {
+                let line = self.texts.get(key);
+                if let Some(d) = self.displays.get_mut(idx)
+                    && !d.notes.contains(&line)
+                {
+                    d.notes.push(line);
+                }
+            }
             Event::Reading { idx, reading } => {
                 if let Some(d) = self.displays.get_mut(idx) {
                     d.trail.push(reading.uv);
@@ -819,6 +837,7 @@ impl App {
             .iter()
             .map(|s| (s.d.monitor_id(), s.ticked))
             .collect();
+        let n_ours = d.displays.len();
         self.displays = d
             .displays
             .into_iter()
@@ -826,16 +845,22 @@ impl App {
                 let mut s = DState::new(disp);
                 s.monitor = data::monitor_for(&self.monitors, &s.d)
                     .and_then(|m| self.monitors.iter().position(|x| std::ptr::eq(x, m)));
-                s.argyll_no = crate::argyll::match_display(&d.argyll_displays, &s.d);
+                s.argyll_no =
+                    crate::argyll::match_display(&d.argyll_displays, &s.d).or_else(|| {
+                        // One screen on each side can only be the same screen.
+                        (n_ours == 1 && d.argyll_displays.len() == 1)
+                            .then(|| d.argyll_displays[0].no)
+                    });
                 s.ticked = old
                     .iter()
                     .find(|(id, _)| *id == s.d.monitor_id())
-                    .is_some_and(|(_, t)| *t);
+                    .is_some_and(|(_, t)| *t)
+                    && s.argyll_no.is_some();
                 s
             })
             .collect();
         // One screen alone is ticked for the person: nothing else to choose.
-        if self.displays.len() == 1 {
+        if self.displays.len() == 1 && self.displays[0].argyll_no.is_some() {
             self.displays[0].ticked = true;
         }
     }
@@ -1242,6 +1267,9 @@ impl App {
                     .map(|r| self.tf("matched_to_line", &[("name", self.name_of(r))])),
                 notes: d.notes.iter().chain(room_notes.iter()).cloned().collect(),
                 drift: None,
+                goal_xy: (self.goal.as_deref() != Some("accurate")
+                    && self.ref_connected() != Some(i))
+                .then(|| self.goal_for(i).white_xy),
             })
             .collect();
         let a = Assessment {

@@ -45,16 +45,22 @@ pub fn enable() -> Result<()> {
 
 /// Holds the loader off for its lifetime and puts it back on drop.
 pub struct LoaderGuard {
+    /// Only true when this guard switched the loader off, so only then is it switched back on.
     was_on: bool,
+    /// The loader was on and could not be paused (Windows needs an administrator for that).
+    pub not_paused: bool,
 }
 
 impl LoaderGuard {
-    pub fn pause() -> Result<LoaderGuard> {
-        let was_on = state().unwrap_or(false);
-        if was_on {
-            set(false)?;
+    /// Pause the loader if it is on. Windows only lets an administrator change it, so on failure the run carries on
+    /// with the loader as it is and `not_paused` says so (the report notes it).
+    pub fn pause() -> LoaderGuard {
+        let on = state().unwrap_or(false);
+        let paused = on && set(false).is_ok();
+        LoaderGuard {
+            was_on: paused,
+            not_paused: on && !paused,
         }
-        Ok(LoaderGuard { was_on })
     }
 }
 

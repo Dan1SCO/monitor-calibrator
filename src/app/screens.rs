@@ -281,6 +281,17 @@ impl App {
             };
             let mut t = self.displays[i].ticked;
             let label = format!("{}   {}", i + 1, d.name);
+            if self.displays[i].argyll_no.is_none() {
+                // The measuring tool did not list this screen at the same place: measuring it could hit another one.
+                self.displays[i].ticked = false;
+                body(ui, &label);
+                callout(
+                    ui,
+                    &self.t("screens_unmatched"),
+                    &self.t("screens_unmatched_fix"),
+                );
+                continue;
+            }
             if tick_row(ui, &mut t, &label, &desc).changed() {
                 self.displays[i].ticked = t;
             }
@@ -881,7 +892,7 @@ impl App {
             );
         });
         if let Some(r) = d.live {
-            let words = self.white_words(r.duv, r.uv[1]);
+            let words = self.white_words_to(r.uv, goal_uv);
             ui.vertical_centered(|ui| body(ui, &words));
         }
         ui.add_space(12.0);
@@ -889,7 +900,11 @@ impl App {
             self.auto_read = false;
             let unit = self.unit(i);
             let pipe = self.pipe.clone();
-            self.spawn(Request::White { unit, pipe });
+            self.spawn(Request::White {
+                unit,
+                pipe,
+                goal_xy: goal.white_xy,
+            });
         }
         if self.busy == Some(Job::White) {
             self.progress_inline(ui, "white_progress");
@@ -905,6 +920,26 @@ impl App {
     }
 
     /// "A little too blue" and so on, from the white's distance and side of the goal.
+    /// The same, measured against a goal white (the trusted screen's, when matching).
+    pub(super) fn white_words_to(&self, uv: [f64; 2], goal_uv: [f64; 2]) -> String {
+        let duv = crate::solve::uv_distance(uv, goal_uv);
+        if duv <= self.pipe.white_goal_duv {
+            self.t("white_on_target")
+        } else if uv[1] < goal_uv[1] {
+            self.t(if duv > 0.008 {
+                "white_too_blue"
+            } else {
+                "white_little_blue"
+            })
+        } else {
+            self.t(if duv > 0.008 {
+                "white_too_warm"
+            } else {
+                "white_little_warm"
+            })
+        }
+    }
+
     pub(super) fn white_words(&self, duv: f64, v: f64) -> String {
         if duv <= self.pipe.white_goal_duv {
             self.t("white_on_target")
@@ -1021,7 +1056,10 @@ impl App {
         let goal = self.goal_for(i);
         let verdict = self
             .pipe
-            .verdict(a.duv, (a.gamma_avg - goal.gamma()).abs())
+            .verdict(
+                self.goal_distance(i, &a),
+                (a.gamma_avg - goal.gamma()).abs(),
+            )
             .to_string();
         ui.label(
             egui::RichText::new(self.t(&format!("verdict_{verdict}")))
@@ -1048,7 +1086,7 @@ impl App {
             ui,
             &self.t("row_white"),
             &format!("{:.0} K", a.cct_k),
-            &self.white_words(a.duv, a.white_uv[1]),
+            &self.white_words_to(a.white_uv, goal_uv),
         );
         let aim = goal.nits.map_or(String::new(), |n| {
             self.tf("done_aim", &[("n", format!("{n:.0}"))])
@@ -1118,7 +1156,10 @@ impl App {
             }
             let v = d.after.as_ref().map_or("still_off".to_string(), |a| {
                 self.pipe
-                    .verdict(a.duv, (a.gamma_avg - self.goal_for(i).gamma()).abs())
+                    .verdict(
+                        self.goal_distance(i, a),
+                        (a.gamma_avg - self.goal_for(i).gamma()).abs(),
+                    )
                     .to_string()
             });
             value_row(

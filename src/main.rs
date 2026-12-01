@@ -375,6 +375,7 @@ fn report_cmd(
                 matched_to: None,
                 notes: vec![],
                 drift: None,
+                goal_xy: None,
             }],
         }
     };

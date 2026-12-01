@@ -47,6 +47,11 @@ pub enum Event {
         idx: usize,
         progress: Progress,
     },
+    /// Something the report should say about this screen (a text key).
+    Note {
+        idx: usize,
+        key: &'static str,
+    },
     /// A live reading from a loop (brightness, white).
     Reading {
         idx: usize,
@@ -209,7 +214,6 @@ pub fn setup(u: &Unit, monitor_name: &str) -> Result<DdcInfo> {
         "set up {monitor_name}: {} saved settings",
         info.saved.len()
     ))?;
-    crate::undo::mark_started(&u.run_dir)?;
     Ok(info)
 }
 
@@ -326,6 +330,8 @@ pub fn set_brightness(
 ) -> Result<Outcome> {
     let mut ddc = open_ddc(u)?;
     let start = ddc.read(0x10)?;
+    // From here the monitor may change: a session that dies now is offered the put-back on the next start.
+    crate::undo::mark_started(&u.run_dir)?;
     let mut cur = start.cur;
     let mut last: Option<Reading> = None;
     let mut reached = false;
@@ -367,8 +373,15 @@ pub fn set_brightness(
 }
 
 /// Solve and write red, green and blue gain until white is inside the goal ring.
-pub fn set_white(u: &Unit, pipe: &Pipeline, cancel: &AtomicBool, emit: &Emit) -> Result<Outcome> {
+pub fn set_white(
+    u: &Unit,
+    pipe: &Pipeline,
+    goal_xy: [f64; 2],
+    cancel: &AtomicBool,
+    emit: &Emit,
+) -> Result<Outcome> {
     let mut ddc = open_ddc(u)?;
+    crate::undo::mark_started(&u.run_dir)?;
     let start: Vec<Vcp> = gain_codes()
         .iter()
         .map(|c| ddc.read(*c))
@@ -396,16 +409,18 @@ pub fn set_white(u: &Unit, pipe: &Pipeline, cancel: &AtomicBool, emit: &Emit) ->
             reading: r,
         });
         last = Some(r);
-        if a.duv <= pipe.white_goal_duv {
+        // Distance from the goal white (D65, or the trusted screen's white), not always from D65.
+        if solve::uv_distance(a.white_uv, solve::uv_from_xy(goal_xy)) <= pipe.white_goal_duv {
             reached = true;
             break;
         }
         // The next gains are worked out from where the gains are now.
-        let next = solve::white_solve(
+        let next = solve::white_solve_to(
             &t,
             [gains[0], gains[1], gains[2]],
             pipe.white_gain_exponent,
             None,
+            goal_xy,
         )?
         .next;
         for (i, code) in gain_codes().iter().enumerate() {
@@ -473,7 +488,14 @@ pub fn calibrate(
     cancel: &AtomicBool,
     emit: &Emit,
 ) -> Result<(PathBuf, PathBuf)> {
-    let _guard = loader::LoaderGuard::pause()?;
+    crate::undo::mark_started(&u.run_dir)?;
+    let guard = loader::LoaderGuard::pause();
+    if guard.not_paused {
+        emit(Event::Note {
+            idx: u.idx,
+            key: "note_loader_not_paused",
+        });
+    }
     let base = u.run_dir.join("calibration");
     let profile = base.with_extension("icm");
     let spec = DispcalSpec {
@@ -562,8 +584,15 @@ pub fn verify_and_install(
     cancel: &AtomicBool,
     emit: &Emit,
 ) -> Result<(Analysis, bool, bool)> {
+    crate::undo::mark_started(&u.run_dir)?;
     let analysis = {
-        let _guard = loader::LoaderGuard::pause()?;
+        let guard = loader::LoaderGuard::pause();
+        if guard.not_paused {
+            emit(Event::Note {
+                idx: u.idx,
+                key: "note_loader_not_paused",
+            });
+        }
         let opts = ReadOpts {
             cal: Some(cal.to_path_buf()),
             ..Default::default()
@@ -657,6 +686,17 @@ pub fn undo_run(
     Ok(done)
 }
 
+/// A stopped or failed dispcal/dispread never puts the video card's curves back: load the installed profile's
+/// calibration again so the screen is left as it was.
+fn restore_curves(u: &Unit) {
+    let _ = argyll::run(
+        "dispwin",
+        &[format!("-d{}", u.argyll_no), "-L".to_string()],
+        0,
+        |_| {},
+    );
+}
+
 // ---- requests -------------------------------------------------------------------------------------------------
 
 /// What the window asks a worker thread to do.
@@ -683,6 +723,7 @@ pub enum Request {
     White {
         unit: Unit,
         pipe: Pipeline,
+        goal_xy: [f64; 2],
     },
     Calibrate {
         unit: Unit,
@@ -753,14 +794,20 @@ impl Request {
             Request::Brightness { unit, nits, pipe } => {
                 set_brightness(&unit, nits, &pipe, cancel, emit)
             }
-            Request::White { unit, pipe } => set_white(&unit, &pipe, cancel, emit),
+            Request::White {
+                unit,
+                pipe,
+                goal_xy,
+            } => set_white(&unit, &pipe, goal_xy, cancel, emit),
             Request::Calibrate { unit, goal, pipe } => {
-                let (profile, cal) = calibrate(&unit, &goal, &pipe, cancel, emit)?;
+                let (profile, cal) = calibrate(&unit, &goal, &pipe, cancel, emit)
+                    .inspect_err(|_| restore_curves(&unit))?;
                 Ok(Outcome::Calibrated { profile, cal })
             }
             Request::Verify { unit, profile, cal } => {
                 let (analysis, installed, loader_off) =
-                    verify_and_install(&unit, &profile, &cal, cancel, emit)?;
+                    verify_and_install(&unit, &profile, &cal, cancel, emit)
+                        .inspect_err(|_| restore_curves(&unit))?;
                 Ok(Outcome::Verified {
                     analysis: Box::new(analysis),
                     installed,

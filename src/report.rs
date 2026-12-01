@@ -26,6 +26,9 @@ pub struct DisplayResult {
     pub notes: Vec<String>,
     /// A line comparing with an earlier run, when there is one.
     pub drift: Option<String>,
+    /// The goal white (xy) when it is not D65, because the screen was matched to another one.
+    #[serde(default)]
+    pub goal_xy: Option<[f64; 2]>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -54,14 +57,20 @@ fn white_verdict(duv: f64) -> (&'static str, &'static str, &'static str) {
 }
 
 /// The white target: a ring of radius 0.004 and 0.008 around D65, and a dot where the screen's white sits.
-fn white_target(a: &Analysis) -> String {
+fn white_target(a: &Analysis, goal_uv: [f64; 2]) -> String {
     let scale = 60.0 / 0.02; // the picture edge is 0.02 in u'v'
-    let dx = ((a.white_uv[0] - 0.1978) * scale).clamp(-58.0, 58.0);
-    let dy = (-(a.white_uv[1] - 0.4683) * scale).clamp(-58.0, 58.0);
+    let dx = ((a.white_uv[0] - goal_uv[0]) * scale).clamp(-58.0, 58.0);
+    let dy = (-(a.white_uv[1] - goal_uv[1]) * scale).clamp(-58.0, 58.0);
     format!(
-        r#"<svg class="target" viewBox="-60 -60 120 120" role="img" aria-label="Where white sits against the goal: {:.4} away from D65"><circle r="48" class="ring"/><circle r="24" class="ring"/><path d="M-60 0H60M0 -60V60" class="axis"/><circle r="3" class="goal"/><circle cx="{dx:.1}" cy="{dy:.1}" r="5" class="dot"/></svg>"#,
-        a.duv
+        r#"<svg class="target" viewBox="-60 -60 120 120" role="img" aria-label="Where white sits against the goal: {:.4} away"><circle r="48" class="ring"/><circle r="24" class="ring"/><path d="M-60 0H60M0 -60V60" class="axis"/><circle r="3" class="goal"/><circle cx="{dx:.1}" cy="{dy:.1}" r="5" class="dot"/></svg>"#,
+        crate::solve::uv_distance(a.white_uv, goal_uv)
     )
+}
+
+/// The goal white of a screen in u'v': D65 unless it was matched to another white.
+fn goal_uv_of(d: &DisplayResult) -> [f64; 2] {
+    d.goal_xy
+        .map_or(crate::solve::D65_UV, crate::solve::uv_from_xy)
 }
 
 /// Gamma per grey step, with the average as a line.
@@ -97,7 +106,15 @@ fn row(label: &str, value: &str) -> String {
     )
 }
 
-fn numbers(a: &Analysis) -> String {
+fn numbers(a: &Analysis, goal_uv: [f64; 2]) -> String {
+    let (label, dist) = if goal_uv == crate::solve::D65_UV {
+        ("Distance from D65", a.duv)
+    } else {
+        (
+            "Distance from the goal white",
+            crate::solve::uv_distance(a.white_uv, goal_uv),
+        )
+    };
     let mut s = String::from("<dl>");
     s.push_str(&row(
         "White brightness",
@@ -110,7 +127,7 @@ fn numbers(a: &Analysis) -> String {
             a.cct_k, a.white_xy[0], a.white_xy[1]
         ),
     ));
-    s.push_str(&row("Distance from D65", &format!("{:.4} (du'v')", a.duv)));
+    s.push_str(&row(label, &format!("{dist:.4} (du'v')")));
     s.push_str(&row(
         "Tone curve (gamma)",
         &format!("{:.2} on average", a.gamma_avg),
@@ -140,12 +157,13 @@ fn display_section(d: &DisplayResult) -> String {
         let _ = write!(s, "<p class=\"match\"><b>Matched to:</b> {}</p>", esc(m));
     }
     if let Some(a) = d.after.as_ref().or(d.before.as_ref()) {
-        let (class, icon, words) = white_verdict(a.duv);
+        let (class, icon, words) =
+            white_verdict(crate::solve::uv_distance(a.white_uv, goal_uv_of(d)));
         let when = if d.after.is_some() { "After" } else { "Before" };
         let _ = write!(
             s,
             "<div class=\"hero\">{}<div><p class=\"status {class}\"><span aria-hidden=\"true\">{icon}</span> {words}</p><p class=\"muted\">{when}: {:.0} K, {:.0} cd/m2</p></div></div>",
-            white_target(a),
+            white_target(a, goal_uv_of(d)),
             a.cct_k,
             a.white_nits
         );
@@ -153,7 +171,7 @@ fn display_section(d: &DisplayResult) -> String {
     }
     for (title, a) in [("Before", &d.before), ("After", &d.after)] {
         if let Some(a) = a {
-            let _ = write!(s, "<h3>{title}</h3>{}", numbers(a));
+            let _ = write!(s, "<h3>{title}</h3>{}", numbers(a, goal_uv_of(d)));
         }
     }
     if let Some(dr) = &d.drift {

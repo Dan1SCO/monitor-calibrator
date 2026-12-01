@@ -68,6 +68,29 @@ pub fn white_solve(
     gain_exp: f64,
     ref_m: Option<&Ti3>,
 ) -> Result<WhiteSolve> {
+    white_solve_to(m, gains, gain_exp, ref_m, D65_XY)
+}
+
+/// u'v' of a chromaticity.
+pub fn uv_from_xy(xy: [f64; 2]) -> [f64; 2] {
+    let d = -2.0 * xy[0] + 12.0 * xy[1] + 3.0;
+    [4.0 * xy[0] / d, 9.0 * xy[1] / d]
+}
+
+/// Distance in u'v' between two whites.
+pub fn uv_distance(a: [f64; 2], b: [f64; 2]) -> f64 {
+    ((a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2)).sqrt()
+}
+
+/// [`white_solve`] aimed at any white: D65 for a standard target, the trusted screen's white when matching.
+/// D65 uses the constants of `cal-lib.ps1`, so the standard path stays identical to the seed script.
+pub fn white_solve_to(
+    m: &Ti3,
+    gains: [f64; 3],
+    gain_exp: f64,
+    ref_m: Option<&Ti3>,
+    goal_xy: [f64; 2],
+) -> Result<WhiteSolve> {
     let need = |t: &Ti3, r, g, b| {
         t.find(r, g, b)
             .map(|p| p.xyz)
@@ -98,7 +121,15 @@ pub fn white_solve(
     ]);
     // Channel scale = (primaries' mix for D65) / (primaries' mix for the measured white): driven by the white error,
     // so the primaries not adding up exactly to white (correction-file and measurement error) cancels out.
-    let tgt = [0.95047 * w[1], w[1], 1.08883 * w[1]];
+    let tgt = if goal_xy == D65_XY {
+        [0.95047 * w[1], w[1], 1.08883 * w[1]]
+    } else {
+        [
+            goal_xy[0] / goal_xy[1] * w[1],
+            w[1],
+            (1.0 - goal_xy[0] - goal_xy[1]) / goal_xy[1] * w[1],
+        ]
+    };
     let mut cand = [0.0; 3];
     for r in 0..3 {
         let num = inv[3 * r] * tgt[0] + inv[3 * r + 1] * tgt[1] + inv[3 * r + 2] * tgt[2];
