@@ -5,6 +5,13 @@
 # The action is named by `id` in the program.
 
 [[extra]]
+id = "physical_palette"
+scope = "start"
+label = "btn_physical_palette"
+desc = "extra_physical_palette_desc"
+when = "has_screens"
+
+[[extra]]
 id = "check_screen"
 scope = "start"
 label = "btn_check_screen"
@@ -57,6 +64,12 @@ id = "install_manage"
 scope = "start"
 label = "btn_install_manage"
 desc = "extra_install_manage_desc"
+
+[[extra]]
+id = "physical_palette"
+scope = "screen"
+label = "btn_physical_palette"
+desc = "extra_physical_palette_desc"
 
 [[extra]]
 id = "fine_tune"

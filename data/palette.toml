@@ -1,0 +1,166 @@
+# Physical colour palette calibration and ColorChecker Classic 24-patch reference (src/palette.rs).
+# All thresholds and patch definitions live here so they can be tuned without rebuilding.
+
+[limits]
+pass_avg = 1.5
+pass_max = 3.0
+pass_skin = 1.5
+close_avg = 2.5
+close_max = 5.0
+
+[viewing_light]
+d50_xy = [0.3457, 0.3585]
+d65_xy = [0.3127, 0.3290]
+min_lux = 50.0
+ideal_lux_low = 150.0
+ideal_lux_high = 500.0
+lux_to_nits = 0.35
+min_nits = 80.0
+max_nits = 160.0
+warm_cct_k = 4200.0
+cool_cct_k = 7500.0
+
+# ColorChecker Classic 24 patches (standard sRGB D65 8-bit values, 4 rows x 6 columns).
+[[patch]]
+id = 1
+name = "Dark Skin"
+group = "skin"
+srgb = [115, 82, 68]
+
+[[patch]]
+id = 2
+name = "Light Skin"
+group = "skin"
+srgb = [194, 150, 130]
+
+[[patch]]
+id = 3
+name = "Blue Sky"
+group = "natural"
+srgb = [98, 122, 157]
+
+[[patch]]
+id = 4
+name = "Foliage"
+group = "natural"
+srgb = [87, 108, 67]
+
+[[patch]]
+id = 5
+name = "Blue Flower"
+group = "natural"
+srgb = [133, 128, 177]
+
+[[patch]]
+id = 6
+name = "Bluish Green"
+group = "natural"
+srgb = [103, 189, 170]
+
+[[patch]]
+id = 7
+name = "Orange"
+group = "natural"
+srgb = [214, 126, 44]
+
+[[patch]]
+id = 8
+name = "Purplish Blue"
+group = "natural"
+srgb = [80, 91, 166]
+
+[[patch]]
+id = 9
+name = "Moderate Red"
+group = "natural"
+srgb = [193, 90, 99]
+
+[[patch]]
+id = 10
+name = "Purple"
+group = "natural"
+srgb = [94, 60, 108]
+
+[[patch]]
+id = 11
+name = "Yellow Green"
+group = "natural"
+srgb = [157, 188, 64]
+
+[[patch]]
+id = 12
+name = "Orange Yellow"
+group = "natural"
+srgb = [224, 163, 46]
+
+[[patch]]
+id = 13
+name = "Blue"
+group = "primary"
+srgb = [56, 61, 150]
+
+[[patch]]
+id = 14
+name = "Green"
+group = "primary"
+srgb = [70, 148, 73]
+
+[[patch]]
+id = 15
+name = "Red"
+group = "primary"
+srgb = [175, 54, 60]
+
+[[patch]]
+id = 16
+name = "Yellow"
+group = "primary"
+srgb = [231, 199, 31]
+
+[[patch]]
+id = 17
+name = "Magenta"
+group = "primary"
+srgb = [187, 86, 149]
+
+[[patch]]
+id = 18
+name = "Cyan"
+group = "primary"
+srgb = [8, 133, 161]
+
+[[patch]]
+id = 19
+name = "White 9.5"
+group = "neutral"
+srgb = [243, 243, 242]
+
+[[patch]]
+id = 20
+name = "Neutral 8"
+group = "neutral"
+srgb = [200, 200, 200]
+
+[[patch]]
+id = 21
+name = "Neutral 6.5"
+group = "neutral"
+srgb = [160, 160, 160]
+
+[[patch]]
+id = 22
+name = "Neutral 5"
+group = "neutral"
+srgb = [122, 122, 122]
+
+[[patch]]
+id = 23
+name = "Neutral 3.5"
+group = "neutral"
+srgb = [85, 85, 85]
+
+[[patch]]
+id = 24
+name = "Black 2"
+group = "neutral"
+srgb = [52, 52, 52]

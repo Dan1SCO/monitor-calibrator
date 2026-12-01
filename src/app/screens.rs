@@ -46,6 +46,7 @@ impl App {
         match step.as_str() {
             "mode_choice" => self.s_mode_choice(ui),
             "install" => self.s_install(ui),
+            "palette" => self.s_palette(ui),
             "welcome" => self.s_welcome(ui),
             "extras" => self.s_extras(ui),
             "plug_in" => self.s_plug_in(ui),

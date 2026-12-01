@@ -51,6 +51,11 @@ benefit = "In PC mode the TV shows every pixel's colour exactly, so text and col
 task = "enable_ddc_ci"
 applies = "ddc_off"
 benefit = "The kit can then set brightness and colour on the monitor itself, instead of guiding you through its menu."
+[[recommended]]
+task = "physical_palette"
+applies = "always"
+benefit = "Checks all 24 ColorChecker Classic colours (skin tones, neutrals, primaries) and matches your screen to the light falling on a physical palette or print."
+notes = ["An i1Display Pro measures screen patches and room light; it cannot scan reflective ink directly off paper."]
 
 [[entry]]
 task = "enable_ddc_ci"

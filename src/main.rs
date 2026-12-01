@@ -141,6 +141,18 @@ enum Cmd {
         #[arg(long)]
         remove_data: bool,
     },
+    /// Physical colour palette (ColorChecker Classic 24) check and viewing-light advice. Reads files only.
+    PaletteCheck {
+        /// Evaluate a saved .ti3 measurement (colorchecker.ti1 or verify.ti1) against all 24 ColorChecker patches.
+        #[arg(long)]
+        ti3: Option<PathBuf>,
+        /// Measured ambient room light on the physical palette, in lux.
+        #[arg(long)]
+        lux: Option<f64>,
+        /// Optional room-light white point as "x,y".
+        #[arg(long)]
+        xy: Option<String>,
+    },
     /// Build `Monitor Calibrator.app` from one macOS program, or two (arm64 and x86_64) joined into a universal one.
     PackageMacApp {
         /// Folder to build the app in.
@@ -1451,6 +1463,66 @@ fn main() -> Result<()> {
                 println!("uninstalled (saved Displays/ folder was kept)");
             } else {
                 println!("uninstalled");
+            }
+            Ok(())
+        }
+        Cmd::PaletteCheck { ti3, lux, xy } => {
+            let cfg = monitor_calibrator::palette::load()?;
+            if let Some(l) = lux {
+                let xy_val = match xy {
+                    Some(s) => {
+                        let (a, b) = s
+                            .split_once(',')
+                            .context("give --xy as \"x,y\", for example 0.3457,0.3585")?;
+                        Some([a.trim().parse::<f64>()?, b.trim().parse::<f64>()?])
+                    }
+                    None => None,
+                };
+                let adv = monitor_calibrator::palette::viewing_light_advice(&cfg, l, xy_val);
+                println!(
+                    "viewing light: {:.0} lux{} -> suggested paper white {:.0} cd/m2 ({})",
+                    adv.lux,
+                    adv.cct_k
+                        .map(|k| format!(" ({k:.0} K)"))
+                        .unwrap_or_default(),
+                    adv.recommended_nits,
+                    adv.illuminant
+                );
+                if let Some(w) = adv.warning {
+                    println!("! {w}");
+                }
+            }
+            if let Some(path) = ti3 {
+                let data = Ti3::read(&path)?;
+                let rep = monitor_calibrator::palette::evaluate_ti3(&cfg, &data)?;
+                println!(
+                    "ColorChecker 24 ({}): avg {:.2} dE00, max {:.2} dE00, skin {:.2} dE00, neutral {:.2} dE00 ({:.1} cd/m2)",
+                    rep.verdict.label(),
+                    rep.avg_de,
+                    rep.max_de,
+                    rep.skin_avg_de,
+                    rep.neutral_avg_de,
+                    rep.white_nits
+                );
+                for p in &rep.patches {
+                    println!(
+                        "  {:>2}. {:<14} [{:>3},{:>3},{:>3}]  dE00={:.2}",
+                        p.id,
+                        p.name,
+                        p.target_srgb[0],
+                        p.target_srgb[1],
+                        p.target_srgb[2],
+                        p.de2000
+                    );
+                }
+            } else if lux.is_none() {
+                println!("ColorChecker Classic ({} patches):", cfg.patch.len());
+                for p in &cfg.patch {
+                    println!(
+                        "  {:>2}. {:<14} ({:<7}) sRGB {:>3},{:>3},{:>3}",
+                        p.id, p.name, p.group, p.srgb[0], p.srgb[1], p.srgb[2]
+                    );
+                }
             }
             Ok(())
         }

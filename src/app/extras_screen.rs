@@ -142,6 +142,10 @@ impl App {
                 self.install.refresh();
                 self.go(Pos::new("install", None));
             }
+            "physical_palette" => {
+                self.palette_ensure_cfg();
+                self.go(Pos::new("palette", None));
+            }
             "check_setup" => {
                 self.signal_open = false;
                 self.comfort.tool = Some(Tool::Setup);
@@ -214,6 +218,10 @@ impl App {
     fn run_screen_extra(&mut self, id: &str, i: usize) {
         match id {
             "fine_tune" => self.act(Act::WantFineTune),
+            "physical_palette" => {
+                self.palette_ensure_cfg();
+                self.go(Pos::new("palette", Some(i)));
+            }
             "evenness" => self.act(Act::WantEvenness),
             "save_reference" => {
                 self.note = Some(match self.save_as_reference(i) {

@@ -9,6 +9,7 @@ mod extras_screen;
 mod install_ui;
 pub mod measuring;
 mod output;
+mod palette_ui;
 mod screens;
 mod shot;
 mod stick;
@@ -271,6 +272,7 @@ pub enum Act {
     ModeContinue,
     RunInstall,
     OpenInstalled,
+    MeasurePalette,
     Quit,
     Stop,
     OpenReport,
@@ -358,6 +360,8 @@ pub struct App {
     pub extras: Vec<extras_screen::ExtraDef>,
     /// Startup portable/install choice and per-user installation state (`install_ui.rs`).
     pub install: install_ui::InstallState,
+    /// Physical colour palette (ColorChecker Classic 24) verification and viewing light (`palette_ui.rs`).
+    pub palette: palette_ui::PaletteState,
     /// The signal check (a USB capture device reads a grey wedge).
     pub signal: extras_screen::SignalState,
     pub signal_open: bool,
@@ -577,6 +581,7 @@ impl App {
             tv,
             extras,
             install: install_ui::InstallState::default(),
+            palette: palette_ui::PaletteState::default(),
             signal: extras_screen::SignalState::default(),
             signal_open: false,
             texts,
@@ -695,6 +700,9 @@ impl App {
             if step == "check_screen" {
                 app.pos = Pos::new("extras", None);
                 app.check.open = true;
+            }
+            if step == "palette" {
+                app.palette_shot_fill();
             }
             // The card, the sheet and the list of changes are windows over a screen, filled with made-up rows.
             if app.changes_shot_fill(&step) {
@@ -1747,6 +1755,14 @@ impl App {
                     b.secondary = Some((self.t("btn_open_installed"), Act::OpenInstalled));
                 }
             }
+            "palette" => {
+                b.back = Some("btn_back");
+                b.primary = Some((
+                    self.t("btn_measure_palette"),
+                    Act::MeasurePalette,
+                    !self.palette.busy() && self.detected && !self.displays.is_empty(),
+                ));
+            }
             "welcome" => {
                 b.primary = Some((
                     self.t("btn_start"),
@@ -1921,12 +1937,13 @@ impl App {
         match a {
             Act::Next => self.next(),
             Act::Back => {
-                if self.pos.step == "install" {
+                if matches!(self.pos.step.as_str(), "install" | "palette") {
                     self.go(Pos::new("welcome", None));
                 } else {
                     self.back();
                 }
             }
+            Act::MeasurePalette => self.start_palette_measure(),
             Act::ModeContinue => match self.install.pick {
                 install_ui::StartPick::Portable => self.go(Pos::new("welcome", None)),
                 install_ui::StartPick::Install => {
@@ -2440,6 +2457,10 @@ impl eframe::App for App {
         }
         self.poll(ctx);
         self.install_poll();
+        self.palette_poll();
+        if self.palette_card_overlay(ui) {
+            return;
+        }
         if self.shot.is_some() && self.displays.first().is_some_and(|d| d.after.is_none()) {
             self.done_shot_fill();
         }

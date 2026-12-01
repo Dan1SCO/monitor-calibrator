@@ -23,6 +23,14 @@ curve = "srgb"
 nits = 160.0
 note = "A bright room or a window nearby."
 
+[target.physical-palette]
+title = "Physical palette / print (Recommended)"
+white_xy = [0.3457, 0.3585]
+curve = "power"
+gamma = 2.2
+nits = 100.0
+note = "D50 (5000 K) white for matching printed photos, Pantone swatches, or a physical ColorChecker under neutral viewing light."
+
 [target.match]
 title = "Match another screen"
 white_xy = [0.3127, 0.3290]

@@ -42,6 +42,7 @@ pub mod mhc2;
 pub mod naming;
 pub mod observer;
 pub mod output_cli;
+pub mod palette;
 pub mod paths;
 pub mod persist;
 pub mod persist_cli;
