@@ -186,8 +186,11 @@ pub fn list_instruments() -> Result<Vec<(u32, String)>> {
 
 /// Argyll's display number for one of our displays: same top-left corner, else the primary on a single display.
 pub fn match_display(list: &[ArgyllDisplay], d: &Display) -> Option<u32> {
-    list.iter()
-        .find(|a| a.x == d.x && a.y == d.y && a.width == d.width)
+    // Same top-left corner. A Mac reports sizes in points where we have pixels, so the width only breaks ties.
+    let at: Vec<&ArgyllDisplay> = list.iter().filter(|a| a.x == d.x && a.y == d.y).collect();
+    at.iter()
+        .find(|a| a.width == d.width)
+        .or(at.first())
         .map(|a| a.no)
 }
 
