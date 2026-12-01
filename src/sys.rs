@@ -219,11 +219,16 @@ pub enum Settings {
 }
 
 pub fn open_settings(which: Settings) -> Result<()> {
+    // Through the shell itself: `cmd /c start` with no console did not open a settings page on a Windows 11 PC.
     #[cfg(windows)]
-    return open_target(match which {
-        Settings::Displays => "ms-settings:display",
-        Settings::NightLight => "ms-settings:nightlight",
-    });
+    {
+        let page = match which {
+            Settings::Displays => "ms-settings:display",
+            Settings::NightLight => "ms-settings:nightlight",
+        };
+        Command::new("explorer.exe").arg(page).spawn()?;
+        Ok(())
+    }
     #[cfg(target_os = "macos")]
     return open_target(match which {
         Settings::Displays | Settings::NightLight => {

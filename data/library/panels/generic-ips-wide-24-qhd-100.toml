@@ -1,0 +1,17 @@
+# 23.8 inch 2560x1440 100 Hz IPS, wide-gamut white LED, module not identified (KTC H24T27)
+# Added 1 Dec 2026 from two connected H24T27 units; the family is chosen from their EDID primaries by the rule in
+# data/library/README.md ("How the kit picks", step 3), not from a spectrometer reading.
+maker = "unknown"
+part_numbers = ["part number not found"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "wide (EDID primaries R 0.669,0.314 G 0.284,0.646 B 0.151,0.054: wider than sRGB, short of P3)"
+native_contrast = "not measured"
+ccss = "PFS_Phosphor family only. No entry for this model was looked up in the DisplayCAL colorimeter-corrections database."
+ccss_family = "PFS_Phosphor"
+ccss_files = []
+ccss_sources = []
+traps = ["a plain WLED matrix reads wide-gamut phosphor panels wrongly: measure the primaries with a spectrometer if possible, else use PFS_Phosphor"]
+used_in = ["KTC H24T27"]
+models = ["ktc/h24t27"]
+sources = ["EDID of two connected units (SKG 2410, made week 2 of 2025), read 1 Dec 2026"]

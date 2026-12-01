@@ -12,7 +12,11 @@ mod win;
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct HdrState {
     pub supported: bool,
+    /// HDR is what the screen is showing now.
     pub enabled: bool,
+    /// Windows drives the screen in its wide-colour SDR mode (not HDR): the monitor's own controls work as usual.
+    #[serde(default)]
+    pub wide_colour: bool,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -89,6 +93,18 @@ pub fn find_saved<'a>(list: &'a [Display], id: &str, instance: &str) -> Option<&
         Some(d) => Some(*d),
         None if same.len() == 1 => Some(same[0]),
         None => None,
+    }
+}
+
+/// Switch HDR on or off for one screen (its system name), as the switch in the system's display settings does.
+/// Windows only; elsewhere the person uses the system's own switch.
+pub fn set_hdr(gdi_name: &str, on: bool) -> Result<()> {
+    #[cfg(windows)]
+    return win::set_hdr(gdi_name, on);
+    #[cfg(not(windows))]
+    {
+        let _ = (gdi_name, on);
+        anyhow::bail!("HDR is switched in the system's display settings on this computer")
     }
 }
 

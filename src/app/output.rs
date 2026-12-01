@@ -405,6 +405,27 @@ impl App {
         }
     }
 
+    /// Switch HDR on or off for a screen, as the switch in the system's display settings does, then read the state
+    /// again. A screenshot run switches nothing. This is the system's own setting, not a monitor change: it does not
+    /// go through the change log, and the same button puts it back.
+    pub(super) fn switch_hdr(&mut self, i: usize, on: bool) {
+        if self.shot.is_some() || self.is_busy() {
+            return;
+        }
+        let Some(name) = self.displays.get(i).map(|d| d.d.gdi_name.clone()) else {
+            return;
+        };
+        match crate::display::set_hdr(&name, on) {
+            Ok(()) => {
+                // Windows takes a moment to re-light the screen in the new mode.
+                std::thread::sleep(std::time::Duration::from_millis(1500));
+                self.refresh_hdr_state();
+                self.note = None;
+            }
+            Err(e) => self.note = Some(format!("{}: {e:#}", self.t("hdr_switch_failed"))),
+        }
+    }
+
     fn start_hdr(&mut self, i: usize) {
         self.output.error = None;
         self.comfort.lines.clear();
@@ -464,7 +485,12 @@ impl App {
         if !on && !self.output.hdr.contains_key(&i) {
             callout(ui, &self.t("hdr_off_title"), &self.t("hdr_off_body"));
             ui.horizontal_wrapped(|ui| {
-                if theme::secondary_button(ui, &self.t("btn_open_displays_settings"), true)
+                // Windows: the program switches HDR on itself; elsewhere the system's own settings open.
+                if cfg!(windows) {
+                    if theme::primary_button(ui, &self.t("btn_hdr_on"), !self.is_busy()).clicked() {
+                        self.switch_hdr(i, true);
+                    }
+                } else if theme::secondary_button(ui, &self.t("btn_open_displays_settings"), true)
                     .clicked()
                 {
                     let _ = sys::open_settings(sys::Settings::Displays);

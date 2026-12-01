@@ -232,6 +232,30 @@ impl App {
         self.stage = Some(stage);
     }
 
+    /// With more than one screen, the program's window never stays on the screen being worked on: the hanging
+    /// circle, the colour tool's black fill and the patches would cover it, and the person could not see the number
+    /// or reach the buttons. It goes to another screen (the main one when that is free) and stays there.
+    pub(super) fn window_off_measured(&mut self, idx: usize) {
+        if self.shot.is_some() || self.stage.is_some() || self.displays.len() < 2 {
+            return;
+        }
+        let Some(measured) = self.displays.get(idx) else {
+            return;
+        };
+        let other = self
+            .displays
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i != idx)
+            .max_by_key(|(_, d)| d.d.primary)
+            .map(|(_, d)| desktop_rect(&d.d));
+        if let Some(to) = other
+            && stage_os::own_window_off(crate::PRODUCT_NAME, desktop_rect(&measured.d), to)
+        {
+            self.ctx.request_repaint();
+        }
+    }
+
     /// The computer-side changes: the window to its measuring screen, other programs' windows off the measured one,
     /// the pointer kept on the measuring screen. Each is put back by [`App::stage_end`].
     fn stage_open_os(&mut self, stage: &mut Stage) {
@@ -363,7 +387,7 @@ impl App {
         }
         let x = d.d.x + (s.place.patch.0 * f64::from(d.d.width)) as i32;
         let y = d.d.y + (s.place.patch.1 * f64::from(d.d.height)) as i32;
-        let Some((front, at)) = stage_os::front_and_at(x, y) else {
+        let Some((front, at)) = stage_os::front_and_at(x, y, desktop_rect(&d.d)) else {
             return false;
         };
         let front_ok = matches!(

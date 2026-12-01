@@ -1,0 +1,20 @@
+# KTC H24T27, 23.8" 2560x1440 100 Hz IPS. Added 1 Dec 2026 from two connected units, because `detect` said
+# "library: no match for this model". Everything marked "read from the unit" comes from those two screens.
+brand = "KTC"
+model = "H24T27"
+aliases = ["H24T27 1440p IPS"]
+edid = [{ pnp = "SKG", product = "0x2410" }]   # read from the unit (both units report serial 1, so their ids are the same)
+panel = "generic-ips-wide-24-qhd-100"          # module number not found; family from the EDID primaries
+size_in = 23.8
+resolution = "2560x1440"
+max_hz = 100
+year = 2025
+srgb_mode = "unverified"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "HDR / eye care / dynamic contrast", osd_path = "off" },
+]
+ddc = "Read from the unit, nothing written yet. Capability string: (vcp(02 04 05 08 0B 0C 10 12 14(05 06 08 0B) 16 18 1A 60(0F 11) 62 8D(01 02)A8 AC AE B6 C6 C8 C9 D6(01 05) DF)prot(monitor)type(LCD)cmds(01 02 03 07 0C F3)mccs_ver(2.1)). Reads: brightness 0x10 = 75 of 100, contrast 0x12 = 50 of 100, colour preset 0x14 = 2 (not one of the listed values), gains 0x16/0x18/0x1A = 50 of 100, gamma 0x72 = 3 of 5 (answers but is not listed). Lists the save command 0x0C. Whether writes are accepted is untested."
+factory_calibrated = false
+notes = "EDID: made week 2 of 2025, 53x30 cm, gamma 2.2, primaries R 0.669,0.314 G 0.284,0.646 B 0.151,0.054. HDR is offered by Windows for it. Size, resolution and refresh rate are from the EDID and Windows; nothing here comes from a review."
+sources = ["EDID and DDC reads of two connected units, 1 Dec 2026 (monitor-calibrator detect, ddc-read --caps)"]

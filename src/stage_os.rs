@@ -47,8 +47,9 @@ impl StageFile {
 }
 
 /// What sits on a point of the desktop and what has the front, as program names (lower case, no ".exe"), for the
-/// check that nothing else came over the patch during a reading. None where it cannot be told.
-pub fn front_and_at(x: i32, y: i32) -> Option<(String, String)> {
+/// check that nothing else came over the patch during a reading. `screen` is the measured screen in desktop pixels: a
+/// front window that does not reach it is reported as none. None where it cannot be told.
+pub fn front_and_at(x: i32, y: i32, screen: Rect) -> Option<(String, String)> {
     #[cfg(windows)]
     {
         use windows::{
@@ -98,12 +99,93 @@ pub fn front_and_at(x: i32, y: i32) -> Option<(String, String)> {
         };
         // SAFETY: plain queries.
         let (front, at) = unsafe { (GetForegroundWindow(), WindowFromPoint(POINT { x, y })) };
-        Some((name(front), name(at)))
+        // A window that has the front on another screen covers nothing here: the person may use the other screens
+        // while this one is measured. Only a front window that reaches the measured screen counts.
+        let mut fr = windows::Win32::Foundation::RECT::default();
+        // SAFETY: a plain query; a window that closed meanwhile just fails it.
+        let known = unsafe {
+            windows::Win32::UI::WindowsAndMessaging::GetWindowRect(front, &mut fr).is_ok()
+        };
+        let reaches = !known
+            || (fr.left < screen[2]
+                && fr.right > screen[0]
+                && fr.top < screen[3]
+                && fr.bottom > screen[1]);
+        let front = if reaches { name(front) } else { String::new() };
+        Some((front, name(at)))
     }
     #[cfg(not(windows))]
     {
-        let _ = (x, y);
+        let _ = (x, y, screen);
         None
+    }
+}
+
+/// Move this program's own main window (found by its title) off the screen `from` to the middle of `to` (each in
+/// desktop pixels), keeping its size where it fits, so that nothing the kit or the colour tool draws on `from` can
+/// cover it. True when a window was moved. Windows only; elsewhere the window stays.
+pub fn own_window_off(title: &str, from: Rect, to: Rect) -> bool {
+    #[cfg(windows)]
+    {
+        use windows::{
+            Win32::{
+                Foundation::{HWND, LPARAM, RECT},
+                UI::WindowsAndMessaging::*,
+            },
+            core::BOOL,
+        };
+        let mut all: Vec<isize> = Vec::new();
+        unsafe extern "system" fn each(h: HWND, l: LPARAM) -> BOOL {
+            // SAFETY: `l` is the address of the Vec passed below, alive for the whole enumeration.
+            let v = unsafe { &mut *(l.0 as *mut Vec<isize>) };
+            v.push(h.0 as isize);
+            BOOL(1)
+        }
+        // SAFETY: the callback only pushes into the Vec whose address is passed.
+        let _ = unsafe { EnumWindows(Some(each), LPARAM(&raw mut all as isize)) };
+        let me = std::process::id();
+        let mut moved = false;
+        for h in all {
+            let hwnd = HWND(h as *mut _);
+            // SAFETY: plain queries and one move of a window of this process.
+            unsafe {
+                let mut pid = 0u32;
+                GetWindowThreadProcessId(hwnd, Some(&mut pid));
+                if pid != me || !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
+                    continue;
+                }
+                let mut text = [0u16; 128];
+                let n = GetWindowTextW(hwnd, &mut text) as usize;
+                if String::from_utf16_lossy(&text[..n]) != title {
+                    continue;
+                }
+                let mut r = RECT::default();
+                if GetWindowRect(hwnd, &mut r).is_err() {
+                    continue;
+                }
+                let (cx, cy) = ((r.left + r.right) / 2, (r.top + r.bottom) / 2);
+                if cx < from[0] || cx >= from[2] || cy < from[1] || cy >= from[3] {
+                    continue;
+                }
+                if IsZoomed(hwnd).as_bool() {
+                    let _ = ShowWindow(hwnd, SW_RESTORE);
+                    let _ = GetWindowRect(hwnd, &mut r);
+                }
+                let (tw, th) = (to[2] - to[0], to[3] - to[1]);
+                let w = (r.right - r.left).min(tw * 9 / 10);
+                let h = (r.bottom - r.top).min(th * 9 / 10);
+                let left = to[0] + (tw - w) / 2;
+                let top = to[1] + (th - h) / 2;
+                moved |= SetWindowPos(hwnd, None, left, top, w, h, SWP_NOZORDER | SWP_NOACTIVATE)
+                    .is_ok();
+            }
+        }
+        moved
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (title, from, to);
+        false
     }
 }
 

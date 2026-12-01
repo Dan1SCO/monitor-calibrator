@@ -282,15 +282,20 @@ impl App {
         }
     }
 
-    /// Batch mode on a screen's step: the loops start by themselves when they can.
+    /// A screen's brightness or white step opens: the loop starts by itself when the monitor can be set from here
+    /// (its Changes card still asks first), in batch mode and outside it. "Set it for me" stays for a second go.
     pub(super) fn batch_enter(&mut self, idx: usize) {
-        if !self.is_batch() || self.is_busy() {
+        if self.is_busy() {
             return;
         }
         match self.pos.step.as_str() {
             "brightness" => {
                 let d = &self.displays[idx];
                 let ddc_ok = d.ddc.as_ref().is_some_and(|i| i.has_code(0x10));
+                // Not again on the way back through a step that already ran.
+                if d.brightness_reached.is_some() && !self.is_batch() {
+                    return;
+                }
                 if let (true, false, Some(nits)) = (ddc_ok, d.d.built_in, self.goal_nits(idx)) {
                     self.auto_read = false;
                     let unit = self.unit(idx);

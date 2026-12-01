@@ -299,6 +299,7 @@ fn hdr_state(id: u32) -> Option<HdrState> {
                 found = Some(HdrState {
                     supported: potential > 1.0,
                     enabled: now > 1.0,
+                    wide_colour: false,
                 });
                 break;
             }

@@ -563,6 +563,8 @@ fn detect(json: bool) -> Result<()> {
                 "   HDR: {}",
                 if h.enabled {
                     "on"
+                } else if h.wide_colour {
+                    "off (supported; Windows drives this screen in its wide-colour mode)"
                 } else if h.supported {
                     "off (supported)"
                 } else {

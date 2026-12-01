@@ -26,7 +26,7 @@ tv_cut_at = [" (", " / "]
 
 # Serial numbers that identical monitors share (the EDID's "no serial" fillers). Two screens with one of these differ
 # only by where they are plugged in, so the connection is part of the key their names and folders are kept under.
-placeholder_serials = ["01010101", "00000000", "FFFFFFFF"]
+placeholder_serials = ["01010101", "00000000", "00000001", "FFFFFFFF"]
 
 [friendly]
 "msi/mpg-271qr-x50" = "MSI X50"

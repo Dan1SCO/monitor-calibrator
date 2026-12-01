@@ -1130,6 +1130,8 @@ impl App {
         if idx >= self.displays.len() {
             return;
         }
+        // Before anything is drawn on the screen being worked on: the window moves to another screen.
+        self.window_off_measured(idx);
         match self.pos.step.as_str() {
             "monitor_setup"
                 if !self.displays[idx].setup_done
@@ -2712,6 +2714,10 @@ impl App {
                 self.displays[i].error = None;
                 let unit = self.unit(i);
                 self.spawn(Request::Read(unit));
+            } else {
+                // The next live reading starts by itself when the pause is over. Without this the window only
+                // drew again when the mouse moved, so each reading waited for the mouse.
+                ctx.request_repaint_after(Duration::from_millis(self.pipe.read_pause_ms.max(100)));
             }
         }
         if self.is_busy() {

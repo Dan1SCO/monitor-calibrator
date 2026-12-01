@@ -383,8 +383,19 @@ impl App {
                 }
                 if d.hdr.as_ref().is_some_and(|h| h.enabled) {
                     callout(ui, &self.t("warn_hdr_row"), "");
-                    if theme::secondary_button(ui, &self.t("btn_open_displays_settings"), true)
-                        .clicked()
+                    // Windows: the program switches it off itself; elsewhere the system's own settings open.
+                    if cfg!(windows) {
+                        if theme::secondary_button(ui, &self.t("btn_hdr_off"), !self.is_busy())
+                            .clicked()
+                        {
+                            self.switch_hdr(i, false);
+                        }
+                    } else if theme::secondary_button(
+                        ui,
+                        &self.t("btn_open_displays_settings"),
+                        true,
+                    )
+                    .clicked()
                     {
                         let _ = sys::open_settings(sys::Settings::Displays);
                     }

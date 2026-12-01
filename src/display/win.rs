@@ -8,10 +8,13 @@ use windows::{
         Devices::Display::{
             DISPLAYCONFIG_DEVICE_INFO_GET_ADVANCED_COLOR_INFO,
             DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME, DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
-            DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO,
-            DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
+            DISPLAYCONFIG_DEVICE_INFO_HEADER, DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE,
+            DISPLAYCONFIG_DEVICE_INFO_TYPE, DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO,
+            DISPLAYCONFIG_MODE_INFO, DISPLAYCONFIG_PATH_INFO,
+            DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE, DISPLAYCONFIG_SOURCE_DEVICE_NAME,
             DISPLAYCONFIG_TARGET_DEVICE_NAME, DisplayConfigGetDeviceInfo,
-            GetDisplayConfigBufferSizes, QDC_ONLY_ACTIVE_PATHS, QueryDisplayConfig,
+            DisplayConfigSetDeviceInfo, GetDisplayConfigBufferSizes, QDC_ONLY_ACTIVE_PATHS,
+            QueryDisplayConfig,
         },
         Foundation::{ERROR_SUCCESS, POINT},
         Graphics::Gdi::{
@@ -118,6 +121,124 @@ fn scale_at(x: i32, y: i32, w: u32, h: u32) -> f64 {
     }
 }
 
+/// `DISPLAYCONFIG_GET_ADVANCED_COLOR_INFO_2` (Windows 11 24H2 and later; not in the `windows` crate this build pins).
+#[repr(C)]
+struct AdvancedColourInfo2 {
+    header: DISPLAYCONFIG_DEVICE_INFO_HEADER,
+    /// Bit 0 HDR supported, bit 1 HDR switched on by the person, bit 2 wide colour supported, bit 3 wide colour on.
+    value: u32,
+    colour_encoding: u32,
+    bits_per_channel: u32,
+    /// 0 SDR, 1 wide colour (SDR), 2 HDR.
+    active_mode: u32,
+}
+
+const DEVICE_INFO_GET_ADVANCED_COLOR_INFO_2: i32 = 15;
+const DEVICE_INFO_SET_HDR_STATE: i32 = 16;
+const COLOUR_MODE_WIDE: u32 = 1;
+const COLOUR_MODE_HDR: u32 = 2;
+
+/// The colour mode Windows drives this target in now; None on a Windows that does not know the query.
+fn active_colour_mode(adapter: windows::Win32::Foundation::LUID, id: u32) -> Option<u32> {
+    let mut info = AdvancedColourInfo2 {
+        header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+            r#type: DISPLAYCONFIG_DEVICE_INFO_TYPE(DEVICE_INFO_GET_ADVANCED_COLOR_INFO_2),
+            size: size_of::<AdvancedColourInfo2>() as u32,
+            adapterId: adapter,
+            id,
+        },
+        value: 0,
+        colour_encoding: 0,
+        bits_per_channel: 0,
+        active_mode: 0,
+    };
+    // SAFETY: the struct starts with a header whose size and type match it.
+    let rc = unsafe { DisplayConfigGetDeviceInfo(&mut info.header) };
+    (rc == 0).then_some(info.active_mode)
+}
+
+/// `DISPLAYCONFIG_SET_HDR_STATE`: the HDR switch of Windows' display settings.
+#[repr(C)]
+struct SetHdrState {
+    header: DISPLAYCONFIG_DEVICE_INFO_HEADER,
+    /// Bit 0: HDR on.
+    value: u32,
+}
+
+/// Switch HDR on or off for the screen with this system name, as the switch in Windows' display settings does.
+/// On a Windows without that switch's own call, the older "advanced colour" switch is used.
+pub fn set_hdr(gdi_name: &str, on: bool) -> Result<()> {
+    let (mut np, mut nm) = (0u32, 0u32);
+    // SAFETY: plain out-parameters.
+    let rc = unsafe { GetDisplayConfigBufferSizes(QDC_ONLY_ACTIVE_PATHS, &mut np, &mut nm) };
+    if rc != ERROR_SUCCESS {
+        bail!("GetDisplayConfigBufferSizes failed: {}", rc.0);
+    }
+    let mut paths = vec![DISPLAYCONFIG_PATH_INFO::default(); np as usize];
+    let mut modes = vec![DISPLAYCONFIG_MODE_INFO::default(); nm as usize];
+    // SAFETY: buffers have the sizes GetDisplayConfigBufferSizes asked for.
+    let rc = unsafe {
+        QueryDisplayConfig(
+            QDC_ONLY_ACTIVE_PATHS,
+            &mut np,
+            paths.as_mut_ptr(),
+            &mut nm,
+            modes.as_mut_ptr(),
+            None,
+        )
+    };
+    if rc != ERROR_SUCCESS {
+        bail!("QueryDisplayConfig failed: {}", rc.0);
+    }
+    for p in &paths[..np as usize] {
+        let mut src = DISPLAYCONFIG_SOURCE_DEVICE_NAME {
+            header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                r#type: DISPLAYCONFIG_DEVICE_INFO_GET_SOURCE_NAME,
+                size: size_of::<DISPLAYCONFIG_SOURCE_DEVICE_NAME>() as u32,
+                adapterId: p.sourceInfo.adapterId,
+                id: p.sourceInfo.id,
+            },
+            ..Default::default()
+        };
+        // SAFETY: the struct starts with a header whose size and type match it.
+        if unsafe { DisplayConfigGetDeviceInfo(&mut src.header) } != 0
+            || from_wide(&src.viewGdiDeviceName) != gdi_name
+        {
+            continue;
+        }
+        let hdr = SetHdrState {
+            header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                r#type: DISPLAYCONFIG_DEVICE_INFO_TYPE(DEVICE_INFO_SET_HDR_STATE),
+                size: size_of::<SetHdrState>() as u32,
+                adapterId: p.targetInfo.adapterId,
+                id: p.targetInfo.id,
+            },
+            value: u32::from(on),
+        };
+        // SAFETY: the struct starts with a header whose size and type match it.
+        if unsafe { DisplayConfigSetDeviceInfo(&hdr.header) } == 0 {
+            return Ok(());
+        }
+        let mut old = DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE {
+            header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
+                r#type: DISPLAYCONFIG_DEVICE_INFO_SET_ADVANCED_COLOR_STATE,
+                size: size_of::<DISPLAYCONFIG_SET_ADVANCED_COLOR_STATE>() as u32,
+                adapterId: p.targetInfo.adapterId,
+                id: p.targetInfo.id,
+            },
+            ..Default::default()
+        };
+        old.Anonymous.value = u32::from(on);
+        // SAFETY: as above.
+        let rc = unsafe { DisplayConfigSetDeviceInfo(&old.header) };
+        if rc != 0 {
+            bail!("Windows refused to switch HDR (error {rc})");
+        }
+        return Ok(());
+    }
+    bail!("that screen is not connected")
+}
+
 pub fn list() -> Result<Vec<Display>> {
     let (mut np, mut nm) = (0u32, 0u32);
     // SAFETY: plain out-parameters.
@@ -203,9 +324,17 @@ pub fn list() -> Result<Vec<Display>> {
         let (x, y, width, height, refresh_hz, max_refresh_hz) = modes_of(&gdi_name);
         // SAFETY: reading the bit-field union of a struct the call filled in.
         let bits = unsafe { ac.Anonymous.value };
+        // "Advanced colour enabled" is also set while Windows drives the screen in its wide-colour SDR mode, which
+        // is not HDR. The newer query names the mode that is active; where it answers, only that counts.
+        let (enabled, wide_colour) =
+            match active_colour_mode(p.targetInfo.adapterId, p.targetInfo.id) {
+                Some(mode) => (mode == COLOUR_MODE_HDR, mode == COLOUR_MODE_WIDE),
+                None => (bits & 2 != 0, false),
+            };
         let hdr = (rt == 0 && ra == 0).then_some(HdrState {
             supported: bits & 1 != 0,
-            enabled: bits & 2 != 0,
+            enabled,
+            wide_colour,
         });
         // The built-in panel of a laptop is an internal connection: 0x80000000 = internal, 6 = LVDS, 11 = eDP,
         // 13 = embedded UDI.

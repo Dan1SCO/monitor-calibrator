@@ -1,0 +1,19 @@
+# Samsung Odyssey OLED G9 G95SC / G93SC, 49" 5120x1440 QD-OLED. What was read on a connected G93SC on 1 Dec 2026, laid
+# over the library model of the same name. Anything stated here beats the library. Added on another computer than the
+# one the kit is built on: see CHANGES-1-DEC-OTHER-PC.md on the stick.
+library = "samsung/odyssey-oled-g9-g95sc"
+# The correction comes from the library's pick for this model (5434871e, "Samsung G93SC WG"); no `ccss` line here.
+colour_space_modes = ["sRGB"]
+# The standard codes this monitor lists in its capability string and answers reads on: brightness, contrast, colour
+# preset, red, green and blue gain. Gamma 0x72 is not listed and does not answer, so it is left out.
+ddc_allowed = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A]
+# On 1 Dec 2026 `ddc-write --apply` wrote brightness 28 -> 27 -> 28 and read each back, with HDR on. The other codes
+# have only been read.
+ddc_verified = [0x10]
+osd_steps_by_hand = ["osd_set_srgb_mode", "osd_oled_care_off"]
+# The gains read 0..100 here and stood at 50 on this unit (brightness reads 0..50, contrast 0..50).
+gain_nominal = 50
+
+[traps]
+oled_dims_static = true
+needs_gamut_clamp = true
