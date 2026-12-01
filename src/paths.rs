@@ -56,17 +56,50 @@ pub fn displays_dir() -> PathBuf {
     stick_root().join("Displays")
 }
 
-/// The Argyll `bin` folder: `MONITOR_CALIBRATOR_ARGYLL`, else `tools/<platform>/bin` on the stick.
-pub fn argyll_bin() -> Option<PathBuf> {
-    if let Some(p) = env::var_os("MONITOR_CALIBRATOR_ARGYLL") {
-        return Some(PathBuf::from(p));
-    }
-    let bin = stick_root().join("tools").join(platform_dir()).join("bin");
-    bin.is_dir().then_some(bin)
+/// Where the colour tools were found.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ArgyllOrigin {
+    Override,
+    Stick,
+    /// Installed on this computer (found on PATH), used only when the stick has none.
+    Path,
 }
 
-/// Full path of an Argyll tool. Only the stick's pinned `tools/<platform>/bin` (or the `MONITOR_CALIBRATOR_ARGYLL`
-/// override) is used: an Argyll found on PATH would be an unpinned version.
+impl ArgyllOrigin {
+    pub fn words(self) -> &'static str {
+        match self {
+            ArgyllOrigin::Override => "the folder named by MONITOR_CALIBRATOR_ARGYLL",
+            ArgyllOrigin::Stick => "the stick's tools folder",
+            ArgyllOrigin::Path => "ArgyllCMS installed on this computer (found on PATH)",
+        }
+    }
+}
+
+/// The Argyll `bin` folder and where it came from: `MONITOR_CALIBRATOR_ARGYLL`, else the stick's `tools/<platform>/bin`,
+/// else an installed ArgyllCMS on PATH.
+pub fn argyll_found() -> Option<(PathBuf, ArgyllOrigin)> {
+    if let Some(p) = env::var_os("MONITOR_CALIBRATOR_ARGYLL") {
+        return Some((PathBuf::from(p), ArgyllOrigin::Override));
+    }
+    let bin = stick_root().join("tools").join(platform_dir()).join("bin");
+    if bin.is_dir() {
+        return Some((bin, ArgyllOrigin::Stick));
+    }
+    let tool = if cfg!(windows) {
+        "dispcal.exe"
+    } else {
+        "dispcal"
+    };
+    env::split_paths(&env::var_os("PATH")?)
+        .find(|d| d.join(tool).is_file())
+        .map(|d| (d, ArgyllOrigin::Path))
+}
+
+pub fn argyll_bin() -> Option<PathBuf> {
+    argyll_found().map(|(p, _)| p)
+}
+
+/// Full path of an Argyll tool; a PATH install is the last choice because it is not the pinned version.
 pub fn argyll_tool(name: &str) -> Result<PathBuf> {
     let file = if cfg!(windows) {
         format!("{name}.exe")

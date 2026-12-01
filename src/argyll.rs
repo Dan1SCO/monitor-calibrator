@@ -455,6 +455,11 @@ pub fn calibrate(
     cancel: Option<&AtomicBool>,
     on_line: impl FnMut(&str),
 ) -> Result<RunResult> {
+    if let Some(other) = crate::sys::meter_in_use() {
+        bail!(
+            "the colorimeter is in use by another program ({other}). Wait for it to finish, then try again"
+        );
+    }
     let r = run_with(
         "dispcal",
         &dispcal_args(p),
@@ -486,6 +491,11 @@ pub fn measure(
     on_line: impl FnMut(&str),
 ) -> Result<RunResult> {
     let base = m.base;
+    if let Some(other) = crate::sys::meter_in_use() {
+        bail!(
+            "the colorimeter is in use by another program ({other}). Wait for it to finish, then try again"
+        );
+    }
     std::fs::copy(m.ti1, base.with_extension("ti1")).context("cannot copy the patch set")?;
     let r = run_with(
         "dispread",
@@ -495,7 +505,18 @@ pub fn measure(
         on_line,
     )?;
     if !base.with_extension("ti3").is_file() {
-        bail!("the measurement tool wrote no result; see its log");
+        let tail: Vec<&str> = r
+            .lines
+            .iter()
+            .rev()
+            .map(|l| l.trim())
+            .filter(|l| !l.is_empty())
+            .take(3)
+            .collect();
+        bail!(
+            "the measurement tool wrote no result. It said: {}",
+            tail.into_iter().rev().collect::<Vec<_>>().join(" / ")
+        );
     }
     Ok(r)
 }

@@ -1,0 +1,11 @@
+# Displays that are really capture devices or dummy plugs: a signal source to check, not a screen to keep calibrated.
+# The start-up look, Check my setup and the power test leave them out. Read by `data::is_capture_device`.
+
+# EDID vendor codes. EGA is Elgato.
+vendors = ["EGA"]
+
+# Whole words in the display's name (lower case).
+names = ["capture", "pengo", "dummy"]
+
+# A display whose EDID gives no physical size is not a real panel.
+no_physical_size = true

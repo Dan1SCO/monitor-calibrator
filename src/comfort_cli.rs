@@ -6,6 +6,7 @@ use crate::{
     changes::{Class, Plan, Proposal, Rules, Value, WriterSet},
     data, daynight,
     display::{self},
+    drift::MonitorState,
     gamut,
     jobs::{self, Fix, GainRules, Unit},
     naming::{self, DisplayDirs, Naming},
@@ -30,9 +31,50 @@ fn xy_pair(s: &str) -> Result<[f64; 2]> {
 /// `check-setup`.
 pub fn check_setup() -> Result<()> {
     let cfg = setup_check::config()?;
+    if let Some((bin, how)) = crate::paths::argyll_found() {
+        println!("colour tools: {} ({})", bin.display(), how.words());
+    }
     let rep = setup_check::check_connected(&cfg)?;
     for s in &rep.screens {
         println!("{}", s.name);
+        // Screens are found by this key (the monitor's EDID id), never by the system's display number.
+        println!("  screen key: {}", s.key);
+        println!(
+            "  monitor settings: {}",
+            match &s.monitor {
+                MonitorState::BuiltIn => "a built-in screen has none to compare".to_string(),
+                MonitorState::NothingSaved =>
+                    "the kit has not changed this monitor yet".to_string(),
+                MonitorState::Unreadable(why) => format!("cannot be read ({why})"),
+                MonitorState::Same(n) => format!("{n} looked at, all as the kit left them"),
+                MonitorState::Different(list) => list
+                    .iter()
+                    .map(|d| {
+                        format!(
+                            "{} is {} now (the kit left {}{})",
+                            d.label,
+                            d.now,
+                            d.saved,
+                            if d.went_back {
+                                ", how it was before the kit"
+                            } else {
+                                ""
+                            }
+                        )
+                    })
+                    .collect::<Vec<_>>()
+                    .join("; "),
+            }
+        );
+        println!(
+            "  keeps its settings by: {}{}",
+            s.persist.strategies.join(", "),
+            if s.persist.forgets {
+                "  (known to forget)"
+            } else {
+                ""
+            }
+        );
         println!(
             "  calibration: {}",
             match &s.curves {
@@ -174,6 +216,8 @@ pub fn switch_profile(slot: &str, display_no: usize, apply: bool) -> Result<()> 
         run_dir: std::path::PathBuf::new(),
         allowed: None,
         caps: None,
+        // Switching a profile touches no monitor setting, so there is nothing to tell the monitor to keep.
+        save: false,
         gains: GainRules::default(),
         ctx: jobs::Ctx {
             name: name.clone(),

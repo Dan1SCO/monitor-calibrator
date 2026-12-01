@@ -9,6 +9,7 @@ mod extras_screen;
 mod output;
 mod screens;
 mod shot;
+mod stick;
 pub mod theme;
 mod tvmode;
 
@@ -48,6 +49,7 @@ use std::{
     },
     time::{Duration, Instant},
 };
+use stick::Stick;
 use theme::{Semibold, primary_button, secondary_button, text_button};
 use tvmode::Tv;
 
@@ -120,6 +122,8 @@ pub struct DState {
     /// Whites found by eye and kept for this screen, and its history, read when its folders are made.
     pub stored: Vec<finetune::Stored>,
     pub history: Vec<history::Entry>,
+    /// What the monitor's save did after the last loop that changed its settings ("make it stick").
+    pub kept: Option<crate::changes::Kept>,
 }
 
 /// The evenness check of one screen: the grid, the points read so far and the result.
@@ -200,6 +204,7 @@ impl DState {
             meter_skipped: false,
             stored: vec![],
             history: vec![],
+            kept: None,
         }
     }
 }
@@ -330,6 +335,12 @@ pub struct App {
     pub fine: Option<FineState>,
     /// The comfort extras: room light, batch mode, set-up check, day and night, before and after, Apple Fine-Tune.
     pub comfort: Comfort,
+    /// How monitors keep their settings: what changed since last time, the power test, the sign-in choice.
+    pub stick: Stick,
+    /// The start-up check of the screens has been asked for (once per start of the program).
+    startup_checked: bool,
+    /// `gui --measure-settings N`: measure that screen once the screens are found, print, and quit.
+    measure_run: Option<usize>,
     /// The HDR and 3D LUT extras.
     pub output: Output,
     /// Television mode.
@@ -406,11 +417,15 @@ pub struct App {
     _awake: sys::Awake,
     frames: u32,
     shot: Option<(PathBuf, u32)>,
+    /// A screenshot run only: how far to scroll the screen (`MC_SHOT_SCROLL`, in points).
+    shot_scroll: Option<f32>,
     shot_done: Arc<AtomicBool>,
     dark_override: bool,
 }
 
 pub struct Options {
+    /// Measure this screen's menu-only settings (1 is the first in `detect`), print the result and quit.
+    pub measure_settings: Option<usize>,
     /// Jump to this step and save a PNG of the window to the path, then quit (checks a screen without clicking).
     pub shot: Option<(String, PathBuf)>,
     pub size: Option<[f32; 2]>,
@@ -532,6 +547,7 @@ impl App {
         let shot = opts.shot.as_ref().map(|(_, p)| (p.clone(), 0));
         let comfort = Comfort::load(&mut data_warnings);
         let output = Output::load(&mut data_warnings);
+        let stick = Stick::load(&mut data_warnings);
         let tv = Tv::load(&mut data_warnings);
         let extras = extras_screen::load().unwrap_or_else(|e| {
             data_warnings.push(format!("{e:#}"));
@@ -539,6 +555,9 @@ impl App {
         });
         let mut app = App {
             comfort,
+            stick,
+            startup_checked: false,
+            measure_run: opts.measure_settings,
             output,
             tv,
             extras,
@@ -616,6 +635,9 @@ impl App {
             ctx: ctx.clone(),
             _awake: sys::Awake::new(),
             frames: 0,
+            shot_scroll: shot
+                .as_ref()
+                .and_then(|_| std::env::var("MC_SHOT_SCROLL").ok()?.parse().ok()),
             shot,
             shot_done: Arc::new(AtomicBool::new(false)),
             dark_override: false,
@@ -644,6 +666,11 @@ impl App {
             // The card, the sheet and the list of changes are windows over a screen, filled with made-up rows.
             if app.changes_shot_fill(&step) {
                 app.pos = Pos::new("welcome", None);
+            }
+            // The power test and the set-up check with lost settings are panels of the Extras screen, filled with
+            // made-up readings (a shot run starts no job that reaches a device).
+            if let Some(screen) = app.stick_shot_fill(&step) {
+                app.pos = Pos::new(screen, None);
             }
             // The goal the step belongs to, so the step count in the picture is that path's.
             let goal = if step.starts_with("tv_") {
@@ -697,6 +724,8 @@ impl App {
                     | Job::GetTools
                     | Job::Ambient
                     | Job::SetupCheck
+                    | Job::PowerTest
+                    | Job::Fingerprint
                     | Job::Fix
                     | Job::Lut
             )
@@ -789,6 +818,7 @@ impl App {
                 .unwrap_or_else(|| self.session_dir.join(format!("screen-{}", idx + 1))),
             allowed: self.monitor_of(idx).and_then(|m| m.ddc_allowed.clone()),
             caps: d.ddc.as_ref().and_then(|i| i.caps.clone()),
+            save: self.persist_for(idx).ddc_save,
             gains: GainRules {
                 nominal: self.monitor_of(idx).and_then(|m| m.gain_nominal),
                 need_preset: self.monitor_of(idx).and_then(|m| m.gains_need_preset),
@@ -1168,6 +1198,16 @@ impl App {
                 }
             }
             Event::Done { job, idx, result } => self.on_done(job, idx, result),
+            Event::Surround { idx, on } => {
+                self.overlays.retain(|o| o.kind != OverlayKind::White);
+                if on {
+                    self.overlays.push(Overlay {
+                        idx,
+                        kind: OverlayKind::White,
+                        until: None,
+                    });
+                }
+            }
         }
     }
 
@@ -1211,6 +1251,18 @@ impl App {
                     Job::GetTools => self.tools_error = Some(e),
                     Job::Ambient => self.comfort.ambient_error = Some(e),
                     Job::SetupCheck | Job::Fix => self.comfort.error = Some(e),
+                    Job::PowerTest => self.stick.error = Some(e),
+                    Job::Fingerprint => {
+                        if self.measure_run.take().is_some() {
+                            eprintln!("could not read the screen: {e}");
+                            self.ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+                        }
+                        self.stick.error = Some(if self.cancel.load(Ordering::Relaxed) {
+                            self.t("stopped_by_you")
+                        } else {
+                            e
+                        })
+                    }
                     Job::Lut => self.output.error = Some(e),
                     Job::Tv => self.tv_on_error(if self.cancel.load(Ordering::Relaxed) {
                         self.t("stopped_by_you")
@@ -1280,12 +1332,20 @@ impl App {
             Outcome::Hdr(m) => self.on_hdr(idx, *m),
             Outcome::Tv(v) => self.on_tv(v),
             Outcome::Checked(report) => self.comfort.report = Some(*report),
+            Outcome::PowerTest(done) => self.on_power_test(*done),
+            Outcome::Fingerprint(done) => {
+                self.print_measure_run(&done);
+                self.on_fingerprint(*done);
+            }
             Outcome::Fixed(lines) => {
                 self.comfort.lines = lines;
                 // What was changed is looked at again, so the screen of the check shows how it stands now.
                 if self.pos.step == "screens" {
                     self.spawn(Request::Detect);
-                } else if self.comfort.tool == Some(comfort::Tool::Setup) {
+                } else if self.comfort.tool == Some(comfort::Tool::Setup)
+                    || self.pos.step == "welcome"
+                {
+                    // (The welcome screen's "since last time" is drawn from the same look.)
                     self.start_setup_check();
                 }
             }
@@ -1310,10 +1370,18 @@ impl App {
                 reached,
                 changes,
                 note,
+                kept,
             } => {
                 let d = &mut self.displays[idx];
                 if let Some(r) = reading {
                     d.live = Some(r);
+                }
+                // The latest save result of this screen's loops (a later one that had nothing to save says nothing).
+                if kept
+                    .as_ref()
+                    .is_some_and(|k| *k != crate::changes::Kept::NotNeeded)
+                {
+                    d.kept = kept;
                 }
                 d.changes.extend(changes);
                 if job == Job::Brightness {
@@ -1478,6 +1546,15 @@ impl App {
         if self.displays.len() == 1 && self.displays[0].argyll_no.is_some() {
             self.displays[0].ticked = true;
         }
+        // "Since last time": once per start, look at the screens against what the kit last left on them (reads only).
+        if !self.startup_checked && !self.displays.is_empty() && self.shot.is_none() {
+            self.startup_checked = true;
+            if let Some(n) = self.measure_run {
+                self.start_measure_run(n);
+            } else {
+                self.start_setup_check();
+            }
+        }
     }
 
     fn on_quick(&mut self, idx: usize, a: Analysis) {
@@ -1569,6 +1646,7 @@ impl App {
                     | Job::Setup
                     | Job::Undo
                     | Job::SetupCheck
+                    | Job::PowerTest
                     | Job::Fix
                     | Job::Lut
             )
@@ -1593,6 +1671,7 @@ impl App {
                     self.t("btn_start"),
                     Act::Next,
                     self.detected
+                        && !busy
                         && self.load_error.is_none()
                         && self.argyll_error.is_none()
                         && !paths::translocated(),
@@ -1806,6 +1885,8 @@ impl App {
                         run_dir: self.session_dir.clone(),
                         allowed: None,
                         caps: None,
+                        // Another device's screen: nothing here is written to a monitor.
+                        save: false,
                         gains: GainRules::default(),
                         ctx: jobs::Ctx::default(),
                     };
@@ -2120,6 +2201,8 @@ impl App {
             run_dir: std::path::PathBuf::new(),
             allowed,
             caps: None,
+            // Values put back at start-up are kept by the monitor too, as in a normal undo.
+            save: crate::persist_cli::save_wanted(disp, monitors, None),
             gains: GainRules::default(),
             ctx: jobs::Ctx {
                 name: it.pending.device_name.clone(),
@@ -2402,23 +2485,24 @@ impl eframe::App for App {
                     .inner_margin(Margin::symmetric(24, 8)),
             )
             .show(ui, |ui| {
-                egui::ScrollArea::vertical()
-                    .auto_shrink([false, false])
-                    .show(ui, |ui| {
-                        // One column, at most 640 wide, centred; on a narrow window it takes the whole width.
-                        let avail = ui.available_width();
-                        let w = avail.min(640.0);
-                        ui.horizontal_top(|ui| {
-                            ui.add_space(
-                                ((avail - w) / 2.0 - ui.spacing().item_spacing.x).max(0.0),
-                            );
-                            ui.vertical(|ui| {
-                                ui.set_width(w);
-                                self.screen(ui);
-                                ui.add_space(24.0);
-                            });
+                let mut area = egui::ScrollArea::vertical().auto_shrink([false, false]);
+                // A screenshot run only: `MC_SHOT_SCROLL` scrolls a long screen to the part to look at.
+                if let Some(y) = self.shot_scroll {
+                    area = area.vertical_scroll_offset(y);
+                }
+                area.show(ui, |ui| {
+                    // One column, at most 640 wide, centred; on a narrow window it takes the whole width.
+                    let avail = ui.available_width();
+                    let w = avail.min(640.0);
+                    ui.horizontal_top(|ui| {
+                        ui.add_space(((avail - w) / 2.0 - ui.spacing().item_spacing.x).max(0.0));
+                        ui.vertical(|ui| {
+                            ui.set_width(w);
+                            self.screen(ui);
+                            ui.add_space(24.0);
                         });
                     });
+                });
             });
         if self.confirm_stop {
             egui::Window::new(self.t("stop_title"))

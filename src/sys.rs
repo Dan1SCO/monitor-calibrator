@@ -4,6 +4,34 @@
 use anyhow::{Result, bail};
 use std::{path::Path, process::Command};
 
+/// The name of a colour tool that is running now and may hold the colorimeter (only one program can). Jobs run one at a
+/// time, so any such process at the start of a measurement belongs to someone else.
+pub fn meter_in_use() -> Option<String> {
+    const TOOLS: [&str; 4] = ["dispread", "dispcal", "spotread", "chartread"];
+    let out = if cfg!(windows) {
+        Command::new("tasklist")
+            .args(["/FO", "CSV", "/NH"])
+            .output()
+            .ok()?
+    } else {
+        Command::new("ps").args(["-axo", "comm="]).output().ok()?
+    };
+    String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .map(|l| {
+            l.trim()
+                .trim_start_matches('"')
+                .split('"')
+                .next()
+                .unwrap_or("")
+                .to_lowercase()
+        })
+        .find(|n| {
+            let stem = n.rsplit('/').next().unwrap_or(n).trim_end_matches(".exe");
+            TOOLS.contains(&stem)
+        })
+}
+
 /// Keeps the computer and its screens awake while it lives. Nothing is changed that outlives the program.
 pub struct Awake {
     #[cfg(target_os = "macos")]

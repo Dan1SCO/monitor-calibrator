@@ -193,13 +193,21 @@ Before step 1, if the last session did not finish, the program shows **Putting t
 - **Buttons**: `Calibrate` (primary, the one big button of the main path). `Extras` (secondary, opens the Extras screen
   below). Nothing else is on this screen but the screens due a check.
 - **Working**: while the window appears, the program checks the stick's tools quietly. Start is enabled once done
-  (under a second).
+  (under a second) and once the start-up look below has finished.
 - **Measuring tools missing** (a development checkout, or a stick made without them): "The measuring tools are not on
   this stick yet." with a line saying the kit can download them (about 35 MB, checked against the copy it expects) and
   one button `Get the measuring tools`, which runs the pinned, SHA-256 checked download of `prepare-stick` for this
   computer only and then looks for the screens again. If the download fails (offline): "The measuring tools could not
   be downloaded. Check that this computer is online and try again, or copy the stick again from the computer it was
   made on." `Calibrate` stays disabled until the tools are there.
+- **Since last time** (only when there is news; `since` in `docs/screens/`): once the screens are found, the window looks
+  at each against what the kit last left on it (read-only, `Check my setup`'s own job). Under the three lines, per screen
+  that needs attention: "The calibration is not on <name> any more." with `Load it again`; "Running at 480 Hz. It can do
+  500 Hz." with `Set to 500 Hz`; "<name> is not as the kit left it." with one line per setting ("Brightness is 80 now, as
+  it was before the kit changed it. The kit set it to 38.") and `Put the monitor settings back` (one Changes card, then the
+  monitor is told to keep them). A monitor known to forget says so, with the opt-in `Put my settings back when I sign in`
+  (a tick, off, with a "What this does and what it cannot do" disclosure). A power test that is waiting for its second half
+  is named. Nothing is shown when all is as the kit left it.
 - **Mac only**: if the app was moved off the stick into a folder macOS has locked (app translocation), the line
   "Open it straight from the stick, not from Downloads" appears with the folder path.
 
@@ -430,6 +438,11 @@ profile corrects white on its own.
   `~/Library/ColorSync/Profiles` and set for this display through ColorSync. If the Windows calibration loader
   is off and turning it on needs an administrator: a box, "Windows needs permission to load the new colours at
   every start." with a button `Ask Windows for permission` showing the shield icon. Nothing asks without that press.
+- **Will the monitor keep these settings?** (a section under the saved line): what the monitor was told ("The monitor was
+  told to keep the settings and still shows them", or why it was not), then the plain lines of its strategy from
+  `data/persist.toml` ("The kit tells the monitor to keep the settings after every change", a guided menu step, a brand's
+  own program, what the computer keeps) and a `Where this comes from` disclosure that names the source of each default and
+  says when it is a guess.
 - **Buttons**: `Measure it again` (secondary), `Next screen: Samsung S27` or, after the last one, `Finish`
   (primary).
 
@@ -525,6 +538,25 @@ At the bottom one `How colours are measured` disclosure holds the observer choic
 progress bar with "Measuring the screen as it is now". The result is the report's short form without an after, and
 `Open the report` opens the check report written to the visit's folder. No colorimeter: "The colorimeter is not plugged
 in." with `Look for the colorimeter again`. A failed reading: "The check stopped before it finished." with the reason.
+
+**Check my setup** also tells the monitor's own settings against what the kit last left (`setup_lost` in `docs/screens/`):
+a warning with one line per setting that differs and `Put the monitor settings back`, the plain lines of how the monitor
+keeps its settings, and for a monitor known to forget the opt-in `Put my settings back when I sign in`.
+
+**The power test** (`Power test`, `data/extras.toml` row `power_test`, `power_test`, `power_test-lost` and `power_test_wait`
+in `docs/screens/`). 1: `Read everything now` (every monitor setting, the calibration read-back, the refresh rate, the
+loader and the profile are read and kept on the stick, so a restart of the computer does not lose them). 2: three plain steps
+(switch the monitor off with its own button, wait ten seconds, switch it on) and two choices, "I switched the monitor off
+and on" and "I restarted the computer", then `Check now`. 3: a line per setting, a tick for "Brightness is still 25. The
+monitor keeps this." or a cross for "Brightness was 38 and is 80. The monitor keeps this.", and a verdict: everything held
+after the save, the monitor forgot settings although it was told to keep them (with the sign-in opt-in), or it lost
+settings it had not been told to keep (save, then test again). `Test again` starts over. What it learned is kept per screen.
+
+Under the power test, **Menu-only settings, read by measuring** (`fingerprint`, `fingerprint_lost`, `fingerprint-top` in
+`docs/screens/`): a `Read <name> by measuring` button per screen (and `Check <name> by measuring` once one was read), about 40
+seconds with the colorimeter on the screen. Without a colorimeter the buttons are off and a line says so. The result is a
+row each for colour space, automatic dimming, tone, white, brightness and small bright areas, each with one plain
+sentence; a check shows only what changed ("Colour space went back to Wide gamut (native). Set it in the menu: ...").
 
 **The signal check.** Three numbered steps. 1: `Save the grey steps for a USB stick` (a picture and a Rec. 709 video go to
 `Signal check/` on the stick) and, with two or more screens, `Show them on <name>` for a screen whose output goes into a

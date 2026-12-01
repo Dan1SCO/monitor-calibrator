@@ -49,6 +49,7 @@ pub fn check_screen(display_no: usize, target: &str, out: &Path) -> Result<()> {
         run_dir: out.to_path_buf(),
         allowed: None,
         caps: None,
+        save: false,
         gains: GainRules::default(),
         ctx: jobs::Ctx {
             name: name.clone(),

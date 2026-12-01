@@ -419,6 +419,7 @@ impl Writer for TvWriter {
                     label: s.label.clone(),
                     value,
                     max,
+                    kept_by: Class::TvApi.keeper(),
                 }),
                 Err(e) => self.unreadable.push((s.id.clone(), format!("{e:#}"))),
             }

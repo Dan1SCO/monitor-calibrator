@@ -105,9 +105,10 @@ impl App {
         match self.comfort.tool {
             Some(Tool::Setup) => self.setup_panel(ui),
             Some(Tool::DayNight) => self.daynight_panel(ui),
+            Some(Tool::PowerTest) => self.power_panel(ui),
             None => {}
         }
-        if self.comfort.tool.is_some() {
+        if self.comfort.tool.is_some() && self.comfort.tool != Some(Tool::PowerTest) {
             for l in self.comfort.lines.clone() {
                 status(ui, true, &l);
             }
@@ -140,6 +141,7 @@ impl App {
             "check_setup" => {
                 self.signal_open = false;
                 self.comfort.tool = Some(Tool::Setup);
+                self.comfort.lines.clear();
                 self.start_setup_check();
             }
             "day_night" => {
@@ -151,6 +153,15 @@ impl App {
                 });
                 self.comfort.lines.clear();
                 self.comfort.error = None;
+            }
+            "power_test" => {
+                self.signal_open = false;
+                self.stick.error = None;
+                self.comfort.tool = if self.comfort.tool == Some(Tool::PowerTest) {
+                    None
+                } else {
+                    Some(Tool::PowerTest)
+                };
             }
             "signal_check" => {
                 self.comfort.tool = None;

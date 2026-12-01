@@ -8,7 +8,8 @@
 title_key = "changes_kind_monitor"
 # Standard MCCS codes: brightness, contrast, colour preset, red/green/blue gain, gamma. The monitor must also list
 # the code in its own capability string, and its data file may narrow this further.
-allow = ["ddc:0x10", "ddc:0x12", "ddc:0x14", "ddc:0x16", "ddc:0x18", "ddc:0x1A", "ddc:0x72"]
+allow = ["ddc:0x10", "ddc:0x12", "ddc:0x14", "ddc:0x16", "ddc:0x18", "ddc:0x1A", "ddc:0x72", "ddc_save"]
+# "ddc_save" is the save command (MCCS 0x0C): the engine sends it after monitor changes, never from a card.
 
 [class.os_profile]
 title_key = "changes_kind_profile"

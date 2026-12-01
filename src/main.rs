@@ -10,7 +10,7 @@ use monitor_calibrator::{
     comfort_cli, data,
     ddc::{self, DEFAULT_READS, Ddc},
     display::{self, Display},
-    extras_cli, loader, naming, paths, prechecks, prepare, profile,
+    extras_cli, loader, naming, paths, persist_cli, prechecks, prepare, profile,
     report::{Assessment, DisplayResult},
     results::{self, RunDir},
     solve,
@@ -44,6 +44,10 @@ enum Cmd {
         /// Screenshot runs: "light" or "dark" instead of the system's choice.
         #[arg(long)]
         theme: Option<String>,
+        /// Read this screen's menu-only settings with the colorimeter (number from `detect`), print them, keep them as
+        /// the screen's reference and quit. Needs the window for the white surround; changes nothing on the screen.
+        #[arg(long, value_name = "DISPLAY")]
+        measure_settings: Option<usize>,
     },
     /// Replay a saved dispcal log through the progress parser (reads the file only).
     ProgressReplay { log: PathBuf },
@@ -67,6 +71,12 @@ enum Cmd {
         /// Also read the capability string.
         #[arg(long)]
         caps: bool,
+    },
+    /// Read every DDC code from 0x00 to 0xFF of one display and list the ones that answer (read-only, slow).
+    DdcSweep {
+        /// Display number from `detect` (1 is the first).
+        #[arg(long, default_value_t = 1)]
+        display: usize,
     },
     /// Say whether a DDC write would be allowed. Writes nothing; --apply is the only way to write.
     DdcWrite {
@@ -227,6 +237,29 @@ enum Cmd {
     /// Check my setup: for every screen, whether its calibration is loaded (a read-back), its refresh rate, the
     /// calibration loader, and on a Mac the pre-checks. Reads only.
     CheckSetup,
+    /// How each connected screen's monitor keeps the settings the kit sets (the strategy, where it comes from, what the
+    /// last power test found). Reads only.
+    Persist,
+    /// What the window looks at when it opens: every screen against what the kit last left on it (calibration on the
+    /// screen, refresh rate, the monitor's own settings). Reads only; --apply puts back what drifted through the
+    /// safe-change engine (its card is printed, and --apply is its confirm button).
+    StartupCheck {
+        /// What a sign-in entry would run: does nothing unless "Put my settings back when I sign in" is on, and never
+        /// changes a refresh rate.
+        #[arg(long)]
+        at_sign_in: bool,
+        #[arg(long)]
+        apply: bool,
+    },
+    /// The power test: `before` reads everything and keeps it on disk, `after` reads again once the monitor was switched
+    /// off and on and says which settings were kept. Reads only; learns into Displays/persist.json.
+    PowerTest {
+        /// before or after.
+        half: String,
+        /// For `after`: what was done, monitor_off or restart.
+        #[arg(long, default_value = "monitor_off")]
+        how: String,
+    },
     /// A saved .ti3: the screen's coverage of each standard in u'v' (reads the file only).
     Gamut { ti3: PathBuf },
     /// The white to type into Apple's Fine-Tune Calibration (numbers only).
@@ -648,7 +681,9 @@ fn ddc_write(code: &str, value: u32, n: usize, apply: bool) -> Result<()> {
     };
     let dirs = naming::DisplayDirs::new(&nm, &name);
     dirs.create()?;
-    let mut set = WriterSet::new().with(DdcWriter { ddc, allowed });
+    // The same strategy the window uses, so the command line sends the save command exactly when the window would.
+    let save = persist_cli::save_wanted(d, &monitors, ddc.caps.as_ref());
+    let mut set = WriterSet::new().with(DdcWriter::new(ddc, allowed, save));
     let snap = Snapshot::take(&rules, "ddc write", &device, &mut set);
     println!(
         "saved {} settings to {}",
@@ -676,10 +711,18 @@ fn ddc_write(code: &str, value: u32, n: usize, apply: bool) -> Result<()> {
     if let Some(s) = out.stopped {
         bail!("{} was not kept: {}", s.label, s.why);
     }
+    // `apply` has told the monitor to keep it when its data says so and it lists the save command.
+    let kept = ap
+        .kept
+        .as_ref()
+        .and_then(monitor_calibrator::jobs::kept_line);
     println!(
         "wrote 0x{code:02X}={value} and read it back; logged in {}",
         log.path().display()
     );
+    if let Some(line) = kept {
+        println!("{line}");
+    }
     Ok(())
 }
 
@@ -826,6 +869,9 @@ fn ddc_check(code: &str, value: u32, caps: Option<String>) -> Result<()> {
 }
 
 fn argyll_list() -> Result<()> {
+    if let Some((bin, how)) = paths::argyll_found() {
+        println!("colour tools: {} ({})", bin.display(), how.words());
+    }
     for d in argyll::list_displays()? {
         println!("display {}: {}", d.no, d.description);
     }
@@ -1085,6 +1131,7 @@ fn gui(
     size: Option<String>,
     scale: Option<f32>,
     theme: Option<String>,
+    measure_settings: Option<usize>,
 ) -> Result<()> {
     let size = size.and_then(|s| {
         let (w, h) = s.split_once('x')?;
@@ -1093,7 +1140,7 @@ fn gui(
     let shot = shot.and_then(|v| Some((v.first()?.clone(), PathBuf::from(v.get(1)?))));
     // Started by double-click, the window should not keep a text console behind it.
     #[cfg(windows)]
-    if shot.is_none() {
+    if shot.is_none() && measure_settings.is_none() {
         // SAFETY: plain call; it only detaches this process from its console.
         let _ = unsafe { windows::Win32::System::Console::FreeConsole() };
     }
@@ -1102,6 +1149,7 @@ fn gui(
         size,
         scale,
         theme,
+        measure_settings,
     })
 }
 
@@ -1111,13 +1159,25 @@ fn main() -> Result<()> {
         size: None,
         scale: None,
         theme: None,
+        measure_settings: None,
     }) {
         Cmd::Gui {
             shot,
             size,
             scale,
             theme,
-        } => gui(shot, size, scale, theme),
+            measure_settings,
+        } => gui(shot, size, scale, theme, measure_settings),
+        Cmd::DdcSweep { display } => {
+            let displays = display::list()?;
+            let d = pick(&displays, display)?;
+            let found = monitor_calibrator::persist::sweep(d);
+            println!("display {display}: {} codes answered", found.len());
+            for (code, (cur, max)) in found {
+                println!("{code:02X}: cur={cur} max={max}");
+            }
+            Ok(())
+        }
         Cmd::FlowCheck => flow_check(),
         Cmd::ProgressReplay { log } => progress_replay(&log),
         Cmd::EnableLoader => enable_loader(),
@@ -1149,6 +1209,13 @@ fn main() -> Result<()> {
             monitor_calibrator::ambient::describe(lux, computer.as_deref())
         }
         Cmd::CheckSetup => comfort_cli::check_setup(),
+        Cmd::Persist => persist_cli::show(),
+        Cmd::StartupCheck { at_sign_in, apply } => persist_cli::startup_check(at_sign_in, apply),
+        Cmd::PowerTest { half, how } => match half.as_str() {
+            "before" => persist_cli::power_test_cmd(false, &how),
+            "after" => persist_cli::power_test_cmd(true, &how),
+            _ => bail!("say `before` or `after`"),
+        },
         Cmd::Gamut { ti3 } => comfort_cli::gamut(&ti3),
         Cmd::TvGuide { model, json } => {
             monitor_calibrator::tv_cli::tv_guide(model.as_deref(), json)

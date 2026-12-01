@@ -1,0 +1,28 @@
+# Reading a screen's menu-only settings by measuring (src/fingerprint.rs). Every threshold is here.
+
+# Where settings are read from; only "ddc" is implemented, a vendor path is data for later.
+transport = "ddc"
+
+# A white reading below this means the colorimeter is not on this screen.
+min_white_nits = 20.0
+
+# Largest xy distance of the measured primaries from a reference for the colour space to count as that one.
+colour_tolerance = 0.02
+
+# Black with a white surround over black with a black surround: above this, automatic dimming is on.
+dimming_ratio = 2.0
+
+# The share of the screen area of the small white window that shows automatic brightness limiting.
+window_percent = 10.0
+# Argyll's default patch width as a share of the screen width; the -P scale is sqrt(window_percent / 100) / this.
+argyll_default_width = 0.10
+
+# Display P3 primaries.
+p3_primaries = [[0.680, 0.320], [0.265, 0.690], [0.150, 0.060]]
+
+# How far a setting may move between two fingerprints before it counts as changed.
+[change]
+gamma = 0.15
+white_k = 300.0
+white_nits_percent = 10.0
+window_ratio = 0.10

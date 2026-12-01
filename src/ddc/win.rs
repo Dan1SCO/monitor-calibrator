@@ -7,7 +7,7 @@ use windows::Win32::{
         CapabilitiesRequestAndCapabilitiesReply, DestroyPhysicalMonitor,
         GetCapabilitiesStringLength, GetNumberOfPhysicalMonitorsFromHMONITOR,
         GetPhysicalMonitorsFromHMONITOR, GetVCPFeatureAndVCPFeatureReply, PHYSICAL_MONITOR,
-        SetVCPFeature,
+        SaveCurrentSettings, SetVCPFeature,
     },
     Foundation::{HANDLE, LPARAM, RECT, TRUE},
     Graphics::Gdi::{EnumDisplayMonitors, GetMonitorInfoW, HDC, HMONITOR, MONITORINFOEXW},
@@ -116,6 +116,15 @@ impl Port for WinPort {
         // SAFETY: valid handle. Only Ddc::write_checked calls this, after the policy check.
         if unsafe { SetVCPFeature(self.handle, code, value) } == 0 {
             bail!("the monitor refused to set code 0x{code:02X}");
+        }
+        Ok(())
+    }
+
+    fn save(&mut self) -> Result<()> {
+        // SAFETY: valid handle. Only Ddc::save_checked calls this, after the capability check. The call takes about
+        // 200 ms to return (Microsoft's documentation of SaveCurrentSettings).
+        if unsafe { SaveCurrentSettings(self.handle) } == 0 {
+            bail!("the monitor did not accept the save command");
         }
         Ok(())
     }

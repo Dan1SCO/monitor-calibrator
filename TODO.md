@@ -138,6 +138,48 @@ Minor edge cases and later work, found while building the wizard.
   Patch style by panel (about 18 % average picture level for dimming LCD TVs, 10 % window for OLED) and per-brand point
   sets in data (Samsung 2-point 20/100 SDR and 30/80 HDR; Sony 20-point and 6-colour where the mode has them; LG 26-point
   SDR and 20-point HDR, not 42-point with this meter).
+||||||| parent of 31aeaf7 (Make it stick: settings that survive a restart)
+- PR 2, safe colour for static elements: everything the kit draws on a measured or covered screen (progress track,
+  countdown, the measuring page on the other screen, the line-up box while waiting) follows rules kept in data per panel
+  type: neutral dim grey only (equal R, G, B, about 8 to 12 % signal on a self-emissive panel, never the accent);
+  nothing perfectly still on a self-emissive panel (shift track and text a few pixels about once a minute); the white
+  line-up box dims after a couple of minutes of waiting and brightens when the reading shows the meter approaching; small
+  and constant so it trips no static-logo or limiter dimming, and the black read with the track shown and hidden decides
+  whether it stays up during patches (between patches only where the library says a protection cannot be paused); the
+  measuring page on an OLED follows the same rules; any protection the kit paused is restored after the run and said in
+  one line. Panel type from the library, DisplayID or the black reading (zero black is self-emissive), else the
+  self-emissive rules.
+- Make it stick (settings that survive a restart) never touched a monitor: nothing here wrote to any monitor, sent the
+  save command or ran the power test on real hardware (by instruction on the owner's PC). The compare ran read-only
+  (`startup-check`, `check-setup`, DDC reads) against a made-up change log. Still to do on real hardware:
+  - The save itself: Windows `SaveCurrentSettings` on the PG27AQN and the MSI X50 (does the X50 list 0C and keep DDC
+    changes at all?), and the macOS raw message (`0x81 0x0C` over IOAVService, framed like every other write there) on an
+    external monitor.
+  - The power test: switch the PG27AQN off and on after a save and read again (its evidence so far is the owner's report
+    that it forgot every DDC change until SaveCurrentSettings was sent), then the same after a computer restart (does the
+    refresh rate drop to 480 Hz on the X50 again, and do the screens keep their keys?). Its `forgets` verdict and the
+    brand entries marked `guess = true` in `data/persist.toml` (LG, Samsung, Dell, Gigabyte, Acer, AOC, BenQ and the vendor
+    program names) are settled by it, per brand.
+  - Sign-in: the opt-in and its check exist (`startup-check --at-sign-in --apply`, stored in `Displays/persist.json`), but no
+    sign-in entry is created. A Windows Run key or a Startup shortcut, or a macOS LaunchAgent, would be a persistent change
+    to the computer outside the safe-change engine (it needs its own class, log row and put-back), points at a stick whose
+    drive letter changes, runs nothing when the stick is out, and cannot be tried here under the safety rules (nothing
+    that changes the owner's profiles, loader or sign-in). Build it as an engine class with its own card and undo, then
+    test it on a spare account.
+  - The measured fingerprint (`fingerprint.rs`, `gui --measure-settings N`) has not completed a run: the first attempt
+    lost the colorimeter to another program, and the guard above now stops that case. Its thresholds
+    (`data/fingerprint.toml`: the 2x dimming ratio, the 0.02 xy tolerance, the 10% window and its `-P` scale) are first
+    guesses from the owner's PG27AQN numbers (black 0.139 against 0.021 and 0.166) and the 10% scale in `patterns.toml`.
+  - The sweep (`ddc-sweep`) ran on the PG27AQN: 48 codes answered in under 4 s. Its baseline is the last power test, so a
+    legitimate change since then shows as a hint.
+  - The read-back after a save proves the monitor still answers with what was set, not that it survives a power-off; only
+    the power test does. A monitor that rewrites a value when it saves (rounding) stops the job with the read-back error.
+  - An HDR screen hands out no monitor writer (as before), so no put-back or save reaches it while HDR is on.
+  - Every measurement stops with "the colorimeter is in use" when another colour tool runs, but nothing checks that the
+    patch window is still on the measured screen for each patch (another program can move it).
+  - Changing the Windows display layout dropped the PG27AQN's video-card curve and nothing reloaded it; "Since last time"
+    and `check-setup` catch that (the curve reads NOT loaded). Which Windows mechanism reloads it without the kit running
+    is not found yet.
 
 - Stage F (signal check, Extras screen) opened no capture device and measured nothing. The check ran on frames made by
   ffmpeg from the wedge picture (yuyv422 video range, full range, nv12 at 1280x720, a clipped copy, the wedge's own

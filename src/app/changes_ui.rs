@@ -247,6 +247,7 @@ impl App {
         let Some(view) = &self.sheet else { return };
         let rows = view.sheet.rows.clone();
         let linked = view.sheet.linked_note;
+        let keeps = view.sheet.keeps_note;
         let hold_ms = Rules::load().undo().confirm_hold_ms;
         let mut held_since = view.hold_since;
         let mut confirm: Option<u32> = None;
@@ -261,6 +262,9 @@ impl App {
                     body(ui, &self.t("undo_sheet_intro"));
                     if linked {
                         meta(ui, &self.t("undo_sheet_linked"));
+                    }
+                    if keeps {
+                        meta(ui, &self.t("stick_undo_keeps"));
                     }
                     ui.add_space(8.0);
                     for r in &rows {
@@ -536,6 +540,7 @@ impl App {
                             r(2, "Green gain", "52", "50", true, true),
                         ],
                         linked_note: true,
+                        keeps_note: true,
                     },
                     recover: None,
                     hold_since: Some(Instant::now() - std::time::Duration::from_millis(500)),

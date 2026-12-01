@@ -1,4 +1,5 @@
-//! DDC/CI: reads of any code, writes only through [`Ddc::write_checked`], which applies the safety policy.
+//! DDC/CI: reads of any code, writes only through [`Ddc::write_checked`], which applies the safety policy, and the one
+//! "Save Current Settings" command ([`Ddc::save_checked`]), sent only when the monitor lists it.
 //!
 //! Writing manufacturer codes (0xE0-0xFF) once locked a monitor's on-screen menu until a factory reset, so the
 //! program never writes a code outside the standard list the monitor itself reports.
@@ -31,6 +32,19 @@ pub struct Caps {
     pub model: Option<String>,
     /// Each listed VCP code with its listed values (empty when it lists none).
     pub vcp: BTreeMap<u8, Vec<u16>>,
+    /// The commands the monitor lists in `cmds(...)` (01 get, 03 set, 0C save current settings, E3, F3 ...).
+    #[serde(default)]
+    pub cmds: Vec<u8>,
+}
+
+/// MCCS command "Save Current Settings": the monitor writes its present settings to its own memory.
+pub const SAVE_COMMAND: u8 = 0x0C;
+
+impl Caps {
+    /// Whether the monitor says it can save its settings (command 0x0C in `cmds`).
+    pub fn lists_save(&self) -> bool {
+        self.cmds.contains(&SAVE_COMMAND)
+    }
 }
 
 /// Parse a DDC capabilities string such as `(prot(monitor)model(X)vcp(10 12 14(01 05 0B) 16)mccs_ver(2.2))`.
@@ -56,6 +70,13 @@ pub fn parse_caps(raw: &str) -> Caps {
         raw: raw.to_string(),
         model: section(raw, "model").map(str::to_string),
         vcp: BTreeMap::new(),
+        cmds: section(raw, "cmds")
+            .map(|c| {
+                c.split_whitespace()
+                    .filter_map(|t| u8::from_str_radix(t, 16).ok())
+                    .collect()
+            })
+            .unwrap_or_default(),
     };
     if let Some(v) = section(raw, "vcp") {
         let (mut cur, mut depth, mut tok) = (None::<u8>, 0, String::new());
@@ -186,6 +207,8 @@ pub(crate) trait Port {
     fn capabilities(&mut self) -> Result<String>;
     /// The raw write. Only [`Ddc::write_checked`] calls it.
     fn set(&mut self, code: u8, value: u32) -> Result<()>;
+    /// The raw "Save Current Settings". Only [`Ddc::save_checked`] calls it.
+    fn save(&mut self) -> Result<()>;
 }
 
 pub struct Ddc {
@@ -236,6 +259,22 @@ impl Ddc {
                 back.cur
             );
         }
+        Ok(())
+    }
+
+    /// Save the monitor's settings (MCCS 0x0C) when its capabilities list it, then wait: DDC/CI 1.1 section 4.5 asks for
+    /// 200 ms at least. Only `writers::DdcWriter` calls it.
+    pub(crate) fn save_checked(&mut self, settle_ms: u64) -> Result<()> {
+        let Some(caps) = self.caps.as_ref() else {
+            bail!(
+                "the monitor's capability list is unknown, so the save command cannot be checked"
+            );
+        };
+        if !caps.lists_save() {
+            bail!("this monitor does not list the save command");
+        }
+        self.port.save()?;
+        std::thread::sleep(Duration::from_millis(settle_ms));
         Ok(())
     }
 }

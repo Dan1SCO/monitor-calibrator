@@ -13,7 +13,8 @@ Screens are in `ui-flow.md`. UI words live in `data/ui/en.toml`.
 | DDC Windows | dxva2 (`ddc/win.rs`), same calls as `reference/ddc.ps1`. |
 | DDC macOS | Stage 2: Intel IOI2C, Apple Silicon private IOAVService (as m1ddc). Guided on-screen-menu steps are the fallback, so DDC is never required. Built-in screens: brightness by hand. |
 | Safe changes | One engine for every device writer (`changes.rs`, writers in `writers.rs`, rules `data/safe-change.toml`): snapshot of every readable setting, plan (each change checked against its device class's allow-list, a monitor's own capability list, and a fresh read of the value it replaces), one Changes card, apply one at a time (log row first, write, read back, log result; a mismatch stops and offers a put-back), log. A measure-and-adjust loop is one card row set "by measuring" within a range; each step is still checked and read back. The card is not a formality: `Plan::confirm` needs the `CardShown` proof that only `Card::confirmed()` makes, bound to the plan's rows (device, setting, before, after); a job shows its card through `jobs::Gate` (the window's modal, or the command line's printed card), builds the plan again after the answer and shows a new card if anything moved. Undo asks for `undo::Deliberate`, the sheet's button held for `confirm_hold_ms`; it is limited to one screen and one visit (`Scope::Visit`, linked rows only from the same screen and visit), and "Redo" needs a card too. The loader pause and the before/after toggle write their log row first and refuse to change anything without it. Classes: monitor DDC, OS profile, OS loader, OS refresh; TV API and key press go through the same engine (`TvWriter`, `KeyWriter`) against the dry-run link only. |
-| DDC safety | `Ddc::write_checked` is the only raw write and only `writers::DdcWriter` calls it. Standard codes 0x10 0x12 0x14 0x16 0x18 0x1A 0x72, only if the monitor's capability string lists them (and its data file allows them), read-back after each write. Never-write list, fixed in the program (the data file can only add): 0x04 0x05 0x08 0x60 0xCA 0xCC 0xD6 and everything from 0xE0 up. |
+| DDC safety | `Ddc::write_checked` is the only raw write and `Ddc::save_checked` the only raw "Save Current Settings" (MCCS command 0x0C: Windows `SaveCurrentSettings`, macOS the raw DDC/CI message over the IOAVService path); only `writers::DdcWriter` calls either. Standard codes 0x10 0x12 0x14 0x16 0x18 0x1A 0x72, only if the monitor's capability string lists them (and its data file allows them), read-back after each write. The save is sent only when `cmds(...)` lists 0C, and the standard's 200 ms wait follows it (`[save] settle_ms`). Never-write list, fixed in the program (the data file can only add): 0x04 0x05 0x08 0x60 0xCA 0xCC 0xD6 and everything from 0xE0 up. |
+| Make it stick | A setting that the monitor forgets at power-off is not done. The engine's last step, `Applier::finish`, sends the save (writer key `ddc_save`, allowed in `safe-change.toml`, logged as its own `action_only` row, never on a card, nothing to put back) after the kit's monitor changes, a put-back or a redo, and reads every written value back (`Kept`). Which strategy a monitor needs is data (`data/persist.toml`, `[persist]` in a model, panel or monitor file, `Displays/persist.json` learned by the power test). Details in "Make it stick" below. |
 | Undo | Built on the change log (`undo.rs`). "Undo all" is not a primary button: it opens a sheet listing exactly what goes back (newest first, linked changes together, the sheet says so) and the confirm is held for `undo.confirm_hold_ms`. Each row has its own "Put back"; a put-back row stays, struck through, with "Redo". "Something looks wrong?" lists the latest changes with a before/after preview that goes through the same engine. A visit that ended mid-change (a log row still Pending, or applied in a visit never completed, or a loader pause never switched back) is offered at start-up. |
 | Naming | `naming.rs` and `data/naming.toml`: friendly screen name from the library (renamable once, stored by EDID and serial), profile title `<Name> · <Target> · <D Mon YYYY>`, profile file `<Name> · <Target> · <YYYY-MM-DD>.icm` (" 2" when taken), backups `<YYYY-MM-DD HH.MM> before <action>.json`, reports `<YYYY-MM-DD> <Target>.html`. No ids or hashes are shown. Only characters both Windows and macOS accept. |
 | Measuring | ArgyllCMS child processes (`dispcal`, `dispread`, `iccvcgt`, `dispwin`), `ARGYLL_NOT_INTERACTIVE=1`, newlines on stdin, output streamed. |
@@ -37,6 +38,7 @@ Displays/<Name>/Reports/    <yyyy-mm-dd> <Target>.html
 Displays/<Name>/Work/<yyyy-mm-dd HH.MM>/   run.log *.cal *.ti3 working profiles
 Displays/Visits/<yyyy-mm-dd HH.MM>/        the visit's assessment.json and report, working files of an uncalibrated screen
 Displays/names.json         the names people gave their screens
+Displays/persist.json       what the power test learned per screen key (what was kept, "forgets"), a test waiting for its second half, the sign-in choice
 ```
 
 The screen's internal key is the EDID vendor, product and serial (identical monitors with a placeholder serial get the
@@ -118,8 +120,9 @@ daynight,compare}.rs`, screens `src/app/comfort.rs`, commands `src/comfort_cli.r
   then the colorimeter goes from screen to screen; the brightness and white loops start and advance by themselves,
   `skip_in_batch` drops each screen's "done" screen, and the person is asked only to move the colorimeter.
 - **Check my setup**: per screen `dispwin -d N -V -L` (loaded, not loaded, no curves, unknown), refresh against the best,
-  loader; on a Mac `pmset` and `defaults` checks and the chips whose curve loading is a known no-op. A fix is one engine
-  change (`jobs::apply_fix`: refresh, `curves`, `profile_switch`).
+  loader, the monitor's settings against what the kit last left (see "Make it stick"); on a Mac `pmset` and `defaults`
+  checks and the chips whose curve loading is a known no-op. A fix is one engine change (`jobs::apply_fix`: refresh,
+  `curves`, `profile_switch`, `PutSettingsBack`). Each screen is found again by its key when the job runs.
 - **Day and night**: `Displays/<Name>/Profiles/Day and night.json` maps a slot to a profile file; a finished calibration
   fills the slot whose targets list it; the switch is a `profile_switch` change (default profile, then `dispwin -L`,
   read back with `-V -L`).
@@ -129,6 +132,51 @@ daynight,compare}.rs`, screens `src/app/comfort.rs`, commands `src/comfort_cli.r
   clipped overlap over the standard's area, the size is the area ratio. Not drawn for another observer.
 - **Apple Fine-Tune**: for a MacBook Pro or an XDR or Studio display on a Mac, the measured white x, y and luminance to
   type into System Settings.
+
+## Make it stick
+
+Settings must survive a restart on every brand and platform. Code `src/{persist,drift,power_test,persist_cli}.rs`,
+screens `src/app/stick.rs`, data `data/persist.toml`, words in `data/ui/en.toml` (`persist_*`, `stick_*`, `power_*`,
+`sign_in_*`).
+
+- **Save after DDC writes** (`changes::Applier::finish`): after the kit changed or put back monitor settings, tell the
+  monitor to keep them (`Ddc::save_checked`), then read every written value back. Not on a card: the card shows what the
+  person decides, the save is how a change is finished. A job that adjusts by measuring (brightness, white) calls
+  `finish()` when its loop ends; a plan with no row set by measuring is finished by `apply` itself. `Caps` gained `cmds`.
+  The read-back after a save shows the monitor still answers with what was set; only the power test proves it survives.
+- **Strategy per device** (`persist::resolve`): `ddc_save` (the save above), `auto` (the monitor keeps changes by itself),
+  `osd_confirm` (a guided step: open the menu once and close it, or the brand's own user mode), `vendor_app` (a brand's own
+  program such as MSI Gaming Intelligence may hold or override the settings: a note), `os_side` (what the computer holds:
+  colour profile and loader and refresh rate on Windows, ColorSync on a Mac). Layers, later wins: `[generic]`, the brand
+  entry (library brand name, else EDID vendor code, else a whole word in the screen's name), the panel's, the model's and
+  `data/monitors/<model>.toml`'s `[persist]`, then what the power test learned. `ddc_save` becomes `fallback`
+  (`osd_confirm`) when the monitor does not list 0C. Every entry cites its source; `guess = true` says nobody checked it.
+- **Proof** (`power_test.rs`, the Power test extra): read every monitor setting, the calibration read-back
+  (`dispwin -V -L`), refresh rate, loader and profile; keep that on disk (a restart does not lose it); after the monitor
+  was switched off and on (the person says how) read again and call each setting kept or lost, "kept by the monitor" or
+  "kept by this computer" (`Keeper`, also in snapshots and log rows). A monitor that lost settings after a save is marked
+  `forgets` in `Displays/persist.json`; one that lost them with no save says to save and test again.
+- **Menu-only settings by measuring** (`fingerprint.rs`, `data/fingerprint.toml`, brand-agnostic, nothing written to the
+  screen): colour space from the measured red, green and blue against sRGB, P3 and the EDID's native primaries; automatic
+  dimming from a black patch with a black and then a white surround (skipped on a self-emissive screen); tone, white
+  point, peak white; a small white window against full field for brightness limiting; white under `min_white_nits` stops
+  with "the colorimeter is not on this screen". API: `fingerprint::measure(unit, cfg, hints, cancel, emit) ->
+  Fingerprint` (the job `Request::Fingerprint`, which asks the window for the white surround with `Event::Surround`),
+  `Fingerprint::plain_lines(&Texts)` for (label, value, sentence), `diff(cfg, old, new, hints, texts) ->
+  Vec<LostSetting>` with the menu path from the library (`Hints::of`). The reference fingerprint is kept per screen in
+  `persist.json`. `persist::sweep` reads every monitor code 0x00 to 0xFF (reads only) in the power test; the start-up
+  check reads only the codes that answered then and shows the ones that moved as a hint, not proof. The `transport`
+  field of the data is `ddc`; a vendor path is not implemented.
+- **Start-up and Check my setup** (`drift.rs`, `setup_check.rs`): screens are found by `Naming::screen_key`
+  (`Naming::find`), never by the system's display number (`\\.\DISPLAYn` is handed out again after a restart). The
+  window runs the check once when it opens: the calibration not loaded while its profile is still the screen's
+  (`Fix::Curves`), a refresh rate below the best (`Fix::Refresh`), and monitor settings that differ from what the change
+  log says the kit last left there (the newest change in effect per setting, never the snapshot taken before a change), as
+  one Changes card (`Fix::PutSettingsBack`) followed by the save. A monitor known to forget says so.
+- **Sign-in** (off by default): "Put my settings back when I sign in" is stored in `persist.json`; the check that runs
+  from it is `startup-check --at-sign-in --apply` (only the monitor settings and the calibration, never a refresh rate;
+  the printed card is confirmed by `--apply`). It works only while the kit is on the computer or stick at sign-in, and
+  no sign-in entry is created yet (`TODO.md`).
 
 ## HDR and 3D LUT extras
 

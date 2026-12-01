@@ -18,6 +18,14 @@ label = "btn_check_setup"
 desc = "extra_check_setup_desc"
 when = "has_screens"
 
+# make it stick: proof that a monitor keeps its settings when it is switched off (src/app/stick.rs).
+[[extra]]
+id = "power_test"
+scope = "start"
+label = "btn_power_test"
+desc = "extra_power_test_desc"
+when = "has_screens"
+
 [[extra]]
 id = "day_night"
 scope = "start"

@@ -1,0 +1,137 @@
+# How each kind of monitor keeps what the kit set (src/persist.rs). Layers, later wins: [generic], the brand, a model's
+# `[persist]`, then what the power test learned. `guess = true` means nobody checked it on that brand.
+
+# VESA DDC/CI 1.1 section 4.5 asks for 200 ms at least after the save command; the rest is margin.
+[save]
+settle_ms = 400
+
+[power_test]
+# Monitor codes read before and after, the ones the kit may write.
+ddc_codes = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x72]
+# The two ways to test, as text keys.
+how = ["monitor_off", "restart"]
+
+# "Put my settings back when I sign in" starts off; the command it would run is `startup-check --at-sign-in --apply`.
+[sign_in]
+default_on = false
+
+# `keeps` says who holds the setting afterwards: the monitor, this computer, or the person. `label` is a text key.
+[strategy.ddc_save]
+keeps = "monitor"
+label = "persist_ddc_save"
+[strategy.auto]
+keeps = "monitor"
+label = "persist_auto"
+[strategy.osd_confirm]
+keeps = "person"
+label = "persist_osd_confirm"
+[strategy.vendor_app]
+keeps = "person"
+label = "persist_vendor_app"
+[strategy.os_side]
+keeps = "computer"
+label = "persist_os_side_windows"
+# A Mac says this one instead.
+label_mac = "persist_os_side_mac"
+
+# Unknown monitor: save when it lists the command, else one visit to its menu.
+[generic]
+strategy = ["ddc_save"]
+# Used instead of ddc_save when the monitor's capability string does not list command 0x0C.
+fallback = "osd_confirm"
+source = "VESA DDC/CI 1.1 section 4.5 (the command); the fallback is a guess"
+guess = true
+
+# Brand defaults. `pnp` is the EDID vendor code, `names` the library's brand in lower case. AUS, MSI, GSM, SAM and APP
+# come from the library's model files; DEL, GBT, ACR, AOC and BNQ from the UEFI PnP ID registry.
+
+[[brand]]
+id = "asus"
+pnp = ["AUS"]
+names = ["asus"]
+strategy = ["ddc_save"]
+# The PG27AQN lists 0C (reference/pg27aqn/control.md) and forgot every DDC change at power-off until the save was sent.
+source = "owner's PG27AQN, reference/pg27aqn/control.md; power test still to do"
+guess = false
+
+[[brand]]
+id = "msi"
+pnp = ["MSI"]
+names = ["msi"]
+strategy = ["vendor_app", "ddc_save"]
+vendor_app = "MSI Gaming Intelligence"
+# Gaming Intelligence profile import drove the presets on the owner's X50. Whether it also resets values at sign-in is unknown.
+source = "owner's X50 notes in data/library/models/msi/mpg-271qr-x50.toml"
+guess = false
+
+[[brand]]
+id = "lg"
+pnp = ["GSM"]
+names = ["lg"]
+strategy = ["ddc_save"]
+vendor_app = "LG OnScreen Control"
+source = "guess: the command is standard; LG's own program is named as a possible override, not checked"
+guess = true
+
+[[brand]]
+id = "samsung"
+pnp = ["SAM"]
+names = ["samsung"]
+strategy = ["ddc_save"]
+vendor_app = "Samsung Easy Setting Box"
+source = "guess: the command is standard; Samsung's own program is named as a possible override, not checked"
+guess = true
+
+[[brand]]
+id = "dell"
+pnp = ["DEL"]
+names = ["dell"]
+strategy = ["ddc_save"]
+vendor_app = "Dell Display Manager"
+source = "guess: the command is standard; Dell's own program is named as a possible override, not checked"
+guess = true
+
+[[brand]]
+id = "gigabyte"
+pnp = ["GBT"]
+names = ["gigabyte", "aorus"]
+strategy = ["ddc_save"]
+vendor_app = "Gigabyte OSD Sidekick"
+source = "guess: the command is standard; Gigabyte's own program is named as a possible override, not checked"
+guess = true
+
+[[brand]]
+id = "acer"
+pnp = ["ACR"]
+names = ["acer"]
+strategy = ["ddc_save"]
+source = "guess: the command is standard"
+guess = true
+
+[[brand]]
+id = "aoc"
+pnp = ["AOC"]
+names = ["aoc"]
+strategy = ["ddc_save"]
+vendor_app = "AOC G-Menu"
+source = "guess: the command is standard; AOC's own program is named as a possible override, not checked"
+guess = true
+
+[[brand]]
+id = "benq"
+pnp = ["BNQ"]
+names = ["benq"]
+strategy = ["ddc_save"]
+vendor_app = "BenQ Display Pilot"
+source = "guess: the command is standard; BenQ's own program is named as a possible override, not checked"
+guess = true
+
+# Apple screens keep their settings in macOS; no save command is sent.
+[[brand]]
+id = "apple"
+pnp = ["APP"]
+names = ["apple"]
+strategy = ["os_side"]
+save_after_write = false
+source = "Apple screens have no DDC save the kit uses; macOS holds the profile (src/colorsync.rs)"
+guess = false

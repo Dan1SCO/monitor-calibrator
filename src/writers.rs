@@ -3,7 +3,7 @@
 
 use crate::{
     argyll,
-    changes::{Class, Refusal, Rules, SettingValue, Value, Writer},
+    changes::{Class, DDC_SAVE_KEY, Refusal, Rules, SettingValue, Value, Writer},
     ddc::{self, Ddc},
     display::Display,
     loader, profile, setup_check, sys,
@@ -13,11 +13,29 @@ use std::path::{Path, PathBuf};
 
 // Monitor DDC.
 
-/// A monitor's DDC link. Writes go through `Ddc::write_checked`, the program's one raw write path.
+/// A monitor's DDC link: the only caller of `Ddc::write_checked` and `Ddc::save_checked`.
 pub struct DdcWriter {
     pub ddc: Ddc,
     /// The monitor data file's `ddc_allowed`, which can only narrow the standard list.
     pub allowed: Option<Vec<u8>>,
+    /// The strategy for this monitor says to send the save command after the kit's changes (`persist::Resolved`).
+    save: bool,
+    /// The wait after the save command (`data/persist.toml`).
+    settle_ms: u64,
+    /// The values this writer wrote, last one per code: read again after the save.
+    written: std::collections::BTreeMap<u8, u32>,
+}
+
+impl DdcWriter {
+    pub fn new(ddc: Ddc, allowed: Option<Vec<u8>>, save: bool) -> DdcWriter {
+        DdcWriter {
+            ddc,
+            allowed,
+            save,
+            settle_ms: crate::persist::settle_ms(),
+            written: std::collections::BTreeMap::new(),
+        }
+    }
 }
 
 fn ddc_code(key: &str) -> Result<u8> {
@@ -32,11 +50,35 @@ impl Writer for DdcWriter {
     }
 
     fn read(&mut self, key: &str) -> Result<(Value, Option<u32>)> {
+        if key == DDC_SAVE_KEY {
+            // The save is an action: there is nothing to read, so it always reads "not yet".
+            return Ok((Value::Switch(false), None));
+        }
         let v = self.ddc.read(ddc_code(key)?)?;
         Ok((Value::Num(v.cur), Some(v.max)))
     }
 
     fn check(&self, key: &str, value: &Value) -> Result<(), Refusal> {
+        if key == DDC_SAVE_KEY {
+            if *value != Value::Switch(true) {
+                return Err(Refusal("the save can only be sent".into()));
+            }
+            if !self.save {
+                return Err(Refusal(
+                    "the data for this monitor does not send the save command".into(),
+                ));
+            }
+            return match &self.ddc.caps {
+                Some(c) if c.lists_save() => Ok(()),
+                Some(_) => Err(Refusal(
+                    "this monitor does not list the save command".into(),
+                )),
+                None => Err(Refusal(
+                    "the monitor's capability list is unknown, so the save command cannot be checked"
+                        .into(),
+                )),
+            };
+        }
         let code = ddc_code(key).map_err(|e| Refusal(e.to_string()))?;
         let Value::Num(n) = value else {
             return Err(Refusal("a monitor setting is a number".into()));
@@ -46,11 +88,51 @@ impl Writer for DdcWriter {
     }
 
     fn write(&mut self, key: &str, value: &Value) -> Result<Option<String>> {
+        if key == DDC_SAVE_KEY {
+            self.ddc.save_checked(self.settle_ms)?;
+            return Ok(None);
+        }
         let (code, Value::Num(n)) = (ddc_code(key)?, value) else {
             bail!("a monitor setting is a number");
         };
         self.ddc.write_checked(code, *n, self.allowed.as_deref())?;
+        self.written.insert(code, *n);
         Ok(None)
+    }
+
+    fn restore(&mut self, key: &str, before: &Value, _detail: Option<&str>) -> Result<()> {
+        // The save has nothing to put back.
+        if key == DDC_SAVE_KEY {
+            return Ok(());
+        }
+        self.write(key, before).map(|_| ())
+    }
+
+    /// After the save every written value must still read back as written; a monitor that answers otherwise took the
+    /// save wrongly.
+    fn verify(
+        &mut self,
+        key: &str,
+        wanted: &Value,
+        _detail: Option<&str>,
+    ) -> Result<Option<String>> {
+        if key == DDC_SAVE_KEY {
+            let mut seen = Vec::new();
+            for (code, want) in self.written.clone() {
+                let got = self.ddc.read(code)?.cur;
+                if got != want {
+                    bail!("after the save, 0x{code:02X} reads {got} instead of {want}");
+                }
+                seen.push(format!("0x{code:02X}={got}"));
+            }
+            return Ok(Some(format!("read back after saving: {}", seen.join(", "))));
+        }
+        let (got, _) = self.read(key)?;
+        if self.same(key, wanted, &got) {
+            Ok(None)
+        } else {
+            bail!("read back {got:?} instead of {wanted:?}")
+        }
     }
 
     fn snapshot(&mut self, rules: &Rules) -> Vec<SettingValue> {
@@ -72,6 +154,7 @@ impl Writer for DdcWriter {
                     label: rules.ddc_label(code),
                     value: Value::Num(v.cur),
                     max: Some(v.max),
+                    kept_by: Class::MonitorDdc.keeper(),
                 })
             })
             .collect()
@@ -516,6 +599,7 @@ impl Writer for ProfileWriter {
                 label: "Colour profile".into(),
                 value,
                 max,
+                kept_by: Class::OsProfile.keeper(),
             })
             .into_iter()
             .collect()
@@ -559,6 +643,7 @@ impl Writer for LoaderWriter {
                 label: "Windows calibration loader".into(),
                 value: Value::Switch(on),
                 max: None,
+                kept_by: Class::OsLoader.keeper(),
             })
             .into_iter()
             .collect()
@@ -567,8 +652,29 @@ impl Writer for LoaderWriter {
 
 // Refresh rate.
 
+/// The refresh rate of one screen, found by key on every use: display numbers can be reissued in another order after a
+/// restart and would reach the wrong screen.
 pub struct RefreshWriter {
-    pub gdi_name: String,
+    key: String,
+    instance: String,
+}
+
+impl RefreshWriter {
+    pub fn for_display(d: &Display) -> RefreshWriter {
+        RefreshWriter {
+            key: crate::naming::Naming::load().screen_key(d),
+            instance: d.instance.clone(),
+        }
+    }
+
+    /// The screen's name for the system's refresh call, found now.
+    fn current_name(&self) -> Result<(String, f64)> {
+        let list = crate::display::list()?;
+        let d = crate::naming::Naming::load()
+            .find(&list, &self.key, &self.instance)
+            .context("that screen is not connected")?;
+        Ok((d.gdi_name.clone(), d.refresh_hz))
+    }
 }
 
 impl Writer for RefreshWriter {
@@ -577,12 +683,8 @@ impl Writer for RefreshWriter {
     }
 
     fn read(&mut self, _key: &str) -> Result<(Value, Option<u32>)> {
-        let list = crate::display::list()?;
-        let d = list
-            .iter()
-            .find(|d| d.gdi_name == self.gdi_name)
-            .context("that screen is not connected")?;
-        Ok((Value::Num(d.refresh_hz.round() as u32), None))
+        let (_, hz) = self.current_name()?;
+        Ok((Value::Num(hz.round() as u32), None))
     }
 
     fn check(&self, _key: &str, value: &Value) -> Result<(), Refusal> {
@@ -596,7 +698,8 @@ impl Writer for RefreshWriter {
         let Value::Num(hz) = value else {
             bail!("a refresh rate is a number");
         };
-        sys::set_refresh(&self.gdi_name, *hz)?;
+        let (name, _) = self.current_name()?;
+        sys::set_refresh(&name, *hz)?;
         Ok(None)
     }
 
@@ -608,6 +711,7 @@ impl Writer for RefreshWriter {
                 label: "Refresh rate".into(),
                 value,
                 max,
+                kept_by: Class::OsRefresh.keeper(),
             })
             .into_iter()
             .collect()

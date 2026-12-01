@@ -7,7 +7,7 @@ use crate::{
     analyse::{self, Analysis},
     argyll::{self, Curve, DispcalSpec, ReadOpts},
     changes::{
-        Applier, Card, CardShown, ChangeLog, Class, Confirmed, Device, Plan, Proposal, Rules,
+        Applier, Card, CardShown, ChangeLog, Class, Confirmed, Device, Kept, Plan, Proposal, Rules,
         Snapshot, Value, WriterSet,
     },
     data::{self, Pipeline, Target},
@@ -60,6 +60,10 @@ pub enum Job {
     Ambient,
     /// The read-only look of "Check my setup".
     SetupCheck,
+    /// The power test: reads before and after a monitor was switched off.
+    PowerTest,
+    /// The colorimeter reads a screen's menu-only settings.
+    Fingerprint,
     /// One checked change from "Check my setup" or the day and night switch.
     Fix,
     /// A 3D LUT made from the screen's profile (collink and its check).
@@ -89,6 +93,11 @@ pub enum Event {
         job: Job,
         idx: usize,
         result: Result<Outcome, String>,
+    },
+    /// The job needs a white window behind its black patch (on) or not any more (off).
+    Surround {
+        idx: usize,
+        on: bool,
     },
     /// A job has a plan and waits for the person to look at the Changes card: the reply is the card's proof when
     /// they confirm, None when they do not.
@@ -225,6 +234,8 @@ pub enum Outcome {
         reached: bool,
         changes: Vec<Change>,
         note: Option<String>,
+        /// What the monitor's save did after the loop ("make it stick"); None when nothing was changed.
+        kept: Option<Kept>,
     },
     Calibrated {
         profile: PathBuf,
@@ -246,6 +257,10 @@ pub enum Outcome {
     Ambient(f64),
     /// What "Check my setup" found.
     Checked(Box<setup_check::Report>),
+    /// A screen's menu-only settings as measured, and what changed when compared.
+    Fingerprint(Box<crate::fingerprint::Done>),
+    /// The power test's reading (before the switch-off) or its verdict (after).
+    PowerTest(Box<crate::power_test::Done>),
     /// What a checked change did, in plain lines.
     Fixed(Vec<String>),
     /// A finished 3D LUT and its check.
@@ -268,48 +283,85 @@ pub enum Fix {
     /// Install this HDR profile (Windows) and make it the screen's profile while HDR is on. The SDR profile is left
     /// alone.
     HdrProfile(PathBuf),
+    /// Put these monitor settings (standard code, value) back to what the kit last set, on one Changes card, and tell
+    /// the monitor to keep them ("make it stick").
+    PutSettingsBack(Vec<(u8, u32)>),
+}
+
+/// What the monitor's save did, as one plain line for a report (None when there is nothing to say).
+pub fn kept_line(k: &Kept) -> Option<String> {
+    match k {
+        Kept::NotNeeded => None,
+        Kept::Saved(_) => Some("The monitor was told to keep these settings.".to_string()),
+        Kept::Unavailable(why) => Some(format!(
+            "The monitor was not told to keep these settings ({why})."
+        )),
+        Kept::Failed(why) => Some(format!("The monitor did not keep them ({why}).")),
+    }
 }
 
 /// One checked change: plan, apply with a read-back, log. A change the engine refuses, or the screen does not keep,
 /// is an error with its reason; one that would change nothing says so.
 pub fn apply_fix(u: &Unit, fix: &Fix) -> Result<Vec<String>> {
-    let (action, p) = match fix {
+    let (action, proposals): (&str, Vec<Proposal>) = match fix {
         Fix::Refresh(hz) => (
             "refresh rate",
-            Proposal::set(Class::OsRefresh, "refresh", "Refresh rate", Value::Num(*hz)),
+            vec![Proposal::set(
+                Class::OsRefresh,
+                "refresh",
+                "Refresh rate",
+                Value::Num(*hz),
+            )],
         ),
         Fix::Curves => (
             "load the calibration",
-            Proposal::set(
+            vec![Proposal::set(
                 Class::OsProfile,
                 "curves",
                 "Calibration loaded",
                 Value::Switch(true),
-            ),
+            )],
         ),
         Fix::Switch(path) => (
             "switch the profile",
-            Proposal::set(
+            vec![Proposal::set(
                 Class::OsProfile,
                 "profile_switch",
                 "Colour profile",
                 Value::Text(path.display().to_string()),
-            ),
+            )],
         ),
         Fix::HdrProfile(path) => (
             "install the HDR profile",
-            Proposal::set(
+            vec![Proposal::set(
                 Class::OsProfile,
                 "hdr_profile",
                 "HDR colour profile",
                 Value::Text(path.display().to_string()),
-            ),
+            )],
         ),
+        Fix::PutSettingsBack(values) => {
+            let rules = Rules::load();
+            // One group for this run only: the settings go back together, and an undo takes them together.
+            let group = format!("restore {}", stamp());
+            (
+                "put the monitor settings back",
+                values
+                    .iter()
+                    .map(|(code, v)| Proposal::ddc(&rules, *code, *v).linked(&group))
+                    .collect(),
+            )
+        }
     };
     let rules = Rules::load();
     let mut cl = u.log().context("this screen has no folders on the stick")?;
-    let mut set = u.writers(None);
-    let proposals = vec![p];
+    // Monitor settings need the monitor's own link (and its capability list, which the plan checks every row against).
+    let ddc = if matches!(fix, Fix::PutSettingsBack(_)) {
+        Some(open_ddc(u)?)
+    } else {
+        None
+    };
+    let mut set = u.writers(ddc);
     let plan = Plan::build(&rules, &mut set, action, &u.device(), proposals.clone());
     if let Some(why) = plan.rows.iter().find_map(|r| r.refused.clone()) {
         bail!("{why}");
@@ -328,9 +380,19 @@ pub fn apply_fix(u: &Unit, fix: &Fix) -> Result<Vec<String>> {
     if let Some(s) = out.stopped {
         bail!("{}: {}", s.label, s.why);
     }
+    // A plan with no row set by measuring is kept by `apply` itself; its result is told here.
+    let kept = ap.kept.take();
     // This change is final: quitting now is not a crash.
     cl.complete_session(&session)?;
-    Ok(vec![format!("Done: {action}.")])
+    let mut lines = vec![format!("Done: {action}.")];
+    if let Some(k) = &kept {
+        let line = kept_line(k);
+        if let Kept::Failed(why) = k {
+            bail!("{action} was done, but the monitor did not keep it: {why}");
+        }
+        lines.extend(line);
+    }
+    Ok(lines)
 }
 
 pub struct Detected {
@@ -356,6 +418,8 @@ pub struct Unit {
     /// The monitor data file's `ddc_allowed`.
     pub allowed: Option<Vec<u8>>,
     pub caps: Option<Caps>,
+    /// Send "Save Current Settings" after this monitor's changes (the strategy of `persist::resolve`).
+    pub save: bool,
     pub gains: GainRules,
     pub ctx: Ctx,
 }
@@ -433,10 +497,7 @@ impl Unit {
         // monitor writer is given out: every monitor change on this screen is refused until HDR is off.
         let ddc = ddc.filter(|_| !crate::hdr::hdr_on_now(&self.display));
         if let Some(ddc) = ddc {
-            set = set.with(DdcWriter {
-                ddc,
-                allowed: self.allowed.clone(),
-            });
+            set = set.with(DdcWriter::new(ddc, self.allowed.clone(), self.save));
         }
         set.with(ProfileWriter {
             display: self.display.clone(),
@@ -445,9 +506,7 @@ impl Unit {
             notes: Vec::new(),
         })
         .with(LoaderWriter)
-        .with(RefreshWriter {
-            gdi_name: self.display.gdi_name.clone(),
-        })
+        .with(RefreshWriter::for_display(&self.display))
     }
 
     fn require_run_dir(&self) -> Result<()> {
@@ -541,7 +600,7 @@ pub fn setup(u: &Unit, monitor_name: &str) -> Result<DdcInfo> {
     if u.display.built_in {
         info.unavailable = Some("note_built_in_no_ddc");
     } else {
-        let opened = Ddc::open(&u.display).and_then(|mut ddc| {
+        let opened = open_link(u).and_then(|mut ddc| {
             let caps = ddc.load_caps()?.clone();
             Ok((ddc, caps))
         });
@@ -585,8 +644,19 @@ pub fn setup(u: &Unit, monitor_name: &str) -> Result<DdcInfo> {
     Ok(info)
 }
 
+/// The monitor's link, opened on the screen found again by its key: a renumbered display must not lend its link to
+/// another monitor, and a screen that is gone is an error.
+fn open_link(u: &Unit) -> Result<Ddc> {
+    let list = crate::display::list()?;
+    let nm = Naming::load();
+    let fresh = nm
+        .find(&list, &nm.screen_key(&u.display), &u.display.instance)
+        .context("this screen is not connected now")?;
+    Ddc::open(fresh)
+}
+
 fn open_ddc(u: &Unit) -> Result<Ddc> {
-    let mut d = Ddc::open(&u.display)?;
+    let mut d = open_link(u)?;
     d.caps = u.caps.clone();
     if d.caps.is_none() {
         d.load_caps()?;
@@ -833,6 +903,17 @@ fn patch_count(ti1: &Path) -> Option<u32> {
         .and_then(|v| v.trim().parse().ok())
 }
 
+/// White in a small window on black (`scale` is Argyll's `-P` size), through the curves the screen shows now.
+pub fn read_white_window(u: &Unit, scale: f64, cancel: &AtomicBool) -> Result<f64> {
+    let opts = ReadOpts {
+        patch_size: scale,
+        observer: u.observer.clone(),
+        ..Default::default()
+    };
+    let t = run_measure(u, "white", &opts, cancel, |_| {})?;
+    Ok(t.find(100.0, 100.0, 100.0).context("no white patch")?.xyz[1])
+}
+
 /// Black patch level with the rest of the screen black (`fill`) or showing whatever the window above it shows.
 pub fn read_black(u: &Unit, fill: bool, cancel: &AtomicBool) -> Result<f64> {
     if !fill {
@@ -941,30 +1022,38 @@ pub fn set_brightness(
     let mut last: Option<Reading> = None;
     let mut reached = false;
     let mut note = None;
-    for _ in 0..pipe.brightness_rounds {
-        if cancel.load(std::sync::atomic::Ordering::Relaxed) {
-            bail!("stopped");
+    let looped: Result<()> = (|| {
+        for _ in 0..pipe.brightness_rounds {
+            if cancel.load(std::sync::atomic::Ordering::Relaxed) {
+                bail!("stopped");
+            }
+            let r = read_white(u, cancel)?;
+            emit(Event::Reading {
+                idx: u.idx,
+                reading: r,
+            });
+            last = Some(r);
+            if (r.nits - goal_nits).abs() <= goal_nits * pipe.brightness_band_pct / 100.0 {
+                reached = true;
+                break;
+            }
+            let want = (f64::from(cur) * goal_nits / r.nits.max(0.1))
+                .round()
+                .clamp(0.0, f64::from(start.max)) as u32;
+            if want == cur {
+                note = Some("brightness_at_limit".to_string());
+                break;
+            }
+            ap.adjust("ddc:0x10", want)?;
+            cur = want;
         }
-        let r = read_white(u, cancel)?;
-        emit(Event::Reading {
-            idx: u.idx,
-            reading: r,
-        });
-        last = Some(r);
-        if (r.nits - goal_nits).abs() <= goal_nits * pipe.brightness_band_pct / 100.0 {
-            reached = true;
-            break;
-        }
-        let want = (f64::from(cur) * goal_nits / r.nits.max(0.1))
-            .round()
-            .clamp(0.0, f64::from(start.max)) as u32;
-        if want == cur {
-            note = Some("brightness_at_limit".to_string());
-            break;
-        }
-        ap.adjust("ddc:0x10", want)?;
-        cur = want;
+        Ok(())
+    })();
+    if let Err(e) = looped {
+        ap.abort();
+        return Err(e);
     }
+    let kept = Some(ap.finish());
     Ok(Outcome::Adjusted {
         reading: last,
         reached,
@@ -974,6 +1063,7 @@ pub fn set_brightness(
             new: cur.to_string(),
         }],
         note,
+        kept,
     })
 }
 
@@ -997,6 +1087,7 @@ pub fn set_white(
             reached: false,
             changes: vec![],
             note: Some("white_needs_preset".to_string()),
+            kept: None,
         });
     }
     let start: Vec<Vcp> = gain_codes()
@@ -1032,71 +1123,81 @@ pub fn set_white(
     // The error before the first write, to tell gains that do nothing from gains that work.
     let mut first_error: Option<f64> = None;
     let (mut wrote, mut effect_seen) = (false, false);
-    for _ in 0..pipe.white_rounds {
-        if cancel.load(std::sync::atomic::Ordering::Relaxed) {
-            bail!("stopped");
-        }
-        let (t, a) = read_quick(u, true, cancel, emit)?;
-        let r = Reading {
-            nits: a.white_nits,
-            xy: a.white_xy,
-            uv: a.white_uv,
-            duv: a.duv,
-        };
-        emit(Event::Reading {
-            idx: u.idx,
-            reading: r,
-        });
-        last = Some(r);
-        // Distance from the goal white (D65, or the trusted screen's white), not always from D65.
-        let error = solve::uv_distance(a.white_uv, solve::uv_from_xy(goal_xy));
-        if error <= pipe.white_goal_duv {
-            reached = true;
-            break;
-        }
-        if wrote
-            && !effect_seen
-            && let Some(e0) = first_error
-            && e0 > 4.0 * pipe.white_goal_duv
-            && error > 0.85 * e0
-        {
-            // A large move was written and the white hardly moved: this monitor is ignoring the gains. Put them
-            // back rather than drive them to the ends.
-            for (i, code) in gain_codes().iter().enumerate() {
-                if cur[i] != start[i].cur {
-                    let _ = ap.adjust(&format!("ddc:0x{code:02X}"), start[i].cur);
-                    cur[i] = start[i].cur;
+    let looped: Result<()> = (|| {
+        for _ in 0..pipe.white_rounds {
+            if cancel.load(std::sync::atomic::Ordering::Relaxed) {
+                bail!("stopped");
+            }
+            let (t, a) = read_quick(u, true, cancel, emit)?;
+            let r = Reading {
+                nits: a.white_nits,
+                xy: a.white_xy,
+                uv: a.white_uv,
+                duv: a.duv,
+            };
+            emit(Event::Reading {
+                idx: u.idx,
+                reading: r,
+            });
+            last = Some(r);
+            // Distance from the goal white (D65, or the trusted screen's white), not always from D65.
+            let error = solve::uv_distance(a.white_uv, solve::uv_from_xy(goal_xy));
+            if error <= pipe.white_goal_duv {
+                reached = true;
+                break;
+            }
+            if wrote
+                && !effect_seen
+                && let Some(e0) = first_error
+                && e0 > 4.0 * pipe.white_goal_duv
+                && error > 0.85 * e0
+            {
+                // A large move was written and the white hardly moved: this monitor is ignoring the gains. Put them
+                // back rather than drive them to the ends.
+                for (i, code) in gain_codes().iter().enumerate() {
+                    if cur[i] != start[i].cur {
+                        let _ = ap.adjust(&format!("ddc:0x{code:02X}"), start[i].cur);
+                        cur[i] = start[i].cur;
+                    }
                 }
+                note = Some("white_gains_ignored".to_string());
+                break;
             }
-            note = Some("white_gains_ignored".to_string());
-            break;
-        }
-        // The first big write made a difference, so the gains act on this monitor.
-        effect_seen |= wrote;
-        first_error.get_or_insert(error);
-        // The next gains are worked out from where the gains are now.
-        let next = solve::white_solve_to(
-            &t,
-            [gains[0], gains[1], gains[2]],
-            pipe.white_gain_exponent,
-            None,
-            goal_xy,
-            limits,
-        )?
-        .next;
-        let mut big_move = false;
-        for (i, code) in gain_codes().iter().enumerate() {
-            let value = ((f64::from(next[i]) / 100.0 * max_of(i)).round() as u32).min(ceiling[i]);
-            if value != cur[i] {
-                big_move |= f64::from(value.abs_diff(cur[i])) >= 0.03 * max_of(i);
-                ap.adjust(&format!("ddc:0x{code:02X}"), value)?;
-                cur[i] = value;
+            // The first big write made a difference, so the gains act on this monitor.
+            effect_seen |= wrote;
+            first_error.get_or_insert(error);
+            // The next gains are worked out from where the gains are now.
+            let next = solve::white_solve_to(
+                &t,
+                [gains[0], gains[1], gains[2]],
+                pipe.white_gain_exponent,
+                None,
+                goal_xy,
+                limits,
+            )?
+            .next;
+            let mut big_move = false;
+            for (i, code) in gain_codes().iter().enumerate() {
+                let value =
+                    ((f64::from(next[i]) / 100.0 * max_of(i)).round() as u32).min(ceiling[i]);
+                if value != cur[i] {
+                    big_move |= f64::from(value.abs_diff(cur[i])) >= 0.03 * max_of(i);
+                    ap.adjust(&format!("ddc:0x{code:02X}"), value)?;
+                    cur[i] = value;
+                }
+                gains[i] = 100.0 * f64::from(value) / max_of(i);
             }
-            gains[i] = 100.0 * f64::from(value) / max_of(i);
+            wrote = big_move;
         }
-        wrote = big_move;
+        Ok(())
+    })();
+    if let Err(e) = looped {
+        ap.abort();
+        return Err(e);
     }
     let names = ["Red", "Green", "Blue"];
+    // The loop is over: make it stick.
+    let kept = Some(ap.finish());
     Ok(Outcome::Adjusted {
         reading: last,
         reached,
@@ -1109,6 +1210,7 @@ pub fn set_white(
             })
             .collect(),
         note,
+        kept,
     })
 }
 
@@ -1453,6 +1555,14 @@ pub fn undo_log(u: &Unit, mut log: ChangeLog, scope: &Scope, held_ms: u32) -> Re
             .map_or(String::new(), |w| format!("{}: {}", w.device, w.label));
         rep.failed.push(format!("{label} was not put back ({why})"));
     }
+    if let Some(k) = &out.kept
+        && let Some(line) = kept_line(k)
+    {
+        match k {
+            Kept::Failed(_) => rep.failed.push(line),
+            _ => rep.done.push(line),
+        }
+    }
     // A loader this program paused and could not switch back is also put right through the administrator step by
     // the finish screen's shield button; nothing more is tried here.
     Ok(rep)
@@ -1622,12 +1732,21 @@ pub enum Request {
         instrument: u32,
         cfg: ambient::Config,
     },
-    /// Look at the screens: curves loaded, refresh rate, loader (read-only). Names and Argyll numbers are in the same
-    /// order as the screens.
+    /// Read-only look at the screens; each is found again by key when the job runs.
     SetupCheck {
-        displays: Vec<Display>,
-        names: Vec<String>,
-        argyll_nos: Vec<Option<u32>>,
+        screens: Vec<setup_check::Screen>,
+    },
+    /// Read the screen's menu-only settings by measuring; `store` keeps the result as the reference.
+    Fingerprint {
+        unit: Unit,
+        hints: crate::fingerprint::Hints,
+        store: bool,
+    },
+    /// The power test: read how everything is now before the monitor is switched off (`before`), or read again
+    /// afterwards and say what was kept and what was lost. Reads only, and learns into `Displays/persist.json`.
+    PowerTest {
+        screens: Vec<setup_check::Screen>,
+        phase: crate::power_test::Phase,
     },
     /// One checked change.
     Fix {
@@ -1685,6 +1804,8 @@ impl Request {
             Request::Meter(_) => Job::Meter,
             Request::Ambient { .. } => Job::Ambient,
             Request::SetupCheck { .. } => Job::SetupCheck,
+            Request::PowerTest { .. } => Job::PowerTest,
+            Request::Fingerprint { .. } => Job::Fingerprint,
             Request::Fix { .. } => Job::Fix,
             Request::Lut { .. } => Job::Lut,
             Request::Hdr { .. } => Job::Hdr,
@@ -1699,6 +1820,7 @@ impl Request {
             | Request::EnableLoader
             | Request::GetTools
             | Request::Ambient { .. }
+            | Request::PowerTest { .. }
             | Request::SetupCheck { .. } => 0,
             Request::Lut { idx, .. } => *idx,
             Request::Hdr { unit, .. }
@@ -1719,6 +1841,7 @@ impl Request {
             | Request::Redo { unit, .. }
             | Request::Preview { unit, .. }
             | Request::Point { unit, .. }
+            | Request::Fingerprint { unit, .. }
             | Request::Meter(unit) => unit.idx,
         }
     }
@@ -1730,6 +1853,7 @@ impl Request {
             | Request::EnableLoader
             | Request::GetTools
             | Request::Ambient { .. }
+            | Request::PowerTest { .. }
             | Request::SetupCheck { .. }
             | Request::Lut { .. } => None,
             Request::Hdr { unit, .. }
@@ -1750,6 +1874,7 @@ impl Request {
             | Request::Redo { unit, .. }
             | Request::Preview { unit, .. }
             | Request::Point { unit, .. }
+            | Request::Fingerprint { unit, .. }
             | Request::Meter(unit) => Some(unit),
         }
     }
@@ -1836,24 +1961,20 @@ impl Request {
             Request::Ambient { instrument, cfg } => {
                 Ok(Outcome::Ambient(ambient::read(instrument, &cfg, cancel)?))
             }
-            Request::SetupCheck {
-                displays,
-                names,
-                argyll_nos,
-            } => {
+            Request::SetupCheck { screens } => {
                 let cfg = setup_check::config()?;
-                // The screens are read again, so a refresh rate that was just changed shows as it is now.
-                let displays = match crate::display::list() {
-                    Ok(fresh) if fresh.len() == displays.len() => fresh,
-                    _ => displays,
-                };
+                // Each screen is found again by its key inside `check`, so a refresh rate that was just changed shows
+                // as it is now and a renumbered display never lends its values to another screen.
                 Ok(Outcome::Checked(Box::new(setup_check::check(
-                    &cfg,
-                    &displays,
-                    &names,
-                    &argyll_nos,
+                    &cfg, &screens,
                 ))))
             }
+            Request::Fingerprint { unit, hints, store } => Ok(Outcome::Fingerprint(Box::new(
+                fingerprint_run(&unit, &hints, store, cancel, emit)?,
+            ))),
+            Request::PowerTest { screens, phase } => Ok(Outcome::PowerTest(Box::new(
+                crate::power_test::run(&screens, phase)?,
+            ))),
             Request::Fix { unit, fix } => Ok(Outcome::Fixed(apply_fix(&unit, &fix)?)),
             Request::Lut {
                 spec,
@@ -1885,6 +2006,38 @@ impl Request {
             Request::TvSpot { unit, slot } => Ok(Outcome::Tv(read_tv_spot(&unit, &slot)?)),
         }
     }
+}
+
+/// `store` keeps the result as the reference; otherwise it is compared with the kept one (or becomes it when none).
+fn fingerprint_run(
+    u: &Unit,
+    hints: &crate::fingerprint::Hints,
+    store: bool,
+    cancel: &AtomicBool,
+    emit: &Emit,
+) -> Result<crate::fingerprint::Done> {
+    let cfg = crate::fingerprint::config()?;
+    let fp = crate::fingerprint::measure(u, &cfg, hints, cancel, emit)?;
+    let key = Naming::load().screen_key(&u.display);
+    let mut kept = crate::persist::Store::load();
+    let learned = kept.screens.entry(key.clone()).or_default();
+    let lost = match (&learned.fingerprint, store) {
+        (Some(old), false) => {
+            let texts = data::Texts::load().unwrap_or_else(|_| data::Texts::empty());
+            Some(crate::fingerprint::diff(&cfg, old, &fp, hints, &texts))
+        }
+        _ => None,
+    };
+    if lost.is_none() || store {
+        learned.fingerprint = Some(fp.clone());
+        kept.save()?;
+    }
+    Ok(crate::fingerprint::Done {
+        key,
+        name: u.ctx.name.clone(),
+        fingerprint: fp,
+        lost,
+    })
 }
 
 /// Run a request on its own thread; the result (also a panic) arrives as an [`Event::Done`].

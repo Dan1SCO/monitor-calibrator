@@ -1,20 +1,7 @@
-//! The safe-change engine, shared by every writer: monitor DDC, the colour profile, the Windows calibration loader,
-//! the refresh rate (and, later, TV interfaces and key presses).
-//!
-//! 1. **Snapshot**: every readable setting of the device, saved with a time stamp (`Snapshot`).
-//! 2. **Plan**: each proposed change is checked against the allow-list of its device class (`data/safe-change.toml`,
-//!    which can only narrow the program's fixed never-write list) and against the device itself (a monitor's own
-//!    capability list). The plan's "before" is read fresh from the device (`Plan::build`).
-//! 3. **Card**: one calm card of setting, before -> after, grouped by device and kind, confirmed once (`Card`,
-//!    `Plan::confirm`).
-//! 4. **Apply**: one change at a time, each written to the log first (write-ahead), written, read back, and the
-//!    log updated. A mismatch stops everything and offers to put back what was done (`Applier`).
-//! 5. **Log**: every change stays in `Displays/<Name>/Backups/change log.json`, reverted ones struck through, so
-//!    undo, redo, "Something looks wrong?" and the start-up recovery all read the same file (`ChangeLog`).
-//!
-//! Loops that adjust by measuring (brightness, white balance) are one change on the card, `before -> adjusted within
-//! a range`; each step is checked, written and read back, but the log keeps a single row whose "before" is where it
-//! started.
+//! The one path every device change takes: snapshot, plan against the class allow-list and the device's own limits, one
+//! card confirmed once, apply one change at a time (log row first, write, read back), then the monitor's save
+//! (`Applier::finish`). A mismatch stops and offers a put-back. A loop that adjusts by measuring is one card row
+//! and one log row.
 
 use crate::{
     data::Texts,
@@ -43,7 +30,30 @@ pub enum Class {
     KeyPress,
 }
 
+/// Who holds a setting once it is made: the monitor itself (its own memory), or this computer (the operating system).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Keeper {
+    /// Older logs and devices the kit does not classify (a television).
+    #[default]
+    Unknown,
+    Monitor,
+    Computer,
+}
+
+/// Writer key for "Save Current Settings" (MCCS 0x0C, not the setting numbered 0x0C): never on a card, nothing to put back.
+pub const DDC_SAVE_KEY: &str = "ddc_save";
+
 impl Class {
+    /// Who keeps what this class changes.
+    pub fn keeper(self) -> Keeper {
+        match self {
+            Class::MonitorDdc => Keeper::Monitor,
+            Class::OsProfile | Class::OsLoader | Class::OsRefresh => Keeper::Computer,
+            Class::TvApi | Class::KeyPress => Keeper::Unknown,
+        }
+    }
+
     pub fn key(self) -> &'static str {
         match self {
             Class::MonitorDdc => "monitor_ddc",
@@ -225,6 +235,10 @@ impl Rules {
                 )));
             }
         }
+        if class == Class::MonitorDdc && key == DDC_SAVE_KEY {
+            // The save command is on the allow-list (checked above); it names no setting code.
+            return Ok(());
+        }
         if class == Class::MonitorDdc {
             let code = key
                 .strip_prefix("ddc:")
@@ -272,6 +286,9 @@ pub struct SettingValue {
     pub label: String,
     pub value: Value,
     pub max: Option<u32>,
+    /// Who keeps this setting: the monitor or this computer (older snapshots say nothing).
+    #[serde(default)]
+    pub kept_by: Keeper,
 }
 
 /// What can read and change one kind of device. The only place a device is written.
@@ -446,6 +463,12 @@ pub struct Entry {
     /// put-back removes). "Redo" starts from it. Older logs have none.
     #[serde(default)]
     pub source: Option<Value>,
+    /// Who keeps what this row changed: the monitor or this computer.
+    #[serde(default)]
+    pub kept_by: Keeper,
+    /// A device action with nothing to put back (the monitor's save command): in the log, never listed to undo.
+    #[serde(default)]
+    pub action_only: bool,
 }
 
 impl Entry {
@@ -550,6 +573,17 @@ impl ChangeLog {
         }
     }
 
+    /// Read a log without ever writing anything: None when it is missing or damaged (a damaged one is not copied
+    /// aside here, which `open` would do). For the looks that only read ("since last time", the power test).
+    pub fn peek(path: &Path) -> Option<ChangeLog> {
+        let f = serde_json::from_str(&fs::read_to_string(path).ok()?).ok()?;
+        Some(ChangeLog {
+            path: path.to_path_buf(),
+            f,
+            blocked: Some("opened only to look at".to_string()),
+        })
+    }
+
     /// Why this log cannot be saved, when it cannot.
     pub fn blocked(&self) -> Option<&str> {
         self.blocked.as_deref()
@@ -617,8 +651,8 @@ impl ChangeLog {
     }
 
     fn add(&mut self, mut e: Entry) -> Result<u64> {
-        // A new change after a visit was completed makes that visit open again.
-        if !e.temporary {
+        // A new change after a visit was completed makes that visit open again (the monitor's save is no change).
+        if !e.temporary && !e.action_only {
             for s in self.f.sessions.iter_mut().filter(|s| s.id == e.session) {
                 s.complete = false;
             }
@@ -645,7 +679,7 @@ impl ChangeLog {
         self.f
             .entries
             .iter()
-            .filter(|e| !e.preview)
+            .filter(|e| !e.preview && !e.action_only)
             .filter(|e| match e.status {
                 Status::Pending => true,
                 Status::Applied => e.temporary || !self.session_complete(&e.session),
@@ -689,6 +723,8 @@ impl ChangeLog {
             note: None,
             reverted_at: None,
             source: None,
+            kept_by: class.keeper(),
+            action_only: false,
         })
     }
 
@@ -1050,6 +1086,22 @@ pub struct ApplyOutcome {
 pub struct PutBackOutcome {
     pub done: Vec<u64>,
     pub failed: Vec<(u64, String)>,
+    /// What the monitor's save did after the put-back (a put-back must be kept too, or the monitor starts again with
+    /// the values that were just taken off).
+    pub kept: Option<Kept>,
+}
+
+/// What "make it stick" did for a monitor's changes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Kept {
+    /// No monitor setting was written since the last save (or the device has nothing to save).
+    NotNeeded,
+    /// The monitor was told to keep its settings and every value read back as written; the log's note says which.
+    Saved(Option<String>),
+    /// The save is not available for this monitor, and why in plain words (no save command listed, switched off).
+    Unavailable(String),
+    /// The save, or the read-back after it, failed.
+    Failed(String),
 }
 
 struct Grant {
@@ -1064,6 +1116,10 @@ pub struct Applier<'a> {
     action: String,
     device: Device,
     grants: Vec<Grant>,
+    /// A monitor setting was written or put back since the monitor was last told to keep its settings.
+    unsaved: bool,
+    /// What the last [`Applier::finish`] did.
+    pub kept: Option<Kept>,
 }
 
 impl<'a> Applier<'a> {
@@ -1082,7 +1138,69 @@ impl<'a> Applier<'a> {
             action: action.to_string(),
             device: device.clone(),
             grants: Vec::new(),
+            unsaved: false,
+            kept: None,
         })
+    }
+
+    /// Tell the monitor to keep its settings after this applier changed or put back some, then read every value back.
+    /// Logged as an `action_only` row. The read-back does not prove survival of a power-off; the power test does.
+    pub fn finish(&mut self) -> Kept {
+        let k = self.keep_now();
+        self.kept = Some(k.clone());
+        k
+    }
+
+    fn keep_now(&mut self) -> Kept {
+        if !self.unsaved {
+            return Kept::NotNeeded;
+        }
+        if let Err(r) = Rules::load().check(Class::MonitorDdc, DDC_SAVE_KEY) {
+            return Kept::Unavailable(r.0);
+        }
+        let save = Value::Switch(true);
+        let Some(w) = self.set.get_ref(Class::MonitorDdc) else {
+            return Kept::NotNeeded;
+        };
+        if let Err(r) = w.check(DDC_SAVE_KEY, &save) {
+            return Kept::Unavailable(r.0);
+        }
+        let entry = Entry {
+            id: 0,
+            session: self.session.clone(),
+            action: self.action.clone(),
+            at: now_text(),
+            class: Class::MonitorDdc,
+            device_key: self.device.key.clone(),
+            device_name: self.device.name.clone(),
+            key: DDC_SAVE_KEY.to_string(),
+            label: "Settings kept in the monitor".to_string(),
+            before: Value::Switch(false),
+            after: save.clone(),
+            max: None,
+            group: None,
+            status: Status::Pending,
+            temporary: false,
+            preview: false,
+            adjust: None,
+            detail: None,
+            note: None,
+            reverted_at: None,
+            source: None,
+            kept_by: Keeper::Monitor,
+            action_only: true,
+        };
+        let id = match self.log.add(entry) {
+            Ok(id) => id,
+            Err(e) => return Kept::Failed(format!("the change log could not be written ({e:#})")),
+        };
+        match self.write_logged(id, Class::MonitorDdc, DDC_SAVE_KEY, &save) {
+            Ok(()) => {
+                self.unsaved = false;
+                Kept::Saved(self.log.get(id).and_then(|e| e.note.clone()))
+            }
+            Err(why) => Kept::Failed(why),
+        }
     }
 
     fn entry_for(&self, row: &PlanRow, status: Status) -> Entry {
@@ -1109,6 +1227,8 @@ impl<'a> Applier<'a> {
             note: None,
             reverted_at: None,
             source: Some(p.after.clone()),
+            kept_by: p.class.keeper(),
+            action_only: false,
         }
     }
 
@@ -1138,6 +1258,9 @@ impl<'a> Applier<'a> {
         match w.verify(key, value, detail.as_deref()) {
             Ok(note) => {
                 let v = w.settled(value, detail.as_deref());
+                if class == Class::MonitorDdc && key != DDC_SAVE_KEY {
+                    self.unsaved = true;
+                }
                 self.log
                     .update(id, |e| {
                         e.status = Status::Applied;
@@ -1213,6 +1336,11 @@ impl<'a> Applier<'a> {
                 }
             }
         }
+        // A plan with nothing set by measuring is complete here: the monitor keeps it now. With rows set by measuring
+        // the caller's loop is not over yet, and it calls `finish` itself when it is.
+        if self.grants.is_empty() {
+            self.finish();
+        }
         out
     }
 
@@ -1252,6 +1380,16 @@ impl<'a> Applier<'a> {
         })
     }
 
+    /// A loop that adjusts by measuring stopped or failed: put back what it wrote and keep that, so the monitor never
+    /// differs from both "before" and "after".
+    pub fn abort(&mut self) -> Kept {
+        let ids: Vec<u64> = self.grants.iter().filter_map(|g| g.entry).collect();
+        if ids.is_empty() {
+            return Kept::NotNeeded;
+        }
+        self.put_back(&ids).kept.unwrap_or(Kept::NotNeeded)
+    }
+
     /// Put back the given log rows, newest first. A row already as it was is just marked. A row that cannot be
     /// put back is reported and the rest carry on, except the rest of its linked group.
     pub fn put_back(&mut self, ids: &[u64]) -> PutBackOutcome {
@@ -1273,7 +1411,8 @@ impl<'a> Applier<'a> {
             let Some(e) = self.log.get(id).cloned() else {
                 continue;
             };
-            if e.status == Status::Reverted {
+            // The monitor's save has nothing to put back (and is sent again below when settings go back).
+            if e.status == Status::Reverted || e.action_only {
                 continue;
             }
             if let Some(g) = group_of(&e)
@@ -1293,6 +1432,10 @@ impl<'a> Applier<'a> {
                 }
             }
         }
+        // Values put back must be kept too, or the monitor starts again with the ones that were just taken off.
+        if self.unsaved {
+            out.kept = Some(self.finish());
+        }
         out
     }
 
@@ -1308,6 +1451,9 @@ impl<'a> Applier<'a> {
                 .map_err(|x| format!("{x:#}"))?;
             w.verify(&e.key, &e.before, None)
                 .map_err(|x| format!("{x:#}"))?;
+        }
+        if e.class == Class::MonitorDdc {
+            self.unsaved = true;
         }
         self.log.mark_reverted(e.id).map_err(|x| format!("{x:#}"))
     }
@@ -1371,6 +1517,9 @@ impl<'a> Applier<'a> {
             x.reverted_at = None;
         })?;
         self.write_logged(id, e.class, &e.key, &value)
-            .map_err(|why| anyhow::anyhow!("{} was not kept: {why}", e.label))
+            .map_err(|why| anyhow::anyhow!("{} was not kept: {why}", e.label))?;
+        // Switched on again: the monitor keeps it too.
+        self.finish();
+        Ok(())
     }
 }

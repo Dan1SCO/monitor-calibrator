@@ -92,6 +92,16 @@ impl Naming {
         }
     }
 
+    /// The screen with this key in a fresh list, never found by display number. Identical monitors sharing a key are
+    /// told apart by `instance`; with no way to tell, none rather than a guess.
+    pub fn find<'a>(&self, list: &'a [Display], key: &str, instance: &str) -> Option<&'a Display> {
+        let same: Vec<&Display> = list.iter().filter(|d| self.screen_key(d) == key).collect();
+        match same.as_slice() {
+            [one] => Some(*one),
+            _ => same.into_iter().find(|d| d.instance == instance),
+        }
+    }
+
     /// The library's friendly name for a model, else "<brand> <model>".
     pub fn friendly(&self, slug: &str, brand: &str, model: &str) -> String {
         self.f

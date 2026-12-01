@@ -21,6 +21,7 @@ Facts about monitors, grouped the way the hardware is shared. Vendors reuse one 
 | `measure_off` | features to switch off while measuring (OLED care, ABL/static dimming, local dimming, dynamic contrast, eco/eye saver, auto brightness, HDR), with OSD path |
 | `ddc` | DDC/CI notes: works, gains writable, gamma 0x72, quirks. Most are marked unverified: probe on hardware |
 | `factory_calibrated`, notes, `sources` | |
+| `[persist]` | How the monitor keeps what the kit sets ("make it stick"). Optional, also allowed in a panel file and in the kit's own `data/monitors/<model>.toml`; each layer overrides only what it states (panel, then model, then the kit's file, over the brand default in `data/persist.toml`). Keys: `strategy` (ordered list of `ddc_save`, `auto`, `osd_confirm`, `vendor_app`, `os_side`), `fallback` (used instead of `ddc_save` when the monitor does not list command 0x0C), `save_after_write` (false turns the save command off for a monitor that mishandles it), `kept_by_monitor` (menu-only settings the monitor keeps itself), `vendor_app` (the brand's own program), `osd_note` (a guided step in plain words), `note`, `source` and `guess` (say where it came from; a guess says so) |
 
 ### TV models (`models/<brand>-tv/`, also `models/other-tv/`)
 

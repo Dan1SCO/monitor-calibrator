@@ -35,6 +35,8 @@ struct BatchCfg {
 pub enum Tool {
     Setup,
     DayNight,
+    /// The power test: does the monitor keep its settings through a power-off?
+    PowerTest,
 }
 
 /// The comfort extras' state for one visit.
@@ -336,7 +338,7 @@ impl App {
     // Check my setup and day and night (welcome screen).
 
     /// A unit with its stick folders made, for a change on a screen that is not being calibrated now.
-    fn unit_with_folders(&self, idx: usize) -> crate::jobs::Unit {
+    pub(super) fn unit_with_folders(&self, idx: usize) -> crate::jobs::Unit {
         let mut u = self.unit(idx);
         if u.ctx.dirs.is_none() {
             let dirs = DisplayDirs::new(&self.naming, &self.displays[idx].friendly);
@@ -350,15 +352,10 @@ impl App {
     pub(super) fn start_setup_check(&mut self) {
         self.comfort.report = None;
         self.comfort.error = None;
-        self.comfort.lines.clear();
-        let displays: Vec<_> = self.displays.iter().map(|d| d.d.clone()).collect();
-        let names: Vec<String> = self.displays.iter().map(|d| d.friendly.clone()).collect();
-        let argyll_nos: Vec<_> = self.displays.iter().map(|d| d.argyll_no).collect();
-        self.spawn(Request::SetupCheck {
-            displays,
-            names,
-            argyll_nos,
-        });
+        // Each screen travels with its key, name and colour-tool number as one piece, and is found again by its key
+        // when the job runs: a screen number from this list is never used to pick a screen later.
+        let screens = self.kept_screens();
+        self.spawn(Request::SetupCheck { screens });
     }
 
     pub(super) fn fix(&mut self, idx: usize, fix: Fix) {
@@ -383,8 +380,13 @@ impl App {
         if rep.all_good() {
             status(ui, true, &self.t("setup_all_good"));
         }
-        for (i, s) in rep.screens.iter().enumerate() {
+        for s in &rep.screens {
             section(ui, &s.name);
+            // The screen is found by its key (its monitor's id), not by its place in the list the check was made from.
+            let Some(i) = self.screen_index(&s.key) else {
+                quiet(ui, &self.t("stick_not_connected"));
+                continue;
+            };
             use setup_check::Curves;
             match &s.curves {
                 Curves::Loaded(_) => status(ui, true, &self.t("setup_curves_loaded")),
@@ -435,6 +437,8 @@ impl App {
             } else {
                 status(ui, true, &self.t("setup_refresh_ok"));
             }
+            self.monitor_findings(ui, i, s);
+            self.persist_lines(ui, &s.persist);
             if let Some(p) = &s.profile {
                 meta(ui, &self.tf("setup_profile", &[("name", p.clone())]));
             } else {
@@ -458,6 +462,10 @@ impl App {
             _ => {}
         }
         self.mac_marks_block(ui, &rep.mac, &rep.mac_reminders);
+        // A monitor known to forget: the opt-in to put its settings back at sign-in (off until turned on).
+        if rep.screens.iter().any(|s| s.persist.forgets) {
+            self.sign_in_row(ui);
+        }
     }
 
     /// The Mac's set-up checks: what was read, and the two that cannot be read.

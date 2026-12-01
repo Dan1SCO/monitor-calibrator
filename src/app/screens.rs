@@ -129,6 +129,7 @@ impl App {
             status(ui, true, &self.t(k));
         }
         self.welcome_reminders(ui);
+        self.since_block(ui);
         ui.add_space(12.0);
         if let Some(e) = &self.load_error {
             callout(ui, &self.t("welcome_data_error"), e);
@@ -161,6 +162,9 @@ impl App {
             }
         } else if let Some(e) = &self.argyll_error {
             callout(ui, &self.t("welcome_tools_error"), e);
+        }
+        if let Some((_, crate::paths::ArgyllOrigin::Path)) = crate::paths::argyll_found() {
+            meta(ui, &self.t("welcome_tools_path"));
         }
         if !self.detected && self.argyll_error.is_none() {
             quiet(ui, &self.t("welcome_checking"));
@@ -1273,6 +1277,7 @@ impl App {
                 });
             }
         }
+        self.persist_block(ui, i);
         self.done_extras(ui, i);
     }
 

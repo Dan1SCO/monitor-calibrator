@@ -93,6 +93,8 @@ struct RawModel {
     #[serde(default)]
     unverified: Vec<String>,
     tv: Option<toml::Value>,
+    /// How this model keeps what the kit sets on it (`data/persist.toml` describes the strategies).
+    persist: Option<crate::persist::Spec>,
 }
 
 /// A feature to switch off while measuring, and where in the menu it is.
@@ -123,6 +125,8 @@ struct RawPanel {
     traps: Vec<String>,
     #[serde(default)]
     sources: Vec<String>,
+    /// How monitors on this panel keep what the kit sets (a model's own `persist` beats it).
+    persist: Option<crate::persist::Spec>,
 }
 
 // The library in memory.
@@ -153,6 +157,8 @@ pub struct Model {
     pub is_tv: bool,
     /// The `[tv]` section of a television's file (menus, picture mode, range and 4:4:4 notes).
     pub tv: Option<toml::Value>,
+    /// The model's `[persist]` section, when it has one.
+    pub persist: Option<crate::persist::Spec>,
     /// Model codes (letters and digits together, at least five characters) found in the name and aliases; two
     /// screens with a code in common are the same model.
     pub codes: Vec<String>,
@@ -174,6 +180,8 @@ pub struct Panel {
     /// Things that break a reading on this panel, in the library's words.
     pub traps: Vec<String>,
     pub sources: Vec<String>,
+    /// The panel's `[persist]` section, when it has one.
+    pub persist: Option<crate::persist::Spec>,
 }
 
 /// The correction file the research chose for a model.
@@ -389,6 +397,7 @@ impl Library {
                             ccss_sources: r.ccss_sources,
                             traps: r.traps,
                             sources: r.sources,
+                            persist: r.persist,
                         },
                     );
                 }
@@ -594,6 +603,7 @@ impl Model {
             notes: r.notes,
             sources: r.sources,
             unverified: r.unverified,
+            persist: r.persist,
             codes,
         }
     }

@@ -122,6 +122,8 @@ struct Overlay {
     osd_steps_by_hand: Option<Vec<String>>,
     gain_nominal: Option<u32>,
     gains_need_preset: Option<u32>,
+    /// What was found on the owner's unit about keeping settings (beats the library and the brand default).
+    persist: Option<crate::persist::Spec>,
     #[serde(default)]
     traps: OverlayTraps,
 }
@@ -166,6 +168,9 @@ pub struct MonitorFile {
     pub gain_nominal: Option<u32>,
     /// The colour preset (0x14) the monitor must be in for the gains to do anything (its "User" mode).
     pub gains_need_preset: Option<u32>,
+    /// How this monitor keeps what the kit sets on it: the panel's, then the model's, then the kit's own findings
+    /// laid over it (the brand default and what the power test learned are applied on top, `persist::resolve`).
+    pub persist: crate::persist::Spec,
     pub traps: Traps,
     pub measure_off: Vec<MeasureOff>,
     pub srgb_mode: Option<String>,
@@ -213,6 +218,11 @@ impl MonitorFile {
             osd_steps_by_hand: Vec::new(),
             gain_nominal: None,
             gains_need_preset: None,
+            persist: m
+                .persist
+                .clone()
+                .unwrap_or_default()
+                .over(&panel.and_then(|p| p.persist.clone()).unwrap_or_default()),
             traps: {
                 let t = lib.traps_of(m, panel);
                 Traps {
@@ -258,6 +268,9 @@ impl MonitorFile {
         }
         if o.gains_need_preset.is_some() {
             self.gains_need_preset = o.gains_need_preset;
+        }
+        if let Some(p) = o.persist {
+            self.persist = p.over(&self.persist);
         }
         if let Some(v) = o.traps.oled_dims_static {
             self.traps.oled_dims_static = v;
@@ -357,6 +370,37 @@ pub fn display_inches(d: &Display) -> Option<f64> {
     let e = d.edid.as_ref()?;
     let (w, h) = (f64::from(e.width_cm), f64::from(e.height_cm));
     (w > 0.0).then(|| (w * w + h * h).sqrt() / 2.54)
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct CaptureRules {
+    #[serde(default)]
+    vendors: Vec<String>,
+    #[serde(default)]
+    names: Vec<String>,
+    #[serde(default)]
+    no_physical_size: bool,
+}
+
+/// A capture device or dummy plug (`data/capture-devices.toml`): a source to check, not a screen to keep calibrated.
+pub fn is_capture_device(d: &Display) -> bool {
+    static RULES: std::sync::OnceLock<CaptureRules> = std::sync::OnceLock::new();
+    let r = RULES.get_or_init(|| {
+        read_toml(&paths::data_dir().join("capture-devices.toml")).unwrap_or_default()
+    });
+    let vendor = d.edid.as_ref().map(|e| e.vendor.to_uppercase());
+    let name = d.name.to_lowercase();
+    r.vendors
+        .iter()
+        .any(|v| vendor.as_deref() == Some(v.as_str()))
+        || name
+            .split(|c: char| !c.is_alphanumeric())
+            .any(|w| r.names.iter().any(|n| n == w))
+        || (r.no_physical_size
+            && !d.built_in
+            && d.edid
+                .as_ref()
+                .is_some_and(|e| e.year > 0 && (e.width_cm == 0 || e.height_cm == 0)))
 }
 
 /// A portable or other small screen: its correction is a curve applied by this computer only.

@@ -53,10 +53,12 @@ pub struct UndoSheet {
     pub rows: Vec<SheetRow>,
     /// Some rows are there only because they are linked; the sheet says so.
     pub linked_note: bool,
+    /// Some rows are monitor settings: they are put back and the monitor is told to keep them too; the sheet says so.
+    pub keeps_note: bool,
 }
 
 fn in_effect(e: &Entry) -> bool {
-    !e.preview && matches!(e.status, Status::Applied | Status::Pending)
+    !e.preview && !e.action_only && matches!(e.status, Status::Applied | Status::Pending)
 }
 
 impl UndoSheet {
@@ -99,6 +101,7 @@ impl UndoSheet {
             .collect();
         let pulled_ids: Vec<u64> = pulled.iter().map(|e| e.id).collect();
         chosen.extend(pulled);
+        let keeps_note = chosen.iter().any(|e| e.class == Class::MonitorDdc);
         // Newest first: that is the order they go back in.
         chosen.sort_by_key(|e| std::cmp::Reverse(e.id));
         let rows: Vec<SheetRow> = chosen
@@ -115,6 +118,7 @@ impl UndoSheet {
             .collect();
         UndoSheet {
             linked_note: rows.iter().any(|r| r.pulled_in),
+            keeps_note,
             rows,
         }
     }
@@ -163,7 +167,12 @@ pub struct RecentRow {
 }
 
 pub fn recent(log: &ChangeLog, rules: &Rules, t: &Texts) -> Vec<RecentRow> {
-    let mut rows: Vec<&Entry> = log.entries().iter().filter(|e| !e.preview).collect();
+    // The monitor's save is a device action with nothing to put back: it is in the log, not in this list.
+    let mut rows: Vec<&Entry> = log
+        .entries()
+        .iter()
+        .filter(|e| !e.preview && !e.action_only)
+        .collect();
     rows.sort_by_key(|e| std::cmp::Reverse(e.id));
     rows.into_iter()
         .take(rules.undo().recent_count)

@@ -62,6 +62,12 @@ impl Port for MacPort {
             bail!("DDC is not available here")
         }
     }
+    fn save(&mut self) -> Result<()> {
+        #[cfg(target_arch = "aarch64")]
+        return self.av.save();
+        #[cfg(not(target_arch = "aarch64"))]
+        bail!("DDC is not available here")
+    }
 }
 
 #[cfg(target_arch = "aarch64")]
@@ -270,6 +276,13 @@ mod av {
 
         pub fn set(&mut self, code: u8, value: u32) -> Result<()> {
             self.exchange(&[0x03, code, (value >> 8) as u8, value as u8], 0)?;
+            Ok(())
+        }
+
+        /// "Save Current Settings" (MCCS command 0x0C, no data): the same framing as every other message, `0x81 0x0C`
+        /// and the checksum `exchange` works out from the destination and source bytes. No reply is sent for it.
+        pub fn save(&mut self) -> Result<()> {
+            self.exchange(&[0x0C], 0)?;
             Ok(())
         }
 

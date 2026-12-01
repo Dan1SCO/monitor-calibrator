@@ -20,3 +20,15 @@ gains_need_preset = 0x0B
 [traps]
 local_dimming = true
 needs_gamut_clamp = true
+
+# Make it stick (data/persist.toml describes the strategies). Evidence from the owner's unit, December 2026: every DDC
+# change (brightness, colour preset, gains, gamma) was forgotten at power-off, the reads coming back with the factory
+# values, until the Save Current Settings command was sent. The monitor lists it (cmds(... 0C ...),
+# reference/pg27aqn/control.md line 20). The power test of that is still to do on the unit.
+[persist]
+strategy = ["ddc_save"]
+save_after_write = true
+# Menu-only settings the kit cannot write (osd_steps_by_hand above): the monitor keeps them by itself.
+kept_by_monitor = ["Display Color Space", "Variable Backlight"]
+source = "owner's PG27AQN: forgot DDC changes at power-off until SaveCurrentSettings was sent; menu items kept by the monitor"
+guess = false

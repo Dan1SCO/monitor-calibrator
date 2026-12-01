@@ -10,3 +10,13 @@ osd_steps_by_hand = ["osd_set_srgb_mode", "osd_oled_care_off"]
 [traps]
 oled_dims_static = true
 needs_gamut_clamp = true
+
+# Make it stick (data/persist.toml describes the strategies). MSI keeps picture presets in its own program, Gaming
+# Intelligence (the profile import drove the presets on the owner's unit, see the library model's ddc note), so that
+# is named first; the save command is sent too when the monitor lists it. Whether the monitor keeps DDC changes
+# without it has not been tested: the power test on this unit is still to do.
+[persist]
+strategy = ["vendor_app", "ddc_save"]
+vendor_app = "MSI Gaming Intelligence"
+source = "owner's X50: presets set through the Gaming Intelligence profile import; power test still to do"
+guess = false
