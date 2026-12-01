@@ -373,7 +373,13 @@ pub fn is_colorimeter(text: &str) -> bool {
 
 /// `dispwin -U`: remove an installed profile for the current user.
 pub fn dispwin_uninstall_args(display: u32, profile: &Path) -> Vec<String> {
-    vec![format!("-d{display}"), s("-U"), s(profile.display())]
+    vec![
+        format!("-d{display}"),
+        s("-S"),
+        s("u"),
+        s("-U"),
+        s(profile.display()),
+    ]
 }
 
 /// `iccvcgt -i`: put a calibration (.cal) into the vcgt of a copy of a profile. `dispcal -u` only rewrites the .cal.
@@ -387,9 +393,15 @@ pub fn iccvcgt_args(old_profile: &Path, cal: &Path, new_profile: &Path) -> Vec<S
     ]
 }
 
-/// `dispwin -I`: install a profile for the current user.
+/// `dispwin -S u -I`: install a profile for the current user only, so no administrator is needed.
 pub fn dispwin_install_args(display: u32, profile: &Path) -> Vec<String> {
-    vec![format!("-d{display}"), s("-I"), s(profile.display())]
+    vec![
+        format!("-d{display}"),
+        s("-S"),
+        s("u"),
+        s("-I"),
+        s(profile.display()),
+    ]
 }
 
 pub const ENTERS_CALIBRATE: usize = 6;

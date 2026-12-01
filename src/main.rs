@@ -77,17 +77,33 @@ enum Cmd {
     },
     /// Show the displays and colorimeters ArgyllCMS sees (reads the tools' usage text; measures nothing).
     ArgyllList,
-    /// Download the pinned ArgyllCMS builds, check their SHA-256 and unpack them onto the stick.
+    /// Make a stick: download the pinned ArgyllCMS builds (SHA-256 checked), unpack them, copy `data/`, the
+    /// instructions and the programs.
     PrepareStick {
         /// Stick folder (default: the project or stick root).
         #[arg(long)]
         dest: Option<PathBuf>,
-        /// Folder for the downloaded archives.
+        /// Folder for the downloaded archives (default: `tools/downloads` in the project, not on the stick).
         #[arg(long)]
         cache: Option<PathBuf>,
         /// One platform folder only: win, mac-arm64 or mac-x64.
         #[arg(long)]
         only: Option<String>,
+        /// The Windows program to put on the stick (default: target/release/monitor-calibrator.exe if built).
+        #[arg(long)]
+        win_exe: Option<PathBuf>,
+        /// A finished `Monitor Calibrator.app` to put on the stick.
+        #[arg(long)]
+        mac_app: Option<PathBuf>,
+    },
+    /// Build `Monitor Calibrator.app` from one macOS program, or two (arm64 and x86_64) joined into a universal one.
+    PackageMacApp {
+        /// Folder to build the app in.
+        #[arg(long)]
+        out: PathBuf,
+        /// A macOS program; give twice for a universal app.
+        #[arg(long = "bin", required = true)]
+        bins: Vec<PathBuf>,
     },
     /// Analyse one dispread measurement (.ti3): white, gamma per step, contrast, colour range.
     Analyse {
@@ -426,10 +442,36 @@ fn main() -> Result<()> {
         } => ddc_write(&code, value, display, apply),
         Cmd::DdcCheck { code, value, caps } => ddc_check(&code, value, caps),
         Cmd::ArgyllList => argyll_list(),
-        Cmd::PrepareStick { dest, cache, only } => {
-            let stick = dest.unwrap_or_else(paths::stick_root);
-            let cache = cache.unwrap_or_else(|| stick.join("tools").join("downloads"));
-            prepare::prepare(&stick, &cache, only.as_deref(), &mut |l| println!("{l}"))
+        Cmd::PrepareStick {
+            dest,
+            cache,
+            only,
+            win_exe,
+            mac_app,
+        } => {
+            let source = paths::stick_root();
+            let stick = dest.unwrap_or_else(|| source.clone());
+            let cache = cache.unwrap_or_else(|| source.join("tools").join("downloads"));
+            let log = &mut |l: &str| println!("{l}");
+            prepare::prepare(&stick, &cache, only.as_deref(), log)?;
+            let release = source.join("target/release/monitor-calibrator.exe");
+            let win_exe = win_exe.or_else(|| release.is_file().then_some(release));
+            prepare::lay_out(
+                &source,
+                &stick,
+                &prepare::StickParts {
+                    win_exe: win_exe.as_deref(),
+                    mac_app: mac_app.as_deref(),
+                },
+                log,
+            )
+        }
+        Cmd::PackageMacApp { out, bins } => {
+            let app = prepare::package_mac_app(&paths::stick_root(), &out, &bins, &mut |l| {
+                println!("{l}")
+            })?;
+            println!("{}", app.display());
+            Ok(())
         }
         Cmd::Analyse { ti3, json } => analyse_cmd(&ti3, json),
         Cmd::Solve {

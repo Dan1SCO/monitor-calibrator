@@ -3,6 +3,8 @@
 pub mod analyse;
 pub mod app;
 pub mod argyll;
+#[cfg(target_os = "macos")]
+pub mod colorsync;
 pub mod data;
 pub mod ddc;
 pub mod display;

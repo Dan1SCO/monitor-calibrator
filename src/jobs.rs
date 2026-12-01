@@ -614,22 +614,44 @@ pub fn verify_and_install(
         })?;
         analyse::analyse(&t)?
     };
-    let r = argyll::run(
-        "dispwin",
-        &argyll::dispwin_install_args(u.argyll_no, profile),
-        0,
-        |_| {},
-    )?;
-    let installed = r.ok();
+    // The path recorded for undo: the copy ColorSync uses on a Mac, else the profile itself.
+    #[allow(unused_mut)]
+    let mut recorded = profile.to_path_buf();
+    #[allow(unused_mut)]
+    let mut installed = false;
+    #[cfg(target_os = "macos")]
+    if let Ok(id) = u.display.gdi_name.parse::<u32>() {
+        match crate::colorsync::install(id, profile) {
+            Ok(copy) => {
+                installed = true;
+                recorded = copy;
+            }
+            Err(e) => {
+                let _ = results::RunDir {
+                    path: u.run_dir.clone(),
+                }
+                .log(&format!("ColorSync install failed ({e}); trying dispwin"));
+            }
+        }
+    }
+    if !installed {
+        let r = argyll::run(
+            "dispwin",
+            &argyll::dispwin_install_args(u.argyll_no, profile),
+            0,
+            |_| {},
+        )?;
+        installed = r.ok();
+    }
     let loader_off = loader::state() == Some(false);
     if installed {
         let _ = results::RunDir {
             path: u.run_dir.clone(),
         }
-        .log(&format!("installed {}", profile.display()));
+        .log(&format!("installed {}", recorded.display()));
         fs::write(
             u.run_dir.join("installed.txt"),
-            profile.display().to_string(),
+            recorded.display().to_string(),
         )?;
     }
     Ok((analysis, installed, loader_off))
@@ -665,13 +687,22 @@ pub fn undo_run(
         && let Ok(p) = fs::read_to_string(run_dir.join("installed.txt"))
         && let Some(n) = argyll_no
     {
-        let r = argyll::run(
-            "dispwin",
-            &argyll::dispwin_uninstall_args(n, Path::new(p.trim())),
-            0,
-            |_| {},
-        )?;
-        if r.ok() {
+        #[allow(unused_mut)]
+        let mut removed = false;
+        #[cfg(target_os = "macos")]
+        if let Some(id) = display.and_then(|d| d.gdi_name.parse::<u32>().ok()) {
+            removed = crate::colorsync::uninstall(id, Path::new(p.trim())).is_ok();
+        }
+        if !removed {
+            removed = argyll::run(
+                "dispwin",
+                &argyll::dispwin_uninstall_args(n, Path::new(p.trim())),
+                0,
+                |_| {},
+            )?
+            .ok();
+        }
+        if removed {
             fs::rename(run_dir.join("installed.txt"), run_dir.join("removed.txt"))?;
             done.push(format!(
                 "{}: new colour profile removed",

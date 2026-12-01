@@ -28,3 +28,17 @@ jobs:
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
       - run: cargo run --locked -- detect
+  mac-app:
+    name: Mac app (universal)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cargo build --locked --release --target aarch64-apple-darwin --target x86_64-apple-darwin
+      - run: >
+          cargo run --locked --release -- package-mac-app --out "$RUNNER_TEMP/app"
+          --bin target/aarch64-apple-darwin/release/monitor-calibrator
+          --bin target/x86_64-apple-darwin/release/monitor-calibrator
+      - run: lipo -info "$RUNNER_TEMP/app/Monitor Calibrator.app/Contents/MacOS/monitor-calibrator"

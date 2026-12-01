@@ -111,6 +111,30 @@ pub fn monitors() -> Result<Vec<MonitorFile>> {
     Ok(out)
 }
 
+/// What to do for a screen with no data file of its own (`data/generic-monitor.toml`).
+#[derive(Debug, Deserialize)]
+pub struct GenericMonitor {
+    #[serde(default)]
+    pub osd_steps_by_hand: Vec<String>,
+}
+
+/// The generic fallback; the built-in default when the file is missing, so a damaged stick still works.
+pub fn generic_monitor() -> &'static GenericMonitor {
+    static GENERIC: std::sync::OnceLock<GenericMonitor> = std::sync::OnceLock::new();
+    GENERIC.get_or_init(|| {
+        read_toml(&paths::data_dir().join("generic-monitor.toml")).unwrap_or(GenericMonitor {
+            osd_steps_by_hand: [
+                "osd_general_1",
+                "osd_general_2",
+                "osd_general_3",
+                "osd_general_4",
+            ]
+            .map(String::from)
+            .to_vec(),
+        })
+    })
+}
+
 /// The data file for this display, matched by EDID vendor and product.
 pub fn monitor_for<'a>(files: &'a [MonitorFile], d: &Display) -> Option<&'a MonitorFile> {
     let e = d.edid.as_ref()?;

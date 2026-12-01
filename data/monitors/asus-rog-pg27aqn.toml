@@ -8,6 +8,10 @@ ccss = "ips-ROG-PG27AQN-srgb.ccss"
 ddc_allowed = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x72]
 osd_steps_by_hand = ["osd_set_srgb_mode", "osd_variable_backlight_off"]
 
+# Colour preset 0x14 lists 3..9 and 0x0B/0x0C (5 = 6500 K, 0x0B = User 1). RGB gains (0x16/0x18/0x1A, 0..150, 100
+# nominal) only take effect in User 1. Gamma 0x72 lists only 0x78 on this unit. Its 0xDC, 0xE0 and 0xE1 codes are
+# manufacturer codes and are never written (control-map.md).
+
 [traps]
 local_dimming = true
 needs_gamut_clamp = true

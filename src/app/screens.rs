@@ -9,6 +9,7 @@ use super::{
     },
 };
 use crate::{
+    data,
     flow::Pos,
     jobs::{Job, Request, UndoWhat},
     sys,
@@ -682,15 +683,11 @@ impl App {
         ui.add_space(8.0);
         let steps: Vec<String> = match self.monitor_of(i) {
             Some(m) => m.osd_steps_by_hand.iter().map(|k| self.t(k)).collect(),
-            None => [
-                "osd_general_1",
-                "osd_general_2",
-                "osd_general_3",
-                "osd_general_4",
-            ]
-            .iter()
-            .map(|k| self.t(k))
-            .collect(),
+            None => data::generic_monitor()
+                .osd_steps_by_hand
+                .iter()
+                .map(|k| self.t(k))
+                .collect(),
         };
         for (n, s) in steps.iter().enumerate() {
             ui.horizontal_top(|ui| {

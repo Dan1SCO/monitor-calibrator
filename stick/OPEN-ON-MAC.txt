@@ -1,0 +1,24 @@
+OPENING MONITOR CALIBRATOR ON A MAC
+===================================
+
+The program is not signed with an Apple developer account, so macOS blocks it the first time. Do one of these.
+Neither needs your password.
+
+OPTION 1 (in the window)
+  1. Open the stick and find "Monitor Calibrator".
+  2. Right-click it (or hold Control and click) and choose Open.
+  3. Choose Open again in the box that appears.
+  If there is no Open button, open System Settings > Privacy & Security, scroll down, and choose Open Anyway next to
+  "Monitor Calibrator", then try step 2 again.
+
+OPTION 2 (Terminal)
+  Open Terminal, type this, then drag "Monitor Calibrator" from the stick into the Terminal window and press Return:
+
+    xattr -dr com.apple.quarantine
+
+  Then open the app as normal.
+
+If you copy the app to the Mac first, do the same on the copy. Better: run it straight from the stick, so the colour
+tools next to it are found.
+
+macOS may ask once to let it control displays or find files on a removable volume: choose Allow.

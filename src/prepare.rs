@@ -156,3 +156,116 @@ pub fn prepare(
     fs::write(stick.join("tools").join("ARGYLL-NOTICE.txt"), notice)?;
     Ok(())
 }
+
+/// Copy a folder tree (keeps file modes on a Mac). Returns the number of files copied.
+fn copy_tree(from: &Path, to: &Path) -> Result<usize> {
+    let mut n = 0;
+    fs::create_dir_all(to)?;
+    for e in fs::read_dir(from).with_context(|| format!("cannot read {}", from.display()))? {
+        let e = e?;
+        let target = to.join(e.file_name());
+        if e.file_type()?.is_dir() {
+            n += copy_tree(&e.path(), &target)?;
+        } else {
+            fs::copy(e.path(), &target)?;
+            n += 1;
+        }
+    }
+    Ok(n)
+}
+
+/// What goes on the stick besides the colour tools.
+pub struct StickParts<'a> {
+    /// The Windows program, copied to the stick's top folder.
+    pub win_exe: Option<&'a Path>,
+    /// A finished `Monitor Calibrator.app` (from `package-mac-app`), copied to the stick's top folder.
+    pub mac_app: Option<&'a Path>,
+}
+
+/// Lay out the stick: `data/`, the instructions, an empty `results/` folder and the programs. `source` is the
+/// folder that holds the project's `data/` and `stick/` (the project folder, or another stick).
+pub fn lay_out(
+    source: &Path,
+    stick: &Path,
+    parts: &StickParts,
+    log: &mut dyn FnMut(&str),
+) -> Result<()> {
+    fs::create_dir_all(stick.join("results"))?;
+    let same = fs::canonicalize(source).ok() == fs::canonicalize(stick).ok();
+    if !same {
+        let n = copy_tree(&source.join("data"), &stick.join("data"))?;
+        log(&format!("data: {n} files copied"));
+        for name in ["README.txt", "OPEN-ON-MAC.txt"] {
+            let from = source.join("stick").join(name);
+            if from.is_file() {
+                fs::copy(&from, stick.join(name))?;
+                log(&format!("{name}: copied"));
+            }
+        }
+    }
+    if let Some(exe) = parts.win_exe {
+        let name = "monitor-calibrator.exe";
+        fs::copy(exe, stick.join(name))
+            .with_context(|| format!("cannot copy {}", exe.display()))?;
+        log(&format!("{name}: copied from {}", exe.display()));
+    }
+    if let Some(app) = parts.mac_app {
+        let to = stick.join(app.file_name().context("the app has no name")?);
+        let n = copy_tree(app, &to)?;
+        log(&format!("{}: {n} files copied", to.display()));
+    }
+    Ok(())
+}
+
+/// Build `Monitor Calibrator.app` in `out` from one or two macOS programs. Two (arm64 and x86_64) are joined with
+/// `lipo` into one universal program; run this on a Mac. The app is signed ad hoc (no developer account needed,
+/// Apple Silicon refuses an unsigned program), so Gatekeeper's first-open steps in OPEN-ON-MAC.txt still apply.
+pub fn package_mac_app(
+    source: &Path,
+    out: &Path,
+    binaries: &[PathBuf],
+    log: &mut dyn FnMut(&str),
+) -> Result<PathBuf> {
+    if binaries.is_empty() {
+        bail!("give at least one macOS program (--bin)");
+    }
+    let app = out.join("Monitor Calibrator.app");
+    let macos = app.join("Contents/MacOS");
+    fs::create_dir_all(&macos)?;
+    let exe = macos.join("monitor-calibrator");
+    if let [one] = binaries {
+        fs::copy(one, &exe)?;
+    } else {
+        let st = Command::new("lipo")
+            .arg("-create")
+            .args(binaries)
+            .arg("-output")
+            .arg(&exe)
+            .status()
+            .context(
+                "cannot run lipo (it comes with the Xcode command line tools; run this on a Mac)",
+            )?;
+        if !st.success() {
+            bail!("lipo failed");
+        }
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&exe, fs::Permissions::from_mode(0o755))?;
+    }
+    let plist = fs::read_to_string(source.join("stick").join("Info.plist"))
+        .context("stick/Info.plist is missing")?
+        .replace("{version}", env!("CARGO_PKG_VERSION"));
+    fs::write(app.join("Contents/Info.plist"), plist)?;
+    log(&format!("{}: built", app.display()));
+    match Command::new("codesign")
+        .args(["--force", "--deep", "-s", "-"])
+        .arg(&app)
+        .status()
+    {
+        Ok(s) if s.success() => log("signed ad hoc (no developer account)"),
+        _ => log("WARNING: could not sign the app ad hoc; on Apple Silicon it may not open"),
+    }
+    Ok(app)
+}

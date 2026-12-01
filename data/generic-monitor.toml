@@ -1,0 +1,4 @@
+# Used for a screen that has no file in data/monitors/ (for example a new model at someone's house).
+# Menu steps are text keys from data/ui/en.toml. No DDC code list: the program then only writes codes the monitor
+# itself lists in its capability string, and never a manufacturer code.
+osd_steps_by_hand = ["osd_general_1", "osd_general_2", "osd_general_3", "osd_general_4"]
