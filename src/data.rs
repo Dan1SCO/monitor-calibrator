@@ -192,3 +192,141 @@ impl Texts {
             .unwrap_or_else(|| format!("[{key}]"))
     }
 }
+
+impl Texts {
+    pub fn empty() -> Texts {
+        Texts(BTreeMap::new())
+    }
+
+    /// The text for a key with `{name}` markers replaced.
+    pub fn fmt(&self, key: &str, vars: &[(&str, String)]) -> String {
+        let mut s = self.get(key);
+        for (k, v) in vars {
+            s = s.replace(&format!("{{{k}}}"), v);
+        }
+        s
+    }
+
+    pub fn has(&self, key: &str) -> bool {
+        self.0.contains_key(key)
+    }
+
+    pub fn keys(&self) -> impl Iterator<Item = &String> {
+        self.0.keys()
+    }
+}
+
+// ---- flow.toml ------------------------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct StepDef {
+    pub id: String,
+    /// Goals that include this step; empty means all.
+    #[serde(default)]
+    pub goals: Vec<String>,
+    #[serde(default)]
+    pub per_display: bool,
+    /// Per-display steps that run for every connected screen, not only the ones chosen to calibrate.
+    #[serde(default)]
+    pub all_screens: bool,
+    /// A named condition (see `flow::Flow`).
+    pub when: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct FlowFile {
+    step: Vec<StepDef>,
+}
+
+pub fn flow_steps() -> Result<Vec<StepDef>> {
+    Ok(read_toml::<FlowFile>(&paths::data_dir().join("flow.toml"))?.step)
+}
+
+// ---- pipeline.toml --------------------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct StageRule {
+    pub contains: String,
+    pub key: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct VerdictBand {
+    pub name: String,
+    pub max_duv: f64,
+    pub max_gamma_error: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Pipeline {
+    pub quality: char,
+    pub refine_rounds: u32,
+    pub expected_measurements: u32,
+    pub minutes_per_calibration: u32,
+    pub brightness_band_pct: f64,
+    pub brightness_rounds: u32,
+    pub white_rounds: u32,
+    pub white_goal_duv: f64,
+    pub white_gain_exponent: f64,
+    pub default_nits: f64,
+    pub warmup_default_minutes: u32,
+    pub read_pause_ms: u64,
+    #[serde(default)]
+    pub warmup_minutes: BTreeMap<String, u32>,
+    #[serde(default)]
+    pub stage: Vec<StageRule>,
+    #[serde(default)]
+    pub verdict: Vec<VerdictBand>,
+}
+
+impl Pipeline {
+    pub fn load() -> Result<Pipeline> {
+        read_toml(&paths::data_dir().join("pipeline.toml"))
+    }
+
+    pub fn warmup_for(&self, panel_tech: Option<&str>) -> u32 {
+        panel_tech
+            .and_then(|t| self.warmup_minutes.get(t).copied())
+            .unwrap_or(self.warmup_default_minutes)
+    }
+
+    /// The verdict word key for a finished measurement.
+    pub fn verdict(&self, duv: f64, gamma_error: f64) -> &str {
+        self.verdict
+            .iter()
+            .find(|b| duv <= b.max_duv && gamma_error <= b.max_gamma_error)
+            .or(self.verdict.last())
+            .map_or("still_off", |b| b.name.as_str())
+    }
+}
+
+// ---- reference-kinds.toml -------------------------------------------------------------------------------------
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ReferenceKind {
+    pub id: String,
+    pub tech: String,
+    pub label_key: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct KindsFile {
+    kind: Vec<ReferenceKind>,
+}
+
+pub fn reference_kinds() -> Result<Vec<ReferenceKind>> {
+    Ok(read_toml::<KindsFile>(&paths::data_dir().join("reference-kinds.toml"))?.kind)
+}
+
+/// The colorimeter correction for a panel technology, when `data/ccss/panel-types.toml` has one and its file exists.
+pub fn ccss_for_tech(tech: &str, panels: &BTreeMap<String, PanelType>) -> Option<PathBuf> {
+    let p = paths::data_dir().join("ccss").join(&panels.get(tech)?.ccss);
+    p.is_file().then_some(p)
+}
+
+/// A patch set shipped in `data/patches/`.
+pub fn patches(name: &str) -> PathBuf {
+    paths::data_dir()
+        .join("patches")
+        .join(format!("{name}.ti1"))
+}

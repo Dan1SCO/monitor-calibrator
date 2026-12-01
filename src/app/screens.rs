@@ -1,0 +1,1227 @@
+//! One method per screen of `docs/ui-flow.md`. The words are looked up by key in `data/ui/en.toml`; the order of the
+//! screens is `data/flow.toml`. Buttons in the bottom bar are decided in `App::bar`.
+
+use super::{
+    App, Dimming, Overlay, OverlayKind,
+    theme::{
+        self, body, callout, choice_row, hairline, meta, quiet, section, status, tick_row, title,
+        value_row,
+    },
+};
+use crate::{
+    flow::Pos,
+    jobs::{Job, Request, UndoWhat},
+    sys,
+};
+use eframe::egui::{self, Ui};
+use std::time::{Duration, Instant};
+
+fn inches(d: &crate::display::Display) -> Option<f64> {
+    let e = d.edid.as_ref()?;
+    let (w, h) = (f64::from(e.width_cm), f64::from(e.height_cm));
+    (w > 0.0).then(|| (w * w + h * h).sqrt() / 2.54)
+}
+
+impl App {
+    pub(super) fn screen(&mut self, ui: &mut Ui) {
+        let step = self.pos.step.clone();
+        if self.pos.display.is_some_and(|i| i >= self.displays.len()) {
+            // The screens are still being looked for.
+            ui.spinner();
+            return;
+        }
+        match step.as_str() {
+            "welcome" => self.s_welcome(ui),
+            "plug_in" => self.s_plug_in(ui),
+            "room" => self.s_room(ui),
+            "goal" => self.s_goal(ui),
+            "screens" => self.s_screens(ui),
+            "target" => self.s_target(ui),
+            "ref_pick" => self.s_ref_pick(ui),
+            "ref_measure" => self.s_ref_measure(ui),
+            "quick_check" => self.s_quick_check(ui),
+            "best_pick" => self.s_best_pick(ui),
+            "monitor_setup" => self.s_monitor_setup(ui),
+            "hang" => self.s_hang(ui),
+            "dimming_check" => self.s_dimming(ui),
+            "ref_limits" => self.s_ref_limits(ui),
+            "brightness" => self.s_brightness(ui),
+            "white" => self.s_white(ui),
+            "measure" => self.s_progress(ui, "measure"),
+            "verify" => self.s_progress(ui, "verify"),
+            "screen_done" => self.s_done(ui),
+            "finish" => self.s_finish(ui),
+            other => title(ui, &format!("[{other}]")),
+        }
+        if let Some(n) = self.note.clone()
+            && !matches!(self.pos.step.as_str(), "measure" | "verify")
+        {
+            ui.add_space(8.0);
+            callout(ui, &n, "");
+        }
+    }
+
+    fn head(&self, ui: &mut Ui, step: &str) {
+        title(ui, &self.t(&format!("{step}_title")));
+        let b = self.t(&format!("{step}_body"));
+        if !b.is_empty() && !b.starts_with('[') {
+            body(ui, &b);
+        }
+        ui.add_space(16.0);
+    }
+
+    fn name(&self) -> String {
+        self.pos
+            .display
+            .map(|i| self.name_of(i))
+            .unwrap_or_default()
+    }
+
+    fn head_named(&self, ui: &mut Ui, step: &str) {
+        title(
+            ui,
+            &self.tf(&format!("{step}_title"), &[("name", self.name())]),
+        );
+        let b = self.tf(&format!("{step}_body"), &[("name", self.name())]);
+        if !b.is_empty() && !b.starts_with('[') {
+            body(ui, &b);
+        }
+        ui.add_space(16.0);
+    }
+
+    // ---- 1 to 5 -------------------------------------------------------------------------------------------------
+
+    fn s_welcome(&mut self, ui: &mut Ui) {
+        self.head(ui, "welcome");
+        for k in ["welcome_line_1", "welcome_line_2", "welcome_line_3"] {
+            status(ui, true, &self.t(k));
+        }
+        ui.add_space(12.0);
+        if let Some(e) = &self.load_error {
+            callout(ui, &self.t("welcome_data_error"), e);
+        }
+        if crate::paths::argyll_bin().is_none() && self.argyll_error.is_some() {
+            let dir = crate::paths::stick_root()
+                .join("tools")
+                .join(crate::paths::platform_dir())
+                .join("bin");
+            callout(
+                ui,
+                &self.tf(
+                    "welcome_kit_missing",
+                    &[("path", dir.display().to_string())],
+                ),
+                &self.t("welcome_kit_missing_fix"),
+            );
+        }
+        if let Some(e) = &self.argyll_error {
+            callout(ui, &self.t("welcome_tools_error"), e);
+        }
+        if cfg!(target_os = "macos")
+            && std::env::current_exe()
+                .is_ok_and(|p| p.display().to_string().contains("AppTranslocation"))
+        {
+            callout(
+                ui,
+                &self.t("welcome_translocated"),
+                &crate::paths::stick_root().display().to_string(),
+            );
+        }
+        if !self.detected && self.argyll_error.is_none() {
+            quiet(ui, &self.t("welcome_checking"));
+        }
+    }
+
+    fn s_plug_in(&mut self, ui: &mut Ui) {
+        self.head(ui, "plug_in");
+        if let Some((_, text)) = self.instruments.first() {
+            status(
+                ui,
+                true,
+                &self.tf("plug_in_found", &[("name", text.clone())]),
+            );
+        } else {
+            let waited = self.instrument_since.elapsed().as_secs();
+            ui.horizontal(|ui| {
+                ui.spinner();
+                body(ui, &self.t("plug_in_looking"));
+            });
+            if waited > 20 {
+                callout(
+                    ui,
+                    &self.t("plug_in_not_found"),
+                    &self.t("plug_in_not_found_fix"),
+                );
+            }
+        }
+    }
+
+    fn warmup_minutes(&self) -> u32 {
+        let techs: Vec<Option<String>> =
+            (0..self.displays.len()).map(|i| self.tech_of(i)).collect();
+        if techs.is_empty() {
+            return self.pipe.warmup_default_minutes;
+        }
+        techs
+            .iter()
+            .map(|t| self.pipe.warmup_for(t.as_deref()))
+            .max()
+            .unwrap_or(self.pipe.warmup_default_minutes)
+    }
+
+    fn s_room(&mut self, ui: &mut Ui) {
+        self.head(ui, "room");
+        let mins = self.warmup_minutes();
+        let total = Duration::from_secs(u64::from(mins) * 60);
+        ui.horizontal(|ui| {
+            body(
+                ui,
+                &self.tf("room_warmup", &[("minutes", mins.to_string())]),
+            );
+        });
+        match self.room.warmup_started {
+            Some(t) if t.elapsed() < total => {
+                let left = total - t.elapsed();
+                status(
+                    ui,
+                    false,
+                    &self.tf(
+                        "room_warmup_left",
+                        &[(
+                            "time",
+                            format!("{}:{:02}", left.as_secs() / 60, left.as_secs() % 60),
+                        )],
+                    ),
+                );
+                theme::progress_bar(
+                    ui,
+                    "warmup",
+                    t.elapsed().as_secs_f32() / total.as_secs_f32(),
+                );
+            }
+            Some(_) => status(ui, true, &self.t("room_warmup_done")),
+            None if self.room.warmup_skipped => status(ui, true, &self.t("room_warmup_skipped")),
+            None => {
+                ui.horizontal(|ui| {
+                    if theme::secondary_button(
+                        ui,
+                        &self.tf("room_warmup_start", &[("minutes", mins.to_string())]),
+                        true,
+                    )
+                    .clicked()
+                    {
+                        self.room.warmup_started = Some(Instant::now());
+                    }
+                    if theme::text_button(ui, &self.t("room_warmup_skip")).clicked() {
+                        self.room.warmup_skipped = true;
+                    }
+                });
+            }
+        }
+        ui.add_space(8.0);
+        hairline(ui);
+        let k = |s: &App, key: &str| s.t(key);
+        let (a, b) = (k(self, "room_dim"), k(self, "room_dim_desc"));
+        tick_row(ui, &mut self.room.dimmed, &a, &b);
+        if cfg!(target_os = "macos") {
+            let (l1, l2, l3) = (
+                k(self, "room_true_tone"),
+                k(self, "room_night_shift"),
+                k(self, "room_auto_brightness"),
+            );
+            tick_row(ui, &mut self.room.true_tone_off, &l1, "");
+            tick_row(ui, &mut self.room.night_shift_off, &l2, "");
+            tick_row(ui, &mut self.room.auto_brightness_off, &l3, "");
+            if theme::secondary_button(ui, &self.t("btn_open_displays_settings"), true).clicked() {
+                let _ = sys::open_settings(sys::Settings::Displays);
+            }
+        } else {
+            let l = k(self, "room_night_light");
+            tick_row(ui, &mut self.room.night_off, &l, "");
+            if theme::secondary_button(ui, &self.t("btn_open_display_settings"), true).clicked() {
+                let _ = sys::open_settings(sys::Settings::NightLight);
+            }
+        }
+        ui.add_space(8.0);
+        status(ui, true, &self.t("room_awake"));
+        ui.add_space(8.0);
+        meta(ui, &self.t("room_skip_note"));
+    }
+
+    fn s_goal(&mut self, ui: &mut Ui) {
+        self.head(ui, "goal");
+        for (id, key) in [
+            ("accurate", "goal_accurate"),
+            ("match", "goal_match"),
+            ("best", "goal_best"),
+        ] {
+            let sel = self.goal.as_deref() == Some(id);
+            if choice_row(ui, sel, &self.t(key), &self.t(&format!("{key}_desc"))).clicked() {
+                self.goal = Some(id.to_string());
+            }
+        }
+    }
+
+    fn s_screens(&mut self, ui: &mut Ui) {
+        self.head(ui, "screens");
+        if self.displays.is_empty() {
+            callout(ui, &self.t("screens_none"), "");
+            if theme::secondary_button(ui, &self.t("btn_look_again"), !self.is_busy()).clicked() {
+                self.spawn(Request::Detect);
+            }
+            return;
+        }
+        for i in 0..self.displays.len() {
+            let d = self.displays[i].d.clone();
+            let desc = if d.built_in {
+                self.t("screens_built_in")
+            } else {
+                let size = inches(&d).map_or(String::new(), |n| format!("{n:.0} inch, "));
+                format!("{size}{} x {}", d.width, d.height)
+            };
+            let mut t = self.displays[i].ticked;
+            let label = format!("{}   {}", i + 1, d.name);
+            if tick_row(ui, &mut t, &label, &desc).changed() {
+                self.displays[i].ticked = t;
+            }
+            ui.indent(("warn", i), |ui| {
+                if d.refresh_low() {
+                    callout(
+                        ui,
+                        &self.tf(
+                            "warn_refresh_row",
+                            &[
+                                ("now", format!("{:.0}", d.refresh_hz)),
+                                ("best", format!("{:.0}", d.max_refresh_hz)),
+                            ],
+                        ),
+                        "",
+                    );
+                    if cfg!(windows)
+                        && theme::secondary_button(
+                            ui,
+                            &self.tf(
+                                "btn_set_refresh",
+                                &[("hz", format!("{:.0}", d.max_refresh_hz))],
+                            ),
+                            true,
+                        )
+                        .clicked()
+                    {
+                        match sys::set_refresh(&d.gdi_name, d.max_refresh_hz.round() as u32) {
+                            Ok(()) => self.displays[i].d.refresh_hz = d.max_refresh_hz,
+                            Err(e) => self.note = Some(format!("{e:#}")),
+                        }
+                    }
+                }
+                if d.hdr.as_ref().is_some_and(|h| h.enabled) {
+                    callout(ui, &self.t("warn_hdr_row"), "");
+                    if theme::secondary_button(ui, &self.t("btn_open_displays_settings"), true)
+                        .clicked()
+                    {
+                        let _ = sys::open_settings(sys::Settings::Displays);
+                    }
+                }
+                if let Some(m) = self.monitor_of(i) {
+                    for (flag, key) in [
+                        (m.traps.oled_dims_static, "warn_oled_dims_static"),
+                        (m.traps.local_dimming, "warn_local_dimming"),
+                        (m.traps.needs_gamut_clamp, "warn_needs_gamut_clamp"),
+                    ] {
+                        if flag {
+                            quiet(ui, &self.t(key));
+                        }
+                    }
+                }
+                let note = if d.built_in {
+                    "screens_keys_brightness"
+                } else {
+                    "screens_menu_brightness"
+                };
+                meta(ui, &self.t(note));
+            });
+            ui.add_space(4.0);
+        }
+        ui.add_space(8.0);
+        ui.horizontal(|ui| {
+            if theme::secondary_button(ui, &self.t("btn_show_numbers"), true).clicked() {
+                let until = Instant::now() + Duration::from_secs(4);
+                for i in 0..self.displays.len() {
+                    self.overlays.push(Overlay {
+                        idx: i,
+                        kind: OverlayKind::Number,
+                        until: Some(until),
+                    });
+                }
+            }
+            if theme::text_button(ui, &self.t("btn_look_again")).clicked() && !self.is_busy() {
+                self.spawn(Request::Detect);
+            }
+        });
+    }
+
+    // ---- target and matching ----------------------------------------------------------------------------------------
+
+    fn s_target(&mut self, ui: &mut Ui) {
+        self.head(ui, "target");
+        let list: Vec<(String, String, String)> = self
+            .targets
+            .iter()
+            .map(|(k, t)| (k.clone(), t.title.clone(), t.note.clone()))
+            .collect();
+        for (k, name, note) in list {
+            let nits = self
+                .targets
+                .iter()
+                .find(|(x, _)| *x == k)
+                .and_then(|(_, t)| t.nits);
+            let desc = match nits {
+                Some(n) => format!(
+                    "{note} {}",
+                    self.tf("target_nits", &[("n", format!("{n:.0}"))])
+                ),
+                None => note,
+            };
+            if choice_row(ui, self.target_key == k, &name, &desc).clicked() {
+                self.target_key = k;
+            }
+        }
+        ui.add_space(8.0);
+        if theme::disclosure(ui, self.more_open, &self.t("target_more")).clicked() {
+            self.more_open = !self.more_open;
+        }
+        if self.more_open {
+            let l = self.t("target_keep_brightness");
+            tick_row(ui, &mut self.keep_brightness, &l, "");
+            for (g, key) in [
+                (None, "target_curve_own"),
+                (Some(2.2), "target_curve_22"),
+                (Some(2.4), "target_curve_24"),
+            ] {
+                if choice_row(ui, self.gamma_pick == g, &self.t(key), "").clicked() {
+                    self.gamma_pick = g;
+                }
+            }
+            meta(ui, &self.t("target_white_note"));
+        }
+    }
+
+    fn s_ref_pick(&mut self, ui: &mut Ui) {
+        self.head(ui, "ref_pick");
+        for i in 0..self.displays.len() {
+            if !self.displays[i].ticked {
+                continue;
+            }
+            let sel = self.reference.idx == Some(i) && !self.reference.unconnected;
+            if choice_row(
+                ui,
+                sel,
+                &format!("{}   {}", i + 1, self.displays[i].d.name),
+                "",
+            )
+            .clicked()
+            {
+                self.reference.idx = Some(i);
+                self.reference.unconnected = false;
+                self.reference.kind = self.kind_for(i);
+            }
+        }
+        if choice_row(
+            ui,
+            self.reference.unconnected,
+            &self.t("ref_other_device"),
+            &self.t("ref_other_device_desc"),
+        )
+        .clicked()
+        {
+            self.reference.unconnected = true;
+            self.reference.idx = None;
+        }
+        if self.reference.idx.is_some() || self.reference.unconnected {
+            section(ui, &self.t("ref_kind_title"));
+            for k in 0..self.kinds.len() {
+                let label = self.t(&self.kinds[k].label_key);
+                let has = data_has_ccss(self, &self.kinds[k].tech);
+                let desc = if has {
+                    String::new()
+                } else {
+                    self.t("ref_kind_no_correction")
+                };
+                if choice_row(ui, self.reference.kind == Some(k), &label, &desc).clicked() {
+                    self.reference.kind = Some(k);
+                }
+            }
+        }
+    }
+
+    /// The kind of reference screen for a connected one, from its data file or its EDID maker.
+    fn kind_for(&self, i: usize) -> Option<usize> {
+        let tech = self.tech_of(i)?;
+        self.kinds.iter().position(|k| k.tech == tech)
+    }
+
+    fn s_ref_measure(&mut self, ui: &mut Ui) {
+        let name = match self.reference.idx {
+            Some(i) if !self.reference.unconnected => self.name_of(i),
+            _ => self.t("ref_other_device"),
+        };
+        title(ui, &self.tf("ref_measure_title", &[("name", name)]));
+        if self.reference.unconnected {
+            body(ui, &self.t("ref_measure_body_other"));
+        } else {
+            body(ui, &self.t("ref_measure_body"));
+        }
+        ui.add_space(16.0);
+        if self.busy == Some(Job::Quick) || self.busy == Some(Job::Read) {
+            self.progress_inline(ui, "ref_progress");
+        }
+        if let Some(e) = self.error_text() {
+            callout(ui, &e, "");
+        }
+        if let Some(r) = self.reference.reading {
+            value_row(
+                ui,
+                &self.t("row_white"),
+                &format!("{:.0} K", crate::solve::cct(r.xy)),
+                &self.white_words(r.duv, r.uv[1]),
+            );
+            value_row(
+                ui,
+                &self.t("row_brightness"),
+                &format!("{:.0} nits", r.nits),
+                "",
+            );
+            if let Some(a) = &self.reference.analysis {
+                value_row(
+                    ui,
+                    &self.t("row_tone"),
+                    &format!("gamma {:.2}", a.gamma_avg),
+                    &self.t(if (a.gamma_avg - 2.2).abs() < 0.1 {
+                        "tone_close"
+                    } else {
+                        "tone_differs"
+                    }),
+                );
+                if let Some(p) = a.srgb_area_pct {
+                    value_row(ui, &self.t("row_range"), &format!("{p:.0}%"), "");
+                }
+            } else {
+                meta(ui, &self.t("ref_tone_assumed"));
+            }
+        }
+    }
+
+    fn error_text(&self) -> Option<String> {
+        self.pos
+            .display
+            .and_then(|i| self.displays.get(i))
+            .and_then(|d| d.error.clone())
+    }
+
+    fn s_quick_check(&mut self, ui: &mut Ui) {
+        self.head_named(ui, "quick_check");
+        if self.busy == Some(Job::Quick) {
+            self.progress_inline(ui, "check_progress");
+        }
+        if let Some(e) = self.error_text() {
+            callout(ui, &e, "");
+        }
+        if let Some(a) = self
+            .pos
+            .display
+            .and_then(|i| self.displays[i].before.clone())
+        {
+            status(ui, true, &self.t("quick_done"));
+            value_row(
+                ui,
+                &self.t("row_white"),
+                &format!("{:.0} K", a.cct_k),
+                &self.white_words(a.duv, a.white_uv[1]),
+            );
+            value_row(
+                ui,
+                &self.t("row_brightness"),
+                &format!("{:.0} nits", a.white_nits),
+                "",
+            );
+        }
+    }
+
+    fn s_best_pick(&mut self, ui: &mut Ui) {
+        let Some((first, _, _)) = self.best.first().cloned() else {
+            self.head(ui, "best_pick_none");
+            return;
+        };
+        let chosen = self.reference.idx.unwrap_or(first);
+        title(
+            ui,
+            &self.tf("best_pick_title", &[("name", self.name_of(chosen))]),
+        );
+        if let Some((_, _, why)) = self.best.iter().find(|(i, _, _)| *i == chosen) {
+            for (key, vars) in why.clone() {
+                body(
+                    ui,
+                    &self.tf(
+                        key,
+                        &vars
+                            .iter()
+                            .map(|(k, v)| (*k, v.clone()))
+                            .collect::<Vec<_>>(),
+                    ),
+                );
+            }
+        }
+        ui.add_space(8.0);
+        let rows: Vec<(usize, f64)> = self.best.iter().map(|(i, s, _)| (*i, *s)).collect();
+        for (i, s) in rows {
+            let label = format!(
+                "{}   {}",
+                self.name_of(i),
+                format_args!("{:.0}%", s * 100.0)
+            );
+            if self.best_choosing {
+                if choice_row(ui, chosen == i, &label, "").clicked() {
+                    self.reference.idx = Some(i);
+                }
+            } else {
+                value_row(ui, &self.name_of(i), &format!("{:.0}%", s * 100.0), "");
+            }
+        }
+        ui.add_space(8.0);
+        let known: Vec<_> = self
+            .known
+            .iter()
+            .filter(|k| {
+                self.name_of(chosen)
+                    .to_lowercase()
+                    .contains(&k.model.to_lowercase())
+            })
+            .map(|k| (k.model.clone(), k.source.clone()))
+            .collect();
+        if !known.is_empty() {
+            if theme::text_button(ui, &self.t("best_where")).clicked() {
+                self.where_open = !self.where_open;
+            }
+            if self.where_open {
+                for (m, s) in known {
+                    meta(ui, &format!("{m}: {s}"));
+                }
+            }
+        }
+    }
+
+    fn s_ref_limits(&mut self, ui: &mut Ui) {
+        self.head_named(ui, "ref_limits");
+        let (Some(i), Some(r)) = (self.pos.display, self.reference.analysis.clone()) else {
+            quiet(ui, &self.t("ref_limits_unknown"));
+            return;
+        };
+        let Some(b) = self.displays[i].before.clone() else {
+            quiet(ui, &self.t("ref_limits_unknown"));
+            return;
+        };
+        let max = self.displays[i]
+            .ddc
+            .as_ref()
+            .and_then(|d| d.brightness)
+            .map_or(b.white_nits, |v| {
+                b.white_nits * f64::from(v.max) / f64::from(v.cur.max(1))
+            });
+        for m in crate::matching::feasible(&r, &b, max) {
+            let key = format!("match_{}_{}", m.what, if m.ok { "ok" } else { "no" });
+            let vars: Vec<(&str, String)> = m.vars.iter().map(|(k, v)| (*k, v.clone())).collect();
+            status(ui, m.ok, &self.t(&format!("match_{}", m.what)));
+            quiet(ui, &self.tf(&key, &vars));
+            ui.add_space(6.0);
+            if !m.ok {
+                let line = self.tf(&key, &vars);
+                let d = &mut self.displays[i];
+                if !d.notes.contains(&line) {
+                    d.notes.push(line);
+                }
+            }
+        }
+        if let Some(rn) = self.ref_connected() {
+            let n = self.name_of(rn);
+            self.displays[i].matched_to = Some(n);
+        }
+    }
+
+    // ---- per screen -------------------------------------------------------------------------------------------------
+
+    fn s_monitor_setup(&mut self, ui: &mut Ui) {
+        self.head_named(ui, "monitor_setup");
+        let Some(i) = self.pos.display else { return };
+        let d = &self.displays[i];
+        if !d.setup_done {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                quiet(ui, &self.t("setup_saving"));
+            });
+        } else if let Some(info) = d.ddc.clone() {
+            match info.unavailable {
+                None => status(
+                    ui,
+                    true,
+                    &self.tf("setup_saved", &[("n", info.saved.len().to_string())]),
+                ),
+                Some(k) => quiet(ui, &self.t(k)),
+            }
+        }
+        ui.add_space(8.0);
+        let steps: Vec<String> = match self.monitor_of(i) {
+            Some(m) => m.osd_steps_by_hand.iter().map(|k| self.t(k)).collect(),
+            None => [
+                "osd_general_1",
+                "osd_general_2",
+                "osd_general_3",
+                "osd_general_4",
+            ]
+            .iter()
+            .map(|k| self.t(k))
+            .collect(),
+        };
+        for (n, s) in steps.iter().enumerate() {
+            ui.horizontal_top(|ui| {
+                ui.label(
+                    egui::RichText::new(format!("{}.", n + 1))
+                        .size(18.0)
+                        .strong(),
+                );
+                ui.label(egui::RichText::new(s).size(18.0));
+            });
+        }
+        if self.monitor_of(i).is_some_and(|m| m.traps.oled_dims_static) {
+            callout(
+                ui,
+                &self.t("warn_oled_dims_static"),
+                &self.t("setup_oled_back"),
+            );
+        }
+        if self.monitor_of(i).is_none() {
+            section(ui, &self.t("setup_kind_title"));
+            quiet(ui, &self.t("setup_kind_body"));
+            let techs: Vec<String> = self.panels.keys().cloned().collect();
+            for tech in techs {
+                let note = self
+                    .panels
+                    .get(&tech)
+                    .map(|p| p.note.clone())
+                    .unwrap_or_default();
+                let sel = self.displays[i].tech.as_deref() == Some(tech.as_str());
+                if choice_row(ui, sel, &note, "").clicked() {
+                    self.displays[i].tech = Some(tech);
+                }
+            }
+            if self.displays[i].tech.is_none() {
+                meta(ui, &self.t("setup_no_correction"));
+            }
+        }
+    }
+
+    fn s_hang(&mut self, ui: &mut Ui) {
+        self.head_named(ui, "hang");
+        let laptop = self
+            .pos
+            .display
+            .is_some_and(|i| self.displays[i].d.built_in);
+        for n in 1..=4 {
+            let key = if n == 3 && laptop {
+                "hang_3_laptop".to_string()
+            } else {
+                format!("hang_{n}")
+            };
+            ui.horizontal_top(|ui| {
+                ui.label(egui::RichText::new(format!("{n}.")).size(18.0).strong());
+                ui.label(egui::RichText::new(self.t(&key)).size(18.0));
+            });
+        }
+        ui.add_space(12.0);
+        if self.is_busy() {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                quiet(ui, &self.t("hang_checking"));
+            });
+        }
+        if let Some(e) = self.error_text() {
+            callout(ui, &self.t("hang_error"), &e);
+        }
+        if let Some(i) = self.pos.display
+            && self.ccss_of(i).is_none()
+        {
+            callout(ui, &self.t("hang_no_correction"), "");
+        }
+    }
+
+    fn s_dimming(&mut self, ui: &mut Ui) {
+        self.head_named(ui, "dimming_check");
+        let Some(i) = self.pos.display else { return };
+        match self.displays[i].dimming {
+            Dimming::Running => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    let k = if self.displays[i].black[0].is_none() {
+                        "dimming_black_black"
+                    } else {
+                        "dimming_black_white"
+                    };
+                    body(ui, &self.t(k));
+                });
+            }
+            Dimming::Passed => status(ui, true, &self.t("dimming_ok")),
+            Dimming::Failed => {
+                callout(ui, &self.t("dimming_fail"), &self.t("dimming_fail_fix"));
+                if let [Some(a), Some(b)] = self.displays[i].black {
+                    meta(ui, &format!("{a:.3} / {b:.3} cd/m2"));
+                }
+            }
+            Dimming::Skipped => quiet(ui, &self.t("dimming_skipped")),
+            Dimming::Idle => {}
+        }
+        if let Some(e) = self.error_text() {
+            callout(ui, &e, "");
+        }
+    }
+
+    fn s_brightness(&mut self, ui: &mut Ui) {
+        self.head_named(ui, "brightness");
+        let Some(i) = self.pos.display else { return };
+        let goal = self.goal_nits(i);
+        let live = self.displays[i].live;
+        meta(ui, &self.t("row_brightness"));
+        ui.label(
+            egui::RichText::new(live.map_or("--".to_string(), |r| format!("{:.0}", r.nits)))
+                .size(56.0),
+        );
+        if let Some(g) = goal {
+            let band = self.pipe.brightness_band_pct;
+            quiet(
+                ui,
+                &self.tf(
+                    "brightness_aim",
+                    &[
+                        ("lo", format!("{:.0}", g * (1.0 - band / 100.0))),
+                        ("hi", format!("{:.0}", g * (1.0 + band / 100.0))),
+                    ],
+                ),
+            );
+            theme::gauge(
+                ui,
+                "gauge",
+                live.map_or(g, |r| r.nits),
+                g,
+                band,
+                [
+                    &self.t("gauge_dim"),
+                    &self.t("gauge_good"),
+                    &self.t("gauge_bright"),
+                ],
+            );
+            if live.is_some_and(|r| (r.nits - g).abs() <= g * band / 100.0) {
+                status(ui, true, &self.t("brightness_good"));
+            }
+        } else {
+            quiet(ui, &self.t("brightness_keep"));
+        }
+        ui.add_space(8.0);
+        quiet(ui, &self.t("brightness_what"));
+        ui.add_space(12.0);
+        let ddc_ok = self.displays[i]
+            .ddc
+            .as_ref()
+            .is_some_and(|d| d.has_code(0x10));
+        if self.displays[i].d.built_in {
+            body(ui, &self.t("brightness_keys"));
+        } else if ddc_ok && goal.is_some() {
+            if theme::primary_button(ui, &self.t("btn_set_for_me"), !self.is_busy()).clicked() {
+                self.auto_read = false;
+                let unit = self.unit(i);
+                let pipe = self.pipe.clone();
+                self.spawn(Request::Brightness {
+                    unit,
+                    nits: goal.unwrap_or(120.0),
+                    pipe,
+                });
+            }
+        } else {
+            body(ui, &self.t("brightness_by_hand"));
+        }
+        if self.busy == Some(Job::Brightness) {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                quiet(ui, &self.t("adjusting"));
+            });
+        }
+        if self.displays[i].brightness_reached == Some(false) {
+            callout(ui, &self.t("brightness_cannot"), "");
+        }
+        if let Some(e) = self.error_text() {
+            callout(ui, &e, &self.t("ddc_refused_by_hand"));
+        }
+    }
+
+    fn s_white(&mut self, ui: &mut Ui) {
+        self.head_named(ui, "white");
+        let Some(i) = self.pos.display else { return };
+        let goal = self.goal_for(i);
+        let goal_uv = {
+            let [x, y] = goal.white_xy;
+            let d = -2.0 * x + 12.0 * y + 3.0;
+            [4.0 * x / d, 9.0 * y / d]
+        };
+        let d = &self.displays[i];
+        ui.vertical_centered(|ui| {
+            theme::white_target(
+                ui,
+                240.0,
+                goal_uv,
+                d.live.map(|r| r.uv),
+                &d.trail,
+                self.pipe.white_goal_duv,
+            );
+        });
+        if let Some(r) = d.live {
+            let words = self.white_words(r.duv, r.uv[1]);
+            ui.vertical_centered(|ui| body(ui, &words));
+        }
+        ui.add_space(12.0);
+        if theme::primary_button(ui, &self.t("btn_set_for_me"), !self.is_busy()).clicked() {
+            self.auto_read = false;
+            let unit = self.unit(i);
+            let pipe = self.pipe.clone();
+            self.spawn(Request::White { unit, pipe });
+        }
+        if self.busy == Some(Job::White) {
+            self.progress_inline(ui, "white_progress");
+        }
+        match self.displays[i].white_reached {
+            Some(true) => status(ui, true, &self.t("white_done")),
+            Some(false) => quiet(ui, &self.t("white_close")),
+            None => {}
+        }
+        if let Some(e) = self.error_text() {
+            callout(ui, &e, &self.t("ddc_refused_by_hand"));
+        }
+    }
+
+    /// "A little too blue" and so on, from the white's distance and side of the goal.
+    pub(super) fn white_words(&self, duv: f64, v: f64) -> String {
+        if duv <= self.pipe.white_goal_duv {
+            self.t("white_on_target")
+        } else if v < crate::solve::D65_UV[1] {
+            self.t(if duv > 0.008 {
+                "white_too_blue"
+            } else {
+                "white_little_blue"
+            })
+        } else {
+            self.t(if duv > 0.008 {
+                "white_too_warm"
+            } else {
+                "white_little_warm"
+            })
+        }
+    }
+
+    fn progress_inline(&self, ui: &mut Ui, id: &str) {
+        let f = self.progress.as_ref().map_or(0.0, |p| p.fraction);
+        let stage = self
+            .progress
+            .as_ref()
+            .map(|p| self.t(&p.stage))
+            .unwrap_or_default();
+        ui.horizontal(|ui| {
+            ui.spinner();
+            quiet(ui, &stage);
+        });
+        theme::progress_bar(ui, id, f);
+    }
+
+    fn s_progress(&mut self, ui: &mut Ui, step: &str) {
+        self.head_named(ui, step);
+        let Some(i) = self.pos.display else { return };
+        if let Some(e) = self.displays[i].error.clone() {
+            callout(ui, &self.t(&format!("{step}_error")), &e);
+            ui.horizontal(|ui| {
+                if theme::primary_button(ui, &self.t("btn_try_again"), !self.is_busy()).clicked() {
+                    self.displays[i].error = None;
+                    self.displays[i].profile = if step == "verify" {
+                        self.displays[i].profile.clone()
+                    } else {
+                        None
+                    };
+                    self.go(Pos::new(step, Some(i)));
+                }
+                if theme::secondary_button(ui, &self.t("btn_back"), true).clicked() {
+                    self.displays[i].error = None;
+                    self.back();
+                }
+            });
+            return;
+        }
+        let p = self.progress.clone().unwrap_or_default();
+        let left = (f64::from(self.pipe.minutes_per_calibration) * f64::from(1.0 - p.fraction))
+            .ceil() as u32;
+        if step == "measure" {
+            quiet(
+                ui,
+                &self.tf("measure_left", &[("min", left.max(1).to_string())]),
+            );
+        }
+        ui.add_space(8.0);
+        ui.label(
+            egui::RichText::new(self.tf("measure_count", &[("n", p.readings.to_string())]))
+                .size(32.0),
+        );
+        ui.horizontal(|ui| {
+            theme::progress_bar(ui, "run_progress", p.fraction);
+        });
+        ui.label(format!("{:.0}%", p.fraction * 100.0));
+        ui.add_space(16.0);
+        if step == "measure" {
+            let stages = ["stage_white", "stage_tone", "stage_colours", "stage_saving"];
+            let now = stages.iter().position(|s| *s == p.stage).unwrap_or(0);
+            for (n, s) in stages.iter().enumerate() {
+                let txt = self.t(s);
+                let pal = theme::palette_of(ui);
+                ui.horizontal(|ui| {
+                    if n < now {
+                        theme::icon(ui, theme::Icon::Tick, pal.text3);
+                    } else {
+                        ui.add_space(20.0 + ui.spacing().item_spacing.x);
+                    }
+                    if n == now {
+                        body(ui, &txt);
+                    } else {
+                        quiet(ui, &txt);
+                    }
+                });
+            }
+        } else {
+            quiet(ui, &self.t(&p.stage));
+        }
+        if !p.note.is_empty() {
+            ui.add_space(8.0);
+            meta(ui, &p.note);
+        }
+    }
+
+    // ---- done ---------------------------------------------------------------------------------------------------------
+
+    fn s_done(&mut self, ui: &mut Ui) {
+        let Some(i) = self.pos.display else { return };
+        title(
+            ui,
+            &self.tf("screen_done_title", &[("name", self.name_of(i))]),
+        );
+        let Some(a) = self.displays[i].after.clone() else {
+            quiet(ui, &self.t("done_nothing"));
+            return;
+        };
+        let goal = self.goal_for(i);
+        let verdict = self
+            .pipe
+            .verdict(a.duv, (a.gamma_avg - goal.gamma()).abs())
+            .to_string();
+        ui.label(
+            egui::RichText::new(self.t(&format!("verdict_{verdict}")))
+                .size(20.0)
+                .strong(),
+        );
+        ui.add_space(8.0);
+        let goal_uv = {
+            let [x, y] = goal.white_xy;
+            let d = -2.0 * x + 12.0 * y + 3.0;
+            [4.0 * x / d, 9.0 * y / d]
+        };
+        ui.vertical_centered(|ui| {
+            theme::white_target(
+                ui,
+                160.0,
+                goal_uv,
+                Some(a.white_uv),
+                &[],
+                self.pipe.white_goal_duv,
+            )
+        });
+        value_row(
+            ui,
+            &self.t("row_white"),
+            &format!("{:.0} K", a.cct_k),
+            &self.white_words(a.duv, a.white_uv[1]),
+        );
+        let aim = goal.nits.map_or(String::new(), |n| {
+            self.tf("done_aim", &[("n", format!("{n:.0}"))])
+        });
+        value_row(
+            ui,
+            &self.t("row_brightness"),
+            &format!("{:.0} nits", a.white_nits),
+            &aim,
+        );
+        value_row(
+            ui,
+            &self.t("row_tone"),
+            &format!("gamma {:.2}", a.gamma_avg),
+            &self.tf("done_tone_aim", &[("g", format!("{:.2}", goal.gamma()))]),
+        );
+        if let Some(p) = a.srgb_area_pct {
+            value_row(ui, &self.t("row_range"), &format!("{p:.0}%"), "");
+        }
+        if let Some(c) = a.contrast {
+            value_row(ui, &self.t("row_contrast"), &format!("{c:.0}:1"), "");
+        } else {
+            value_row(
+                ui,
+                &self.t("row_contrast"),
+                &self.t("contrast_infinite"),
+                "",
+            );
+        }
+        if let Some(m) = self.displays[i]
+            .matched_to
+            .clone()
+            .or_else(|| self.ref_connected().map(|r| self.name_of(r)))
+        {
+            value_row(ui, &self.t("row_matched"), &m, "");
+        }
+        ui.add_space(8.0);
+        if self.displays[i].installed {
+            status(ui, true, &self.t("done_saved"));
+        } else {
+            callout(ui, &self.t("note_not_installed"), "");
+        }
+        if self.displays[i].loader_off && cfg!(windows) {
+            callout(
+                ui,
+                &self.t("loader_needs_admin"),
+                &self.t("loader_needs_admin_why"),
+            );
+            if theme::secondary_button(ui, &self.t("btn_ask_windows"), true).clicked() {
+                match sys::run_elevated("enable-loader") {
+                    Ok(()) => {
+                        self.displays[i].loader_off = crate::loader::state() == Some(false);
+                        self.loader_admin_needed = false;
+                    }
+                    Err(e) => self.note = Some(format!("{e:#}")),
+                }
+            }
+        }
+    }
+
+    fn s_finish(&mut self, ui: &mut Ui) {
+        self.head(ui, "finish");
+        for i in 0..self.displays.len() {
+            let d = &self.displays[i];
+            if !d.finished && d.after.is_none() {
+                continue;
+            }
+            let v = d.after.as_ref().map_or("still_off".to_string(), |a| {
+                self.pipe
+                    .verdict(a.duv, (a.gamma_avg - self.goal_for(i).gamma()).abs())
+                    .to_string()
+            });
+            value_row(
+                ui,
+                &d.d.name,
+                &self.t(&format!("verdict_short_{v}")),
+                d.matched_to.as_deref().unwrap_or(""),
+            );
+        }
+        ui.add_space(8.0);
+        if let Some(p) = self.report_path.clone() {
+            ui.horizontal(|ui| {
+                body(ui, &self.t("finish_report"));
+            });
+            meta(ui, &p.display().to_string());
+            if theme::secondary_button(ui, &self.t("btn_open_report"), true).clicked() {
+                let _ = sys::open_path(&p);
+            }
+        }
+        if cfg!(target_os = "macos") {
+            ui.add_space(8.0);
+            body(ui, &self.t("finish_mac_back_on"));
+            if theme::secondary_button(ui, &self.t("btn_open_displays_settings"), true).clicked() {
+                let _ = sys::open_settings(sys::Settings::Displays);
+            }
+        }
+        if self
+            .displays
+            .iter()
+            .enumerate()
+            .any(|(i, d)| d.ticked && self.monitor_of(i).is_some_and(|m| m.traps.oled_dims_static))
+        {
+            body(ui, &self.t("finish_oled_back"));
+        }
+        ui.add_space(16.0);
+        if theme::disclosure(ui, self.undo_open, &self.t("finish_undo")).clicked() {
+            self.undo_open = !self.undo_open;
+        }
+        if self.undo_open {
+            for i in 0..self.displays.len() {
+                if self.displays[i].run_dir.is_none() {
+                    continue;
+                }
+                section(ui, &self.displays[i].d.name.clone());
+                ui.horizontal(|ui| {
+                    if theme::secondary_button(ui, &self.t("btn_restore_settings"), !self.is_busy())
+                        .clicked()
+                    {
+                        self.start_undo(i, UndoWhat::Settings);
+                    }
+                    if theme::secondary_button(ui, &self.t("btn_remove_profile"), !self.is_busy())
+                        .clicked()
+                    {
+                        self.start_undo(i, UndoWhat::Profile);
+                    }
+                });
+                for l in self.displays[i].undone.clone() {
+                    status(ui, true, &l);
+                }
+            }
+        }
+    }
+
+    pub(super) fn recover_screen(&mut self, ui: &mut Ui) {
+        ui.vertical_centered(|ui| {
+            ui.set_max_width(640.0);
+            ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
+                title(ui, &self.t("recover_title"));
+                body(ui, &self.t("recover_body"));
+                ui.add_space(12.0);
+                if let Some(items) = &self.recover {
+                    for it in items {
+                        match &it.result {
+                            None => body(ui, &it.name),
+                            Some(Ok(lines)) => {
+                                status(ui, true, &it.name);
+                                for l in lines {
+                                    quiet(ui, l);
+                                }
+                            }
+                            Some(Err(e)) => callout(ui, &it.name, e),
+                        }
+                    }
+                }
+                ui.add_space(12.0);
+                let pending = self
+                    .recover
+                    .as_ref()
+                    .is_some_and(|r| r.iter().any(|i| i.result.is_none()));
+                ui.horizontal(|ui| {
+                    if pending && theme::primary_button(ui, &self.t("btn_put_back"), true).clicked()
+                    {
+                        self.do_recover();
+                    }
+                    if theme::secondary_button(ui, &self.t("btn_continue"), true).clicked() {
+                        self.recover = None;
+                    }
+                });
+            });
+        });
+    }
+}
+
+fn data_has_ccss(app: &App, tech: &str) -> bool {
+    crate::data::ccss_for_tech(tech, &app.panels).is_some()
+}

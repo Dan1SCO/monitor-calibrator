@@ -17,12 +17,28 @@ use std::path::{Path, PathBuf};
 #[derive(Parser)]
 #[command(version, about = "Portable monitor calibration kit")]
 struct Cli {
+    /// With no command the window opens.
     #[command(subcommand)]
-    cmd: Cmd,
+    cmd: Option<Cmd>,
 }
 
 #[derive(Subcommand)]
 enum Cmd {
+    /// Open the window (the same as running with no command).
+    Gui {
+        /// Jump to this step, save a PNG of the window to the path after it has drawn, and quit.
+        #[arg(long, num_args = 2, value_names = ["STEP", "PNG"])]
+        shot: Option<Vec<String>>,
+        /// Window size in points, for example 720x560.
+        #[arg(long)]
+        size: Option<String>,
+    },
+    /// Replay a saved dispcal log through the progress parser (reads the file only).
+    ProgressReplay { log: PathBuf },
+    /// Walk the step list for every goal and check that each step has its words. Reads data files only.
+    FlowCheck,
+    /// Switch the Windows calibration loader on. This is what the shield button runs with the administrator prompt.
+    EnableLoader,
     /// List the displays: EDID name, size, refresh rate, HDR state, matched data file and warnings (read-only).
     Detect {
         #[arg(long)]
@@ -367,8 +383,34 @@ fn report_cmd(
     Ok(())
 }
 
+fn gui(shot: Option<Vec<String>>, size: Option<String>) -> Result<()> {
+    let size = size.and_then(|s| {
+        let (w, h) = s.split_once('x')?;
+        Some([w.parse().ok()?, h.parse().ok()?])
+    });
+    let shot = shot.and_then(|v| Some((v.first()?.clone(), PathBuf::from(v.get(1)?))));
+    // Started by double-click, the window should not keep a text console behind it.
+    #[cfg(windows)]
+    if shot.is_none() {
+        // SAFETY: plain call; it only detaches this process from its console.
+        let _ = unsafe { windows::Win32::System::Console::FreeConsole() };
+    }
+    monitor_calibrator::app::run(monitor_calibrator::app::Options { shot, size })
+}
+
 fn main() -> Result<()> {
-    match Cli::parse().cmd {
+    match Cli::parse().cmd.unwrap_or(Cmd::Gui {
+        shot: None,
+        size: None,
+    }) {
+        Cmd::Gui { shot, size } => gui(shot, size),
+        Cmd::FlowCheck => flow_check(),
+        Cmd::ProgressReplay { log } => progress_replay(&log),
+        Cmd::EnableLoader => {
+            loader::enable()?;
+            println!("Windows calibration loader: on");
+            Ok(())
+        }
         Cmd::Detect { json } => detect(json),
         Cmd::DdcRead {
             display,
@@ -413,4 +455,88 @@ fn main() -> Result<()> {
             Ok(())
         }
     }
+}
+
+/// A made-up session for `flow-check`: two screens, both ticked, both with DDC gain control.
+struct CheckCtx(&'static str);
+
+impl monitor_calibrator::flow::FlowContext for CheckCtx {
+    fn goal(&self) -> Option<&str> {
+        Some(self.0)
+    }
+    fn work_displays(&self) -> Vec<usize> {
+        vec![0, 1]
+    }
+    fn all_displays(&self) -> Vec<usize> {
+        vec![0, 1]
+    }
+    fn condition(&self, _: &str, _: usize) -> bool {
+        true
+    }
+}
+
+fn flow_check() -> Result<()> {
+    let flow = monitor_calibrator::flow::Flow::new(data::flow_steps()?);
+    let texts = data::Texts::load()?;
+    let mut missing = 0;
+    for goal in ["accurate", "match", "best"] {
+        let list = flow.list(&CheckCtx(goal));
+        println!(
+            "{goal}: {} steps: {}",
+            list.len(),
+            list.iter()
+                .map(|p| match p.display {
+                    Some(d) => format!("{}#{}", p.step, d + 1),
+                    None => p.step.clone(),
+                })
+                .collect::<Vec<_>>()
+                .join(" ")
+        );
+        for p in &list {
+            for key in [format!("{}_step", p.step), format!("{}_title", p.step)] {
+                if !texts.has(&key) {
+                    println!("  missing text: {key}");
+                    missing += 1;
+                }
+            }
+        }
+    }
+    if missing > 0 {
+        bail!("{missing} texts missing from data/ui/en.toml");
+    }
+    println!("every step has its words");
+    Ok(())
+}
+
+/// Feed a saved dispcal log through the progress parser and print each stage change and the end state.
+fn progress_replay(log: &Path) -> Result<()> {
+    let pipe = data::Pipeline::load()?;
+    let text =
+        std::fs::read_to_string(log).with_context(|| format!("cannot read {}", log.display()))?;
+    let mut tr =
+        monitor_calibrator::progress::Tracker::new(&pipe.stage, pipe.expected_measurements);
+    let mut last = String::new();
+    let mut end = None;
+    for line in text.lines() {
+        if let Some(p) = tr.feed(line) {
+            if p.stage != last {
+                println!(
+                    "at {:>3} readings ({:>3.0}%): stage {}",
+                    p.readings,
+                    p.fraction * 100.0,
+                    p.stage
+                );
+                last.clone_from(&p.stage);
+            }
+            end = Some(p);
+        }
+    }
+    let end = end.context("the log held no progress lines")?;
+    println!(
+        "end: {} readings, {:.0}%, note: {}",
+        end.readings,
+        end.fraction * 100.0,
+        end.note
+    );
+    Ok(())
 }

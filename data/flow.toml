@@ -1,0 +1,81 @@
+# The order of screens. The program reads this and builds the step list for the chosen goal and screens.
+# goals: which goals include the step (empty = all). per_display: repeat for every screen being worked on.
+# when: a named condition the program evaluates for that screen (see flow.rs).
+[[step]]
+id = "welcome"
+
+[[step]]
+id = "plug_in"
+
+[[step]]
+id = "room"
+
+[[step]]
+id = "goal"
+
+[[step]]
+id = "screens"
+
+[[step]]
+id = "target"
+goals = ["accurate"]
+
+[[step]]
+id = "ref_pick"
+goals = ["match"]
+
+[[step]]
+id = "ref_measure"
+goals = ["match"]
+
+[[step]]
+id = "quick_check"
+goals = ["best"]
+per_display = true
+all_screens = true
+
+[[step]]
+id = "best_pick"
+goals = ["best"]
+
+[[step]]
+id = "monitor_setup"
+per_display = true
+
+[[step]]
+id = "hang"
+per_display = true
+
+[[step]]
+id = "dimming_check"
+per_display = true
+when = "needs_dimming_check"
+
+[[step]]
+id = "ref_limits"
+goals = ["match", "best"]
+per_display = true
+
+[[step]]
+id = "brightness"
+per_display = true
+
+[[step]]
+id = "white"
+per_display = true
+when = "has_white_control"
+
+[[step]]
+id = "measure"
+per_display = true
+
+[[step]]
+id = "verify"
+per_display = true
+
+[[step]]
+id = "screen_done"
+per_display = true
+
+[[step]]
+id = "finish"

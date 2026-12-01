@@ -6,8 +6,12 @@ use std::{
     io::{Read, Write},
     path::{Path, PathBuf},
     process::{Command, Stdio},
-    sync::mpsc,
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        mpsc,
+    },
     thread,
+    time::Duration,
 };
 
 pub struct RunResult {
@@ -28,6 +32,17 @@ pub fn run(
     tool: &str,
     args: &[String],
     enters: usize,
+    on_line: impl FnMut(&str),
+) -> Result<RunResult> {
+    run_with(tool, args, enters, None, on_line)
+}
+
+/// [`run`] that stops the tool (kills it) when `cancel` becomes true.
+pub fn run_with(
+    tool: &str,
+    args: &[String],
+    enters: usize,
+    cancel: Option<&AtomicBool>,
     mut on_line: impl FnMut(&str),
 ) -> Result<RunResult> {
     let exe = paths::argyll_tool(tool);
@@ -91,9 +106,19 @@ pub fn run(
     }
     drop(tx);
     let mut lines = Vec::new();
-    for l in rx {
-        on_line(&l);
-        lines.push(l);
+    loop {
+        match rx.recv_timeout(Duration::from_millis(200)) {
+            Ok(l) => {
+                on_line(&l);
+                lines.push(l);
+            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {
+                if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+                    let _ = child.kill();
+                }
+            }
+            Err(mpsc::RecvTimeoutError::Disconnected) => break,
+        }
     }
     for r in readers {
         let _ = r.join();
@@ -287,23 +312,68 @@ pub fn dispcal_update_args(
     a
 }
 
-/// `dispread`: measure a patch set (`<base>.ti1`) into `<base>.ti3`, the rest of the screen black.
+/// How one `dispread` run is set up.
+#[derive(Debug, Clone)]
+pub struct ReadOpts {
+    /// The rest of the screen black (`-F`). Off for the black-on-white test of automatic dimming.
+    pub fill_black: bool,
+    /// A calibration (.cal) applied to the display while measuring (`-k`).
+    pub cal: Option<PathBuf>,
+    /// Patch size in percent of the screen.
+    pub patch_size: f64,
+}
+
+impl Default for ReadOpts {
+    fn default() -> Self {
+        ReadOpts {
+            fill_black: true,
+            cal: None,
+            patch_size: 1.5,
+        }
+    }
+}
+
+/// `dispread`: measure a patch set (`<base>.ti1`) into `<base>.ti3`.
 pub fn dispread_args(
     display: u32,
     instrument: u32,
     ccss: &Option<PathBuf>,
     base: &Path,
+    o: &ReadOpts,
 ) -> Vec<String> {
     let mut a = vec![format!("-d{display}"), format!("-c{instrument}")];
     a.extend(ccss_args(ccss));
-    a.extend([
-        s("-Iw"),
-        s("-P"),
-        s("0.5,0.5,1.5"),
-        s("-F"),
-        s(base.display()),
-    ]);
+    a.extend([s("-Iw"), s("-P"), format!("0.5,0.5,{}", o.patch_size)]);
+    if o.fill_black {
+        a.push(s("-F"));
+    }
+    if let Some(cal) = &o.cal {
+        a.extend([s("-k"), s(cal.display())]);
+    }
+    a.push(s(base.display()));
     a
+}
+
+/// A colorimeter Argyll can use (its list also names serial ports and other devices).
+pub fn is_colorimeter(text: &str) -> bool {
+    let t = text.to_lowercase();
+    !t.starts_with("/dev/")
+        && !t.starts_with("com")
+        && [
+            "i1",
+            "colormunki",
+            "colorchecker",
+            "calibrite",
+            "spyder",
+            "display",
+        ]
+        .iter()
+        .any(|k| t.contains(k))
+}
+
+/// `dispwin -U`: remove an installed profile for the current user.
+pub fn dispwin_uninstall_args(display: u32, profile: &Path) -> Vec<String> {
+    vec![format!("-d{display}"), s("-U"), s(profile.display())]
 }
 
 /// `iccvcgt -i`: put a calibration (.cal) into the vcgt of a copy of a profile. `dispcal -u` only rewrites the .cal.
@@ -326,28 +396,48 @@ pub const ENTERS_CALIBRATE: usize = 6;
 pub const ENTERS_MEASURE: usize = 4;
 
 /// Run dispcal for a spec; the log lines go to `on_line`. Fails when no .cal was written.
-pub fn calibrate(p: &DispcalSpec, on_line: impl FnMut(&str)) -> Result<RunResult> {
-    let r = run("dispcal", &dispcal_args(p), ENTERS_CALIBRATE, on_line)?;
+pub fn calibrate(
+    p: &DispcalSpec,
+    cancel: Option<&AtomicBool>,
+    on_line: impl FnMut(&str),
+) -> Result<RunResult> {
+    let r = run_with(
+        "dispcal",
+        &dispcal_args(p),
+        ENTERS_CALIBRATE,
+        cancel,
+        on_line,
+    )?;
     if !p.out_base.with_extension("cal").is_file() {
         bail!("the calibration tool wrote no result; see its log");
     }
     Ok(r)
 }
 
-/// Measure a patch set. `ti1` is copied to `<base>.ti1` first, as measure.ps1 does.
+/// One patch-set measurement: which display and instrument, and where the files go.
+pub struct Measurement<'a> {
+    pub display: u32,
+    pub instrument: u32,
+    pub ccss: &'a Option<PathBuf>,
+    /// The patch set; copied to `<base>.ti1` first, as measure.ps1 does.
+    pub ti1: &'a Path,
+    pub base: &'a Path,
+    pub opts: &'a ReadOpts,
+}
+
+/// Measure a patch set into `<base>.ti3`.
 pub fn measure(
-    display: u32,
-    instrument: u32,
-    ccss: &Option<PathBuf>,
-    ti1: &Path,
-    base: &Path,
+    m: &Measurement,
+    cancel: Option<&AtomicBool>,
     on_line: impl FnMut(&str),
 ) -> Result<RunResult> {
-    std::fs::copy(ti1, base.with_extension("ti1")).context("cannot copy the patch set")?;
-    let r = run(
+    let base = m.base;
+    std::fs::copy(m.ti1, base.with_extension("ti1")).context("cannot copy the patch set")?;
+    let r = run_with(
         "dispread",
-        &dispread_args(display, instrument, ccss, base),
+        &dispread_args(m.display, m.instrument, m.ccss, base, m.opts),
         ENTERS_MEASURE,
+        cancel,
         on_line,
     )?;
     if !base.with_extension("ti3").is_file() {

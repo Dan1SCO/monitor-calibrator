@@ -1,0 +1,32 @@
+# Kinds of trusted screen to match to, each with the colorimeter correction family it needs.
+# tech = a key of ccss/panel-types.toml. Kinds whose tech has no correction file yet are measured without one,
+# and the program says so (add the file and the entry in ccss/panel-types.toml; no rebuild).
+[[kind]]
+id = "apple"
+tech = "apple-p3-led"
+label_key = "kind_apple"
+
+[[kind]]
+id = "apple-xdr"
+tech = "apple-miniled"
+label_key = "kind_apple_xdr"
+
+[[kind]]
+id = "ios"
+tech = "apple-p3-led"
+label_key = "kind_ios"
+
+[[kind]]
+id = "led"
+tech = "wled-ips"
+label_key = "kind_led"
+
+[[kind]]
+id = "wide-led"
+tech = "pfs-ips"
+label_key = "kind_wide_led"
+
+[[kind]]
+id = "oled"
+tech = "qd-oled"
+label_key = "kind_oled"
