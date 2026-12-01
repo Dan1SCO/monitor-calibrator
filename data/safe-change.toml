@@ -68,3 +68,12 @@ recent_count = 12
 "0x70" = "Blue black level"
 "0x72" = "Gamma"
 "0x8D" = "Audio mute"
+# The never-change list, so a refused row reads in words too.
+"0x04" = "Factory reset"
+"0x05" = "Reset brightness and contrast"
+"0x08" = "Reset colours"
+"0x60" = "Input source"
+"0xCA" = "Button lock"
+"0xCC" = "Menu language"
+"0xD6" = "Power"
+"0xDC" = "Picture mode"

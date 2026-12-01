@@ -161,14 +161,14 @@ impl App {
         let mut answer: Option<bool> = None;
         let card = view.card.clone();
         let head = self.t("changes_title");
-        let maxh = (ctx.content_rect().height() - 220.0).max(160.0);
+        let maxh = scroll_height(ctx, 0.0);
         modal(ctx, "changes_card", |ui| {
             title(ui, &head);
-            body(ui, &self.t("changes_intro"));
-            ui.add_space(8.0);
             egui::ScrollArea::vertical()
                 .max_height(maxh)
                 .show(ui, |ui| {
+                    body(ui, &self.t("changes_intro"));
+                    ui.add_space(8.0);
                     self.card_rows(ui, &card);
                 });
             ui.add_space(8.0);
@@ -250,17 +250,17 @@ impl App {
         let mut confirm: Option<u32> = None;
         let mut cancel = false;
         let head = self.t("undo_sheet_title");
-        let maxh = (ctx.content_rect().height() - 260.0).max(160.0);
+        let maxh = scroll_height(ctx, 40.0);
         modal(ctx, "undo_sheet", |ui| {
             title(ui, &head);
-            body(ui, &self.t("undo_sheet_intro"));
-            if linked {
-                meta(ui, &self.t("undo_sheet_linked"));
-            }
-            ui.add_space(8.0);
             egui::ScrollArea::vertical()
                 .max_height(maxh)
                 .show(ui, |ui| {
+                    body(ui, &self.t("undo_sheet_intro"));
+                    if linked {
+                        meta(ui, &self.t("undo_sheet_linked"));
+                    }
+                    ui.add_space(8.0);
                     for r in &rows {
                         ui.horizontal_wrapped(|ui| {
                             ui.label(
@@ -343,14 +343,14 @@ impl App {
         let mut look: Option<(u64, Side)> = None;
         let mut undo_all = false;
         let head = self.t("wrong_title");
-        let maxh = (ctx.content_rect().height() - 220.0).max(160.0);
+        let maxh = scroll_height(ctx, 0.0);
         modal(ctx, "wrong_list", |ui| {
             title(ui, &head);
-            body(ui, &self.t("wrong_intro"));
-            ui.add_space(8.0);
             egui::ScrollArea::vertical()
                 .max_height(maxh)
                 .show(ui, |ui| {
+                    body(ui, &self.t("wrong_intro"));
+                    ui.add_space(8.0);
                     if rows.is_empty() {
                         quiet(ui, &self.t("wrong_none"));
                     }
@@ -498,7 +498,9 @@ impl App {
                             proposal: Proposal::ddc(&rules, 0x60, 15),
                             before: Value::None,
                             max: None,
-                            refused: Some("monitor code 0x60 is on the never-change list".into()),
+                            refused: Some(
+                                "The kit never changes this, to keep the screen safe".into(),
+                            ),
                         },
                     ],
                 };
@@ -590,6 +592,15 @@ impl App {
             hold_since: None,
         });
     }
+}
+
+/// Height for a window's scrolling part, so the title and the buttons always stay on screen: the modal's own
+/// margins, the title, and the button row (two rows when a narrow screen wraps it), plus `extra` for anything else
+/// the window keeps outside the scroll.
+fn scroll_height(ctx: &egui::Context, extra: f32) -> f32 {
+    let r = ctx.content_rect();
+    let buttons = if r.width() < 480.0 { 104.0 } else { 56.0 };
+    (r.height() - 48.0 - 52.0 - buttons - 24.0 - extra).max(120.0)
 }
 
 /// A real modal: what is behind it takes no clicks and no key presses while it is open.

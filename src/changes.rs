@@ -189,7 +189,14 @@ impl Rules {
             .ddc_labels
             .get(&format!("0x{code:02X}"))
             .cloned()
-            .unwrap_or_else(|| format!("Setting 0x{code:02X}"))
+            // Codes 0xE0-0xFF are each maker's own; anything else unnamed is still not shown as a number.
+            .unwrap_or_else(|| {
+                if code >= 0xE0 {
+                    "A maker's hidden setting".to_string()
+                } else {
+                    "A monitor setting".to_string()
+                }
+            })
     }
 
     /// Whether a key of a class may be changed at all.
@@ -240,14 +247,15 @@ impl Rules {
                     .filter_map(|c| hex_code(c))
                     .any(|c| c == code);
             if denied || code >= from {
-                return Err(Refusal(format!(
-                    "monitor code 0x{code:02X} is on the never-change list"
-                )));
+                // Plain words for the card; the code number stays in the log only.
+                return Err(Refusal(
+                    "The kit never changes this, to keep the screen safe".into(),
+                ));
             }
             if !ddc::ALLOWED_WRITES.contains(&code) {
-                return Err(Refusal(format!(
-                    "monitor code 0x{code:02X} is not one of the standard settings the program may change"
-                )));
+                return Err(Refusal(
+                    "The kit only changes the standard settings every monitor shares".into(),
+                ));
             }
         }
         Ok(())

@@ -1,7 +1,9 @@
 # Words the program shows, by key. Edit here; no rebuild needed. {name} style markers are filled in by the program.
 
 # ---- frame ---------------------------------------------------------------------------------------------------------
-strip_step = "Step {n} of {total}: {name}"
+# The bar under the title shows how far along you are; a "Step 4 of 25" count read as long, since it counts every
+# step for every connected screen.
+strip_step = "{name}"
 strip_step_short = "Step {n} of {total}"
 stop_title = "Stop?"
 stop_body = "Stop measuring? This screen will be left as it was."
