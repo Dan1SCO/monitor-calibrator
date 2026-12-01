@@ -539,6 +539,14 @@ impl App {
         if self.reference.saved.is_some() {
             meta(ui, &self.t("ref_saved_note"));
         }
+        if let Some(i) = self.ref_needs_calibrating() {
+            let name = self.name_of(i);
+            callout(
+                ui,
+                &self.tf("ref_not_calibrated", &[("name", name)]),
+                &self.t("ref_not_calibrated_why"),
+            );
+        }
         if self.reference.idx.is_some() || self.reference.unconnected {
             section(ui, &self.t("ref_kind_title"));
             for k in 0..self.kinds.len() {
@@ -901,10 +909,12 @@ impl App {
         }
         ui.add_space(12.0);
         if self.is_busy() {
-            ui.horizontal(|ui| {
-                ui.spinner();
-                quiet(ui, &self.t("hang_checking"));
+            let expected = crate::measuring::config().ok().map(|c| {
+                let patches =
+                    crate::jobs::patch_count(&crate::data::patches("verify")).unwrap_or(87);
+                c.expected_s(false, patches)
             });
+            self.busy_line(ui, &self.t("hang_checking"), expected);
         }
         if let Some(e) = self.error_text() {
             callout(ui, &self.t("hang_error"), &e);
@@ -1011,10 +1021,7 @@ impl App {
             body(ui, &self.t("brightness_by_hand"));
         }
         if self.busy == Some(Job::Brightness) {
-            ui.horizontal(|ui| {
-                ui.spinner();
-                quiet(ui, &self.t("adjusting"));
-            });
+            self.busy_line(ui, &self.t("adjusting"), None);
         }
         if self.displays[i].brightness_reached == Some(false) {
             callout(ui, &self.t("brightness_cannot"), "");
@@ -1060,7 +1067,14 @@ impl App {
             });
         }
         if self.busy == Some(Job::White) {
-            self.progress_inline(ui, "white_progress");
+            let words = self.tf(
+                "white_round",
+                &[
+                    ("n", (self.busy_reads + 1).to_string()),
+                    ("max", self.pipe.white_rounds.to_string()),
+                ],
+            );
+            self.busy_line(ui, &words, None);
         }
         match self.displays[i].white_reached {
             Some(true) => status(ui, true, &self.t("white_done")),
@@ -1109,6 +1123,35 @@ impl App {
                 "white_little_warm"
             })
         }
+    }
+
+    /// One quiet line while a job runs: a small spinner, what is happening, and the time left when the job's length
+    /// is known (with a bar that moves), else the time so far.
+    pub(super) fn busy_line(&self, ui: &mut Ui, words: &str, expected_s: Option<f64>) {
+        let secs = self.busy_since.map_or(0.0, |t| t.elapsed().as_secs_f64());
+        let time = match expected_s {
+            Some(e) if e > secs + 30.0 => {
+                let mins = ((e - secs) / 60.0).ceil().max(1.0) as u32;
+                self.t("meas_left").replace("{n}", &mins.to_string())
+            }
+            Some(_) => self.t("busy_almost"),
+            None => {
+                let s = secs as u64;
+                self.tf(
+                    "busy_elapsed",
+                    &[("time", format!("{}:{:02}", s / 60, s % 60))],
+                )
+            }
+        };
+        ui.horizontal(|ui| {
+            ui.add(egui::Spinner::new().size(14.0));
+            quiet(ui, &format!("{words}  {time}"));
+        });
+        if let Some(e) = expected_s.filter(|e| *e > 0.0) {
+            theme::progress_bar(ui, "busy_line", (secs / e).min(0.97) as f32);
+        }
+        ui.ctx()
+            .request_repaint_after(std::time::Duration::from_secs(1));
     }
 
     pub(super) fn progress_inline(&self, ui: &mut Ui, id: &str) {

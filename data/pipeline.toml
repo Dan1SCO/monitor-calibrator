@@ -5,7 +5,7 @@ expected_measurements = 510    # "patch n of m" lines in a typical full run (508
 minutes_per_calibration = 14
 brightness_band_pct = 5.0      # "in the band" = within this many percent of the goal
 brightness_rounds = 6
-white_rounds = 5
+white_rounds = 10               # at most; the loop ends sooner when white is on target or stops getting closer
 white_goal_duv = 0.004         # the white target's centre ring
 white_gain_exponent = 2.0
 default_nits = 120.0

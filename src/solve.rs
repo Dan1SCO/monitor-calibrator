@@ -57,6 +57,8 @@ pub struct WhiteSolve {
     pub gamma: f64,
     /// Next RGB gains (percent, 0..100).
     pub next: [i32; 3],
+    /// How much of each colour the goal white needs, as a share of what the measured white has now (1 = right).
+    pub scale: [f64; 3],
 }
 
 /// Summary and next gains for one measured mode. `gains` are the current gains (percent).
@@ -89,6 +91,35 @@ pub fn white_solve_to(
     m: &Ti3,
     gains: [f64; 3],
     gain_exp: f64,
+    ref_m: Option<&Ti3>,
+    goal_xy: [f64; 2],
+    limits: [f64; 3],
+) -> Result<WhiteSolve> {
+    white_solve_with(m, gains, [gain_exp; 3], ref_m, goal_xy, limits)
+}
+
+/// How strongly a gain control acts, learned from one move: the gain went from `before` to `after` (percent) and
+/// the share of that colour the white still needs went from `need_before` to `need_after` (the `scale` of two
+/// solves). The answer is the exponent of "light = gain ^ exponent"; None when the gain did not move enough to tell.
+/// Kept inside 0.15 to 4, so one odd reading cannot send the next move far out.
+pub fn learned_exponent(before: f64, after: f64, need_before: f64, need_after: f64) -> Option<f64> {
+    if before <= 0.0 || after <= 0.0 || need_before <= 0.0 || need_after <= 0.0 {
+        return None;
+    }
+    let moved = (after / before).ln();
+    if moved.abs() < 0.02 {
+        return None;
+    }
+    let got = (need_before / need_after).ln();
+    let e = got / moved;
+    e.is_finite().then(|| e.clamp(0.15, 4.0))
+}
+
+/// [`white_solve_to`] with one exponent per channel, for a loop that learns each gain's strength as it goes.
+pub fn white_solve_with(
+    m: &Ti3,
+    gains: [f64; 3],
+    gain_exp: [f64; 3],
     ref_m: Option<&Ti3>,
     goal_xy: [f64; 2],
     limits: [f64; 3],
@@ -133,10 +164,12 @@ pub fn white_solve_to(
         ]
     };
     let mut cand = [0.0; 3];
+    let mut scale = [1.0; 3];
     for r in 0..3 {
         let num = inv[3 * r] * tgt[0] + inv[3 * r + 1] * tgt[1] + inv[3 * r + 2] * tgt[2];
         let den = inv[3 * r] * w[0] + inv[3 * r + 1] * w[1] + inv[3 * r + 2] * w[2];
-        cand[r] = gains[r] * (num / den).max(0.01).powf(1.0 / gain_exp);
+        scale[r] = (num / den).max(0.01);
+        cand[r] = gains[r] * scale[r].powf(1.0 / gain_exp[r].max(0.05));
     }
     // Scale all three down together when any would go over its ceiling, so the colour balance is kept.
     let sc = cand
@@ -152,5 +185,36 @@ pub fn white_solve_to(
         duv: duv_from_d65(w),
         gamma: gs.iter().sum::<f64>() / gs.len() as f64,
         next,
+        scale,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::learned_exponent;
+
+    /// A gain halved that took a quarter of the colour away: light = gain squared.
+    #[test]
+    fn learns_a_square_law() {
+        let e = learned_exponent(50.0, 25.0, 0.25, 1.0).unwrap();
+        assert!((e - 2.0).abs() < 1e-9, "{e}");
+    }
+
+    /// The first run on a Samsung G93SC: blue cut from 50 to 23 moved the white about a fifth of the way a square
+    /// law promised. The exponent learned is well under 1, so the next cut is much deeper.
+    #[test]
+    fn learns_a_weak_gain() {
+        // The white needed 0.60 of its blue; after the cut it still needed 0.80 of what was left.
+        let e = learned_exponent(50.0, 23.0, 0.60, 0.80).unwrap();
+        assert!(e > 0.3 && e < 0.5, "{e}");
+    }
+
+    /// A gain that did not move tells nothing, and a wild reading stays inside the limits.
+    #[test]
+    fn stays_safe() {
+        assert!(learned_exponent(50.0, 50.0, 0.9, 0.95).is_none());
+        assert!(learned_exponent(0.0, 20.0, 0.9, 0.95).is_none());
+        assert_eq!(learned_exponent(50.0, 49.0, 0.5, 1.0).unwrap(), 4.0);
+        assert_eq!(learned_exponent(50.0, 10.0, 0.99, 1.0).unwrap(), 0.15);
+    }
 }

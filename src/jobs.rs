@@ -1156,6 +1156,13 @@ pub fn set_white(
     // The error before the first write, to tell gains that do nothing from gains that work.
     let mut first_error: Option<f64> = None;
     let (mut wrote, mut effect_seen) = (false, false);
+    // How strongly each gain acts on this monitor: the data's figure to start with, then what each move showed.
+    // Monitors differ a lot here; with the wrong figure every round covers only a part of what is left.
+    let mut exps = [pipe.white_gain_exponent; 3];
+    // The gains before the last write and how much of each colour the white needed then.
+    let mut before_move: Option<([f64; 3], [f64; 3])> = None;
+    // The best distance so far and the rounds since it got better: the loop ends when it no longer does.
+    let (mut best, mut stalled) = (f64::MAX, 0u32);
     let looped: Result<()> = (|| {
         for _ in 0..pipe.white_rounds {
             if cancel.load(std::sync::atomic::Ordering::Relaxed) {
@@ -1199,16 +1206,37 @@ pub fn set_white(
             // The first big write made a difference, so the gains act on this monitor.
             effect_seen |= wrote;
             first_error.get_or_insert(error);
+            // Two rounds in a row no closer than the best: this is as close as the gains bring it.
+            if error < best * 0.95 {
+                best = error;
+                stalled = 0;
+            } else {
+                stalled += 1;
+                if stalled >= 2 {
+                    break;
+                }
+            }
             // The next gains are worked out from where the gains are now.
-            let next = solve::white_solve_to(
-                &t,
-                [gains[0], gains[1], gains[2]],
-                pipe.white_gain_exponent,
-                None,
-                goal_xy,
-                limits,
-            )?
-            .next;
+            let now = [gains[0], gains[1], gains[2]];
+            let mut solved = solve::white_solve_with(&t, now, exps, None, goal_xy, limits)?;
+            // What the last move really did tells how strongly each gain acts; the next move uses that, so a
+            // first move that fell short is followed by one that goes the rest of the way.
+            if let Some((g0, need0)) = before_move {
+                let mut learned = false;
+                for i in 0..3 {
+                    if let Some(e) =
+                        solve::learned_exponent(g0[i], now[i], need0[i], solved.scale[i])
+                    {
+                        exps[i] = e;
+                        learned = true;
+                    }
+                }
+                if learned {
+                    solved = solve::white_solve_with(&t, now, exps, None, goal_xy, limits)?;
+                }
+            }
+            before_move = Some((now, solved.scale));
+            let next = solved.next;
             let mut big_move = false;
             for (i, code) in gain_codes().iter().enumerate() {
                 let value =

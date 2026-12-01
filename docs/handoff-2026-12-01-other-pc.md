@@ -242,3 +242,49 @@ build), so the screens could not be looked at that way either. Not looked into.
 - `monitor-calibrator (before 1 Dec fixes).exe`: the build the stick came with.
 - `data/naming.toml` and `data/ui/en.toml` from the branch, plus the files of section 2.
 - The Mac and Linux programs on the stick are still the old build.
+
+## 7. During the owner's first real run (Samsung, about 21:47 to 22:10)
+
+The build of section 6 ran on the Samsung with the colorimeter. What the stick's files show of that run
+(`Displays/Samsung Odyssey OLED G9 G95SC/Work/2026-12-01 21.47/` and `Backups/change log.json`), read while it ran:
+
+- **DDC works in the window now.** The set-up saved 10 settings (3 before). The white loop wrote red gain 50 -> 46
+  and blue gain 50 -> 23, then 16, then 12 over three presses of "Set it for me", each followed by the save command.
+- **The white loop under-corrects on this monitor.** White started at x 0.2892, y 0.2852 (goal 0.3127, 0.3290). Each
+  round closed about a fifth of what was left: after 5 rounds 0.3005, 0.3066; after 20 rounds 0.3076, 0.3214, with
+  blue at 12 of 100. `white_gain_exponent = 2.0` is far too strong for these gains. The loop ran out of its 5 rounds
+  and the window said "As close as this screen allows", which was not true.
+- **The gains change the brightness.** White luminance in the readings went from 122 to 160 cd/m2 while blue came
+  down (absolute Z stayed near 183, X and Y rose): this monitor seems to rescale rather than cut. The brightness
+  step had already finished, so the calibration would have run about 30 % brighter than the goal.
+- The owner's remarks from the run: the spinner is too big and says nothing about time, the bar does not move, the
+  other screens stay lit and the wallpaper shows around the window, the "match to one I trust" wording names Apple
+  devices and a phone, the trusted screen should be calibrated first when it is not, and there should be an
+  automatic mode to walk away from.
+
+`run.log` still holds one line for all of this. It needs the rounds, gains and readings of each loop.
+
+### Changed in the second commit (built, not yet run in the window)
+
+| Where | Change |
+|---|---|
+| `src/solve.rs`, `src/jobs.rs` (`set_white`), `data/pipeline.toml` | The white loop learns each gain's strength from what the last move did (`solve::learned_exponent`, exponent kept inside 0.15 to 4) and uses it for the next move; `white_solve_with` takes one exponent per channel and `WhiteSolve` reports `scale`. Up to 10 rounds (was 5); it ends early when two rounds in a row are no closer than the best. Three unit tests, the first in the project. |
+| `src/app/mod.rs` (`on_done`) | When the white loop ends with the brightness outside the band, the brightness step runs once more for that screen (`rebrightened`, once per screen), with a line saying why. |
+| `src/app/measuring.rs`, `src/app/mod.rs` | In the per-screen steps that read the colorimeter (`READING_STEPS`: hang, meter_check, dimming_check, brightness, white, quick_check) the window is maximised and dark on its own screen and every further screen gets a black cover (`dark_covers`, dropped in `go`). |
+| `src/app/screens.rs` | `busy_line`: a 14-point spinner, the words, and "About N min left" with a moving bar when the length is known (the before check) or the time so far (brightness, white with its round number). |
+| `src/app/mod.rs`, `src/app/screens.rs` | Match goal: a connected trusted screen the kit has not calibrated (`ref_needs_calibrating`: no profile this visit, not installed, empty history) gets "Calibrate it first" (`Act::CalibrateRefFirst`: accurate goal, that screen only), and the finish screen then offers "Match the others to it" (`Act::MatchOthers`: ticks back, match goal, straight to `ref_measure`). |
+| `src/app/changes_ui.rs`, `data/batch.toml`, words | Automatic mode: the batch row is offered from one screen and called "Automatic"; while it is on, a job's Changes card is confirmed at once (`on_card`). |
+| `data/ui/en.toml`, `data/reference-kinds.toml` | No device examples in the goal words; the "iPad or iPhone" kind is gone; `white_close` says the controls stopped bringing it closer; `measure_body` no longer tells people not to move the mouse. |
+
+### To review on the build PC
+
+- **Automatic mode confirms every card by itself and is ticked by default** (`default_on = true`, `min_screens = 1`).
+  That is what the owner asked for ("go idle"), and it is against CLAUDE.md's one card per change. The engine still
+  snapshots, reads back and logs. Decide whether it should be off by default or get one card at the start.
+- The "calibrate first" path is two passes glued together by two buttons, not one flow; the finish screen of the
+  first pass writes its report as usual.
+- `gain_nominal = 50` in the Samsung kit file is the ceiling the white loop gives each gain. Blue ran down to 12
+  with the white still short of the goal; if the learned exponent does not get there either, the ceiling is the
+  next thing to look at (the monitor accepts up to 100).
+- The black covers of the reading steps take the third screen away from the person for those steps.
+- None of this has been through the window yet.

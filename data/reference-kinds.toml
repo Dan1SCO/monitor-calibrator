@@ -12,11 +12,6 @@ tech = "apple-miniled"
 label_key = "kind_apple_xdr"
 
 [[kind]]
-id = "ios"
-tech = "apple-p3-led"
-label_key = "kind_ios"
-
-[[kind]]
 id = "led"
 tech = "wled-ips"
 label_key = "kind_led"

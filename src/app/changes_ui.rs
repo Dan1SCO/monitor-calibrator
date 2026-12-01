@@ -73,8 +73,14 @@ impl App {
         }
     }
 
-    /// A job's card arrived: show it.
+    /// A job's card arrived: show it. In automatic mode (the tick on the screens step) the person has said to
+    /// carry on without asking, so the card is confirmed at once; every change on it is still saved first, read
+    /// back and logged by the engine, and Undo puts it back.
     pub(super) fn on_card(&mut self, ask: CardAsk) {
+        if self.is_batch() {
+            let _ = ask.reply.send(Some(ask.card.confirmed()));
+            return;
+        }
         self.card_view = Some(CardView {
             card: ask.card,
             action: ask.action,

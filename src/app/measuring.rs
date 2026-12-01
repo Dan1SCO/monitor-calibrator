@@ -80,6 +80,16 @@ impl RunKind {
     }
 }
 
+/// The per-screen steps that read the colorimeter outside a measuring run: the other screens are darkened in them.
+pub const READING_STEPS: [&str; 6] = [
+    "hang",
+    "meter_check",
+    "dimming_check",
+    "brightness",
+    "white",
+    "quick_check",
+];
+
 /// Quiet grey words on black: 5.3:1, readable while the person places the meter.
 const QUIET_TEXT: f32 = 0.5;
 
@@ -243,16 +253,44 @@ impl App {
             return;
         };
         let other = self
-            .displays
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| *i != idx)
-            .max_by_key(|(_, d)| d.d.primary)
-            .map(|(_, d)| desktop_rect(&d.d));
+            .window_screen(idx)
+            .and_then(|i| self.displays.get(i))
+            .map(|d| desktop_rect(&d.d));
         if let Some(to) = other
             && stage_os::own_window_off(crate::PRODUCT_NAME, desktop_rect(&measured.d), to)
         {
             self.ctx.request_repaint();
+        }
+    }
+
+    /// The screen the window goes to while screen `idx` is worked on: the main one when that is free, else the
+    /// first other one. None with one screen.
+    fn window_screen(&self, idx: usize) -> Option<usize> {
+        self.displays
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i != idx)
+            .max_by_key(|(_, d)| d.d.primary)
+            .map(|(i, _)| i)
+    }
+
+    /// While a step reads the colorimeter on screen `idx`: the window fills its own screen (it is dark in these
+    /// steps) and every further screen is covered in black, so no other screen lights the room or the meter. The
+    /// covers go when the step is left (`App::go`).
+    pub(super) fn darken_others(&mut self, idx: usize) {
+        self.dark_covers.clear();
+        if self.shot.is_some() || self.stage.is_some() || self.displays.len() < 2 {
+            return;
+        }
+        let window = self.window_screen(idx);
+        self.ctx.send_viewport_cmd(ViewportCommand::Maximized(true));
+        for (i, d) in self.displays.iter().enumerate() {
+            if i == idx || Some(i) == window {
+                continue;
+            }
+            if let Ok(c) = cover_window::Cover::open(screen_area(&d.d), Scene::default()) {
+                self.dark_covers.push(c);
+            }
         }
     }
 

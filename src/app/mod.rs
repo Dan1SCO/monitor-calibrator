@@ -268,6 +268,10 @@ pub enum OverlayKind {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Act {
     Next,
+    /// The trusted screen is not calibrated yet: calibrate it alone first.
+    CalibrateRefFirst,
+    /// The trusted screen is calibrated: go on to matching the others to it.
+    MatchOthers,
     Back,
     ModeContinue,
     RunInstall,
@@ -412,6 +416,16 @@ pub struct App {
     pub recover: Option<Vec<RecoverItem>>,
     pub loader_admin_needed: bool,
     pub hdr_turned_off: Vec<usize>,
+    /// Black covers on the screens that are neither worked on nor hold the window, while a step reads the meter.
+    pub dark_covers: Vec<crate::cover_window::Cover>,
+    /// The trusted screen is being calibrated first; when it is done the others are matched to it. Its number and
+    /// the ticks to put back.
+    pub match_after: Option<(usize, Vec<bool>)>,
+    /// When the running job started and the readings it has reported, for the line that says how far it is.
+    pub busy_since: Option<Instant>,
+    pub busy_reads: u32,
+    /// Screens whose brightness step already ran a second time after the white moved it (once per screen).
+    pub rebrightened: Vec<usize>,
 
     pub session_dir: PathBuf,
     /// This visit's id in the change logs.
@@ -651,6 +665,11 @@ impl App {
             recover,
             loader_admin_needed: false,
             hdr_turned_off: vec![],
+            dark_covers: Vec::new(),
+            match_after: None,
+            busy_since: None,
+            busy_reads: 0,
+            rebrightened: Vec::new(),
             session_dir,
             session_id,
             user_names: UserNames::load(),
@@ -778,6 +797,8 @@ impl App {
         if !polls {
             self.busy = Some(job);
             self.busy_idx = req.idx();
+            self.busy_since = Some(Instant::now());
+            self.busy_reads = 0;
             self.progress = None;
             self.cancel = Arc::new(AtomicBool::new(false));
             // Nothing of ours may sit over the colorimeter's patch; only the white surround of the dimming test and
@@ -1082,6 +1103,8 @@ impl App {
     // Moving between steps.
 
     pub fn go(&mut self, pos: Pos) {
+        // The black covers of the step that is left go; the next step opens its own.
+        self.dark_covers.clear();
         // The before and after toggle puts the calibration back as soon as its step is left.
         if pos.step != "compare" {
             self.comfort.end_preview();
@@ -1130,8 +1153,12 @@ impl App {
         if idx >= self.displays.len() {
             return;
         }
-        // Before anything is drawn on the screen being worked on: the window moves to another screen.
+        // Before anything is drawn on the screen being worked on: the window moves to another screen, and while a
+        // step reads the colorimeter the other screens go dark so their light does not reach it.
         self.window_off_measured(idx);
+        if measuring::READING_STEPS.contains(&self.pos.step.as_str()) {
+            self.darken_others(idx);
+        }
         match self.pos.step.as_str() {
             "monitor_setup"
                 if !self.displays[idx].setup_done
@@ -1222,6 +1249,17 @@ impl App {
         self.flow.index_of(self, &self.pos)
     }
 
+    /// The connected screen picked as the trusted one, when the kit has not calibrated it (not in this visit, and
+    /// its history on the stick is empty): it is calibrated first.
+    pub fn ref_needs_calibrating(&self) -> Option<usize> {
+        if self.reference.unconnected || self.reference.saved.is_some() {
+            return None;
+        }
+        let i = self.reference.idx?;
+        let d = self.displays.get(i)?;
+        (d.profile.is_none() && !d.installed && d.history.is_empty()).then_some(i)
+    }
+
     pub fn ref_connected(&self) -> Option<usize> {
         if self.goal.as_deref() == Some("accurate") {
             return None;
@@ -1244,6 +1282,7 @@ impl App {
                 }
             }
             Event::Reading { idx, reading } => {
+                self.busy_reads += 1;
                 if let Some(d) = self.displays.get_mut(idx) {
                     d.trail.push(reading.uv);
                     if d.trail.len() > 6 {
@@ -1456,6 +1495,25 @@ impl App {
                 }
                 if let Some(n) = note {
                     self.note = Some(self.texts.get(&n));
+                }
+                // Setting the white moves the brightness on some monitors (on a Samsung G93SC it rose by a third as
+                // blue came down). When it has left the band, the brightness step runs once more before measuring.
+                if job == Job::White
+                    && self.fine.is_none()
+                    && self.pos.step == "white"
+                    && !self.rebrightened.contains(&idx)
+                    && let (Some(r), Some(goal)) = (reading, self.goal_nits(idx))
+                    && (r.nits - goal).abs() > goal * self.pipe.brightness_band_pct / 100.0
+                    && self.displays[idx]
+                        .ddc
+                        .as_ref()
+                        .is_some_and(|d| d.has_code(0x10))
+                {
+                    self.rebrightened.push(idx);
+                    self.displays[idx].brightness_reached = None;
+                    self.go(Pos::new("brightness", Some(idx)));
+                    self.note = Some(self.t("white_moved_brightness"));
+                    return;
                 }
                 if self.fine.is_none() {
                     self.batch_done(idx, reached);
@@ -1802,7 +1860,12 @@ impl App {
                 let ok = self.reference.saved.is_some()
                     || (self.reference.kind.is_some()
                         && (self.reference.idx.is_some() || self.reference.unconnected));
-                b.primary = Some((self.t("btn_continue"), Act::Next, ok));
+                // A connected screen that the kit has not calibrated is calibrated first, then it is the goal.
+                b.primary = if self.ref_needs_calibrating().is_some() {
+                    Some((self.t("btn_calibrate_first"), Act::CalibrateRefFirst, ok))
+                } else {
+                    Some((self.t("btn_continue"), Act::Next, ok))
+                };
             }
             "ref_measure" => {
                 if self.reference.reading.is_some() {
@@ -1920,7 +1983,12 @@ impl App {
             }
             "finish" => {
                 b.back = None;
-                b.primary = Some((self.t("btn_quit"), Act::Quit, true));
+                // The trusted screen was calibrated first: the others are matched to it next.
+                b.primary = if self.match_after.is_some() {
+                    Some((self.t("btn_match_others"), Act::MatchOthers, !busy))
+                } else {
+                    Some((self.t("btn_quit"), Act::Quit, true))
+                };
             }
             _ => {}
         }
@@ -1938,6 +2006,31 @@ impl App {
         let idx = self.pos.display;
         match a {
             Act::Next => self.next(),
+            Act::CalibrateRefFirst => {
+                if let Some(i) = self.ref_needs_calibrating() {
+                    let ticks: Vec<bool> = self.displays.iter().map(|d| d.ticked).collect();
+                    for (n, d) in self.displays.iter_mut().enumerate() {
+                        d.ticked = n == i;
+                    }
+                    self.match_after = Some((i, ticks));
+                    self.goal = Some("accurate".into());
+                    self.go(Pos::new("target", None));
+                }
+            }
+            Act::MatchOthers => {
+                if let Some((i, ticks)) = self.match_after.take() {
+                    for (d, t) in self.displays.iter_mut().zip(ticks) {
+                        d.ticked = t;
+                    }
+                    self.goal = Some("match".into());
+                    self.reference.idx = Some(i);
+                    self.reference.unconnected = false;
+                    self.reference.saved = None;
+                    self.reference.reading = None;
+                    self.reference.analysis = None;
+                    self.go(Pos::new("ref_measure", None));
+                }
+            }
             Act::Back => {
                 if matches!(self.pos.step.as_str(), "install" | "palette") {
                     self.go(Pos::new("welcome", None));
@@ -2447,8 +2540,11 @@ impl eframe::App for App {
         }
         self.stage_tick();
         // The window goes dark while measuring so the program does not light the room.
-        let measuring =
-            self.long_job_running() && matches!(self.pos.step.as_str(), "measure" | "verify");
+        let measuring = (self.long_job_running()
+            && matches!(self.pos.step.as_str(), "measure" | "verify"))
+            || (self.pos.display.is_some()
+                && self.displays.len() > 1
+                && measuring::READING_STEPS.contains(&self.pos.step.as_str()));
         if measuring != self.dark_override {
             self.dark_override = measuring;
             ctx.set_theme(if measuring {
