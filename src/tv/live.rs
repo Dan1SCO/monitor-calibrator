@@ -16,6 +16,8 @@ pub struct LiveSpot {
     child: Child,
     stdin: ChildStdin,
     lines: Receiver<String>,
+    /// Held while the reading stays open; dropped after the child, so the meter is free once the tool has stopped.
+    _lock: crate::measuring::MeterLock,
 }
 
 impl LiveSpot {
@@ -24,6 +26,7 @@ impl LiveSpot {
         ccss: &Option<PathBuf>,
         observer: &Option<String>,
     ) -> Result<LiveSpot> {
+        let lock = crate::measuring::MeterLock::take()?;
         let exe = paths::argyll_tool("spotread")?;
         let mut args = vec![format!("-c{instrument}"), "-e".to_string()];
         if let Some(c) = ccss {
@@ -87,6 +90,7 @@ impl LiveSpot {
             child,
             stdin,
             lines,
+            _lock: lock,
         })
     }
 

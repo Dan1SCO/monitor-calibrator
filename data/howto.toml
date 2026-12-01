@@ -1,0 +1,123 @@
+# How to fix a finding on the person's own device (src/howto.rs). Every finding names one task; the steps shown are the
+# most specific that exist: this model, then its family or platform (webOS version, Tizen year, Google TV), then its
+# brand, then the generic sentence. A computer-side task resolves by OS and graphics maker instead.
+#
+# Each entry: `task`, one `for` key, `steps` (plain numbered lines in the device's own menu words: menu paths or button
+# sequences with which buttons, held how long, at power-on or not), `source`, `verified`. An unverified entry is shown
+# with the "may differ" line below. Entries come from the maker's own manuals and settings only. A task with no entry
+# for a model goes to the "models to look up" list; a person's own steps ("Tell the kit how") are stored for that model
+# as unverified.
+#
+# `for` keys: "model:<library slug>", "family:<name>", "brand:<brand>", "os:windows", "os:macos", "gpu:nvidia",
+# "gpu:amd", "gpu:intel", "generic".
+
+may_differ = "These steps are for {brand} in general; yours may differ slightly."
+
+# Optional steps that improve the result. One rule labels each "Recommended" with its benefit in one line, as the
+# default path with Skip beside it; skipping never blocks, and the report says what was skipped and what it cost. A
+# step is only labelled when the kit can say its benefit for this screen (`applies` names the condition the code
+# checks). `notes` are honest lines shown with it.
+label = "Recommended"
+skip = "Skip"
+[[recommended]]
+task = "enable_developer_mode"
+applies = "tv_route_reads_more"
+benefit = "The kit can then read every picture setting and save changes itself, instead of guiding you through the menu."
+notes = ["It stays on until you switch it off.", "On some sets it lets other devices on the same network connect to the TV."]
+# At the end of the visit: "Turn developer mode off again"; off again by default on someone else's TV, left as found
+# where it was already on.
+end_offer = "Turn developer mode off again"
+[[recommended]]
+task = "dark_room"
+applies = "stray_light_found"
+benefit = "Room light adds to the black the meter reads, so dark shades come out wrong."
+[[recommended]]
+task = "warm_up"
+applies = "white_not_settled"
+benefit = "A screen changes for its first half hour; measuring after that keeps the result true later."
+[[recommended]]
+task = "other_screens_dark"
+applies = "other_screens_light"
+benefit = "Light from the other screens reaches this one and lifts its black."
+[[recommended]]
+task = "pause_protective_features"
+applies = "panel_dims_static"
+benefit = "The screen dims still pictures by itself, which would change the readings mid-run."
+[[recommended]]
+task = "pc_input_label"
+applies = "tv_not_pc_input"
+benefit = "In PC mode the TV shows every pixel's colour exactly, so text and colours stay sharp."
+[[recommended]]
+task = "enable_ddc_ci"
+applies = "ddc_off"
+benefit = "The kit can then set brightness and colour on the monitor itself, instead of guiding you through its menu."
+
+[[entry]]
+task = "enable_ddc_ci"
+for = "generic"
+steps = ["Open the monitor's own menu with its buttons.", "Find DDC/CI (often under System or Setup) and turn it on."]
+source = "VESA MCCS: DDC/CI is a standard monitor menu setting"
+verified = false
+
+[[entry]]
+task = "enable_ddc_ci"
+for = "brand:asus"
+steps = ["Press the menu button (or the joystick) on the monitor.", "Go to System Setup, then DDC/CI, and choose On."]
+source = "ASUS ROG monitor manuals, System Setup section"
+verified = false
+
+[[entry]]
+task = "set_refresh_rate"
+for = "os:windows"
+steps = ["Open Settings, then System, then Display.", "Choose this screen at the top, then Advanced display.", "Under Choose a refresh rate, pick the highest number."]
+source = "Microsoft support: Change the refresh rate on your monitor in Windows"
+verified = true
+
+[[entry]]
+task = "set_refresh_rate"
+for = "os:macos"
+steps = ["Open System Settings, then Displays.", "Choose this screen, then pick the highest number under Refresh rate."]
+source = "Apple support: Change your display's refresh rate on Mac"
+verified = true
+
+[[entry]]
+task = "set_resolution"
+for = "os:windows"
+steps = ["Open Settings, then System, then Display.", "Choose this screen at the top.", "Under Display resolution, pick the one marked (Recommended)."]
+source = "Microsoft support: Change your screen resolution in Windows"
+verified = true
+
+[[entry]]
+task = "set_resolution"
+for = "os:macos"
+steps = ["Open System Settings, then Displays.", "Choose this screen, then pick Default for display."]
+source = "Apple support: Change your display's resolution on Mac"
+verified = true
+
+[[entry]]
+task = "turn_off_notifications"
+for = "os:windows"
+steps = ["Open Settings, then System, then Notifications.", "Turn on Do not disturb."]
+source = "Microsoft support: Notifications and Do not disturb in Windows"
+verified = true
+
+[[entry]]
+task = "turn_off_notifications"
+for = "os:macos"
+steps = ["Open Control Centre in the menu bar.", "Choose Focus, then Do Not Disturb."]
+source = "Apple support: Turn a Focus on or off on Mac"
+verified = true
+
+[[entry]]
+task = "hdcp_off"
+for = "family:playstation-5"
+steps = ["Open Settings, then System, then HDMI.", "Turn off Enable HDCP."]
+source = "PlayStation support: PS5 HDMI settings"
+verified = false
+
+[[entry]]
+task = "hdcp_off"
+for = "generic"
+steps = ["This cannot be turned off on this device."]
+source = "No official setting known"
+verified = false

@@ -8,6 +8,11 @@ colour_space_modes = ["sRGB", "Wide Gamut"]
 # delete the `ccss` line and change the menu step to the Wide Gamut mode.
 ccss = "ips-ROG-PG27AQN-srgb.ccss"
 ddc_allowed = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x72]
+# A G-SYNC module monitor: automatic writes only to codes the kit has written and read back on this model. On 1 Dec
+# 2026 the calibration wrote brightness 250 -> 104, green 100 -> 97, blue 100 -> 94 and gamma 2.2 -> 2.4 and read each
+# back. Red gain (0x16), contrast (0x12) and the colour preset (0x14) join this list after one supervised write and read.
+gsync_module = true
+ddc_verified = [0x10, 0x18, 0x1A, 0x72]
 osd_steps_by_hand = ["osd_set_srgb_mode", "osd_variable_backlight_off"]
 # The gains read 0..150 here with 100 as normal, and they only act in colour preset 0x0B (User 1).
 gain_nominal = 100

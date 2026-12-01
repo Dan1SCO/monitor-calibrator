@@ -87,6 +87,10 @@ struct RawModel {
     measure_off: Vec<MeasureOff>,
     ddc: Option<String>,
     factory_calibrated: Option<bool>,
+    /// An NVIDIA G-SYNC module inside the monitor.
+    gsync_module: Option<bool>,
+    /// A model on which some automatic DDC write is known to have left a factory or burn-in mode.
+    factory_mode_history: Option<bool>,
     notes: Option<String>,
     #[serde(default)]
     sources: Vec<String>,
@@ -150,6 +154,8 @@ pub struct Model {
     pub measure_off: Vec<MeasureOff>,
     pub ddc: Option<String>,
     pub factory_calibrated: Option<bool>,
+    /// A G-SYNC module or a factory-mode history: automatic DDC writes only to codes verified on this model.
+    pub ddc_verified_only: bool,
     pub notes: Option<String>,
     pub sources: Vec<String>,
     pub unverified: Vec<String>,
@@ -600,6 +606,7 @@ impl Model {
             measure_off: r.measure_off,
             ddc: r.ddc,
             factory_calibrated: r.factory_calibrated,
+            ddc_verified_only: r.gsync_module == Some(true) || r.factory_mode_history == Some(true),
             notes: r.notes,
             sources: r.sources,
             unverified: r.unverified,

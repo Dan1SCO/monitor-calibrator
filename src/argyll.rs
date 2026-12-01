@@ -43,11 +43,52 @@ pub fn run_with(
     args: &[String],
     enters: usize,
     cancel: Option<&AtomicBool>,
+    on_line: impl FnMut(&str),
+) -> Result<RunResult> {
+    run_env(tool, args, enters, cancel, &[], on_line)
+}
+
+/// The tools that read the colorimeter (a usage listing with `-?` does not).
+fn uses_meter(tool: &str, args: &[String]) -> bool {
+    matches!(tool, "dispcal" | "dispread" | "spotread") && !args.iter().any(|a| a == "-?")
+}
+
+/// [`run_with`] with extra environment variables (Argyll's settle times). A tool that reads the colorimeter holds the
+/// meter lock while it runs; output saying the meter was busy becomes the plain sentence.
+pub fn run_env(
+    tool: &str,
+    args: &[String],
+    enters: usize,
+    cancel: Option<&AtomicBool>,
+    env: &[(&str, String)],
+    on_line: impl FnMut(&str),
+) -> Result<RunResult> {
+    let _lock = if uses_meter(tool, args) {
+        Some(crate::measuring::MeterLock::take()?)
+    } else {
+        None
+    };
+    let r = run_child(tool, args, enters, cancel, env, on_line)?;
+    if !r.ok()
+        && let Some(words) = crate::measuring::friendly_error(&r.lines)
+    {
+        bail!(words);
+    }
+    Ok(r)
+}
+
+fn run_child(
+    tool: &str,
+    args: &[String],
+    enters: usize,
+    cancel: Option<&AtomicBool>,
+    env: &[(&str, String)],
     mut on_line: impl FnMut(&str),
 ) -> Result<RunResult> {
     let exe = paths::argyll_tool(tool)?;
     let mut cmd = Command::new(&exe);
     cmd.args(args)
+        .envs(env.iter().map(|(k, v)| (*k, v.as_str())))
         .env("ARGYLL_NOT_INTERACTIVE", "1")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
@@ -251,6 +292,19 @@ pub struct DispcalSpec {
     pub profile: Option<PathBuf>,
     /// The profile's description, which Windows and macOS show in their colour settings (`-O`; `-D` is debug output).
     pub description: Option<String>,
+    /// Where the patch is drawn and how big (`-P ho,vo,ss`): where the meter sits.
+    pub patch: (f64, f64, f64),
+    /// The rest of the screen black (`-F`); off while the kit's own surround covers the screen.
+    pub fill_black: bool,
+    /// A television: the slower settle times of `[settle.tv]`.
+    pub tv: bool,
+}
+
+/// The middle of the screen, Argyll's patch at 1.5 times its normal size.
+pub const PATCH_CENTRE: (f64, f64, f64) = (0.5, 0.5, 1.5);
+
+fn patch_arg(p: (f64, f64, f64)) -> String {
+    format!("{},{},{}", p.0, p.1, p.2)
 }
 
 fn s(v: impl ToString) -> String {
@@ -278,11 +332,12 @@ pub fn dispcal_args(p: &DispcalSpec) -> Vec<String> {
         format!("-c{}", p.instrument),
     ];
     a.extend(ccss_args(&p.ccss, &p.observer));
-    // -Iw and -P: the colorimeter sits in the middle of the display, the patch is drawn there.
+    // -Iw and -P: the patch is drawn where the colorimeter sits; -F blacks out the rest unless the kit covers it.
+    a.extend([s("-Iw"), s("-P"), patch_arg(p.patch)]);
+    if p.fill_black {
+        a.push(s("-F"));
+    }
     a.extend([
-        s("-Iw"),
-        s("-P"),
-        s("0.5,0.5,1.5"),
         s("-m"),
         s("-w"),
         format!("{},{}", p.white_xy[0], p.white_xy[1]),
@@ -313,6 +368,7 @@ pub fn dispcal_update_args(
     ccss: &Option<PathBuf>,
     observer: &Option<String>,
     quality: char,
+    patch: (f64, f64, f64),
     base: &Path,
 ) -> Vec<String> {
     let mut a = vec![s("-v"), format!("-d{display}"), format!("-c{instrument}")];
@@ -320,7 +376,8 @@ pub fn dispcal_update_args(
     a.extend([
         s("-Iw"),
         s("-P"),
-        s("0.5,0.5,1.5"),
+        patch_arg(patch),
+        s("-F"),
         s("-m"),
         format!("-q{quality}"),
         s("-u"),
@@ -342,6 +399,8 @@ pub struct ReadOpts {
     pub position: (f64, f64),
     /// The `-Q` observer; None is the colorimeter's own, CIE 1931 2 degrees.
     pub observer: Option<String>,
+    /// A television: the slower settle times of `[settle.tv]`.
+    pub tv: bool,
 }
 
 impl Default for ReadOpts {
@@ -352,8 +411,15 @@ impl Default for ReadOpts {
             patch_size: 1.5,
             position: (0.5, 0.5),
             observer: None,
+            tv: false,
         }
     }
+}
+
+fn settle_env(tv: bool) -> Vec<(&'static str, String)> {
+    crate::measuring::config()
+        .map(|c| c.settle_env(tv))
+        .unwrap_or_default()
 }
 
 /// `dispread`: measure a patch set (`<base>.ti1`) into `<base>.ti3`.
@@ -460,11 +526,12 @@ pub fn calibrate(
             "the colorimeter is in use by another program ({other}). Wait for it to finish, then try again"
         );
     }
-    let r = run_with(
+    let r = run_env(
         "dispcal",
         &dispcal_args(p),
         ENTERS_CALIBRATE,
         cancel,
+        &settle_env(p.tv),
         on_line,
     )?;
     if !p.out_base.with_extension("cal").is_file() {
@@ -497,11 +564,12 @@ pub fn measure(
         );
     }
     std::fs::copy(m.ti1, base.with_extension("ti1")).context("cannot copy the patch set")?;
-    let r = run_with(
+    let r = run_env(
         "dispread",
         &dispread_args(m.display, m.instrument, m.ccss, base, m.opts),
         ENTERS_MEASURE,
         cancel,
+        &settle_env(m.opts.tv),
         on_line,
     )?;
     if !base.with_extension("ti3").is_file() {

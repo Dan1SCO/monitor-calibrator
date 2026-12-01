@@ -101,6 +101,76 @@ Minor edge cases and later work, found while building the wizard.
   settings as a first guess, gamut, brightness, contrast, dimming, firmware traps and the review's post-calibration
   numbers shown in Details beside this unit's ("A reviewed unit reached 1.1; this one reached 0.9"), a review link the
   person can open, and a "models to look up" list in the store.
+- Every finding says how to fix it on the person's own device (data shape in PR 2a: `data/howto.toml`,
+  `src/howto.rs`; entries fill in over time). A finding card is: what is wrong in one sentence, why it matters for the
+  result in one clause, the steps for this device (model, then family or platform such as webOS version, Tizen year or
+  Google TV, then brand, then generic; menu paths or button sequences in the device's own words, each with a source and
+  a verified mark; unverified shows "These steps are for <brand> in general; yours may differ slightly."), and "Check
+  again", which re-reads or re-measures and clears the finding by itself. Where the engine can make the change it
+  offers that first ("Set it to 500 Hz") and the steps are the fallback. Computer-side fixes (resolution, refresh,
+  output range, HDR, scaling) use OS and GPU entries (Windows Settings, NVIDIA, AMD and Intel panels, macOS Displays).
+  Optional steps that improve the result carry one "Recommended" label with their benefit in one line, as the default
+  path with Skip beside it (skipping never blocks; the report says what was skipped and what it cost); the list is in
+  `data/howto.toml [[recommended]]` and one rule applies it, never to a step whose benefit the kit cannot say for this
+  screen: TV developer mode, dark room, warm-up finished, other screens dark, protective features paused, the TV's PC
+  input label or enhanced format, DDC/CI on. TV developer mode: the brand's official steps (Google TV build-number taps
+  and network debugging; LG's Developer Mode app and account; Samsung's Apps-screen code and host IP), the lines "it
+  stays on until switched off" and "on some sets it lets other devices on the network connect", and at the end "Turn
+  developer mode off again" (default off again on someone else's TV, left as found where it was already on); the
+  report notes if it was left on. A task with no entry for a model goes to "models to look up"; "Tell the kit how" stores a person's
+  steps for that model as unverified. Tasks so far: enable_ddc_ci, enable_developer_mode, set_input_enhanced_format,
+  turn_off_eco_sensor, set_refresh_rate, set_resolution, turn_off_dynamic_contrast, set_picture_mode, pc_input_label,
+  game_mode, hdcp_off, service_menu_entry, turn_off_notifications. Silent when nothing is wrong.
+- After 2b, the service menu (monitors only; TVs excluded by the fixed deny list, with the reason): one switch under
+  Advanced, "Use the monitor's service menu", off by default and back to off for every new screen. Its text gives the
+  benefit for this screen first, from data and the readings ("Its service menu can correct the white in sRGB mode, so
+  consoles get it too. On this screen that would remove a white error of 3.1."), or "Nothing to gain on this screen".
+  Turning it on needs the held button and one plain warning (what a service menu is, that it can hold the factory
+  calibration, that some changes cannot be put back, that the kit only guides). The kit always looks, read-only: the
+  library entry, the brand's known entry methods, learned records, the capability string and a DDC read sweep (never
+  factory or unlock writes, never a key press). Greyed out with its own sentence naming what was tried when no way in
+  is known (with a small form to record a button combination as learned and unverified), for a TV, for a model whose
+  only known items are "do not touch", and when nothing would be gained. With it on, only verified, exactly reversible
+  items: the current value typed in first (and an optional photo) into the forever backup, set-low, set-high, measure,
+  confirm; other items named "do not touch" (panel type, timing, EDID, ageing or burn-in modes, resets). The report marks
+  each change "made in the service menu, by hand" with its old value; Put back shows the value to type back. "What this
+  monitor's service menu is known to contain" sits in Details with sources even with the switch off. Researcher
+  findings go into data only after the coordinator's review. Entry methods are the maker's own, official ways only.
+  Research (Notes `Research\PC and tools\Monitor service menus.md`): no source shows a measured accuracy gain; the gains
+  there sit in the same stage as the User gains; on ASUS and LG values are often lost at power-off or an input switch,
+  and on ASUS entering may load defaults; values are per unit with no published defaults; nothing is known for the
+  PG27AQN or the MSI X50. So the benefit sentence says "No benefit is known for this screen" in the common case and the
+  switch stays greyed out with that reason; the read-only "known to contain" view stays; the only by-hand candidates
+  are sRGB-mode brightness and overdrive on named scaler-based ASUS models, every page photographed first, with the
+  leave-behind check told the value may vanish at power-off; never in data: panel or model selection, timing, EDID,
+  ageing, burn-in or factory-mode toggles, OLED counters, NVRAM init, any reset inside the menu. Build only the switch,
+  its reasons and the read-only view.
+- After 2b, capture devices, inside the signal check ("Check a capture device"), no new Extras entry: (1) first a
+  blocked or empty signal check (all black, a "no signal" or HDCP frame), a notice only then: it says the picture is
+  protected, then that device's official steps, then stops. (PS5, PS4, Xbox Series and One: "close the streaming app",
+  Switch and Switch 2, Steam Deck, Apple TV, sticks and set-top boxes.) A PC source gets no protection text at all; its
+  "no picture" notice lists only the real causes: the wrong output selected, a resolution or refresh rate the device
+  cannot take, the device in use by another program, a protected video window on that output. Every notice in the kit
+  says nothing about a possible problem that is not present. The person's device is picked once from a
+  short list. The steps come from one data table per device: the maker's own ways only (a settings switch, or a
+  documented button press or combination: which buttons, held how long, at power-on or not), each step with its source
+  and a verified or unverified mark, shown as plain numbered steps with the device's own button names. The same step
+  format holds service-menu entry methods. Where no official way exists: "This cannot be turned off on this device".
+  Never a splitter, stripper, patched firmware or any way round protection. (2) The
+  kit shows its own patches full screen on the output feeding the card (looped PC HDMI out to the card: the Elgato 4K
+  Pro, the Pengo stick), grabs raw frames (uncompressed where offered; `screen-lab\pushfps-tests\` elgato-grab.ps1,
+  wedge.ps1, nv-range.ps1, raw YUY2 through ffmpeg dshow; the Elgato crushed levels until the GPU output range was set
+  explicitly), averages each patch over frames: a grey ramp with the steps next to black and white, primaries and
+  secondaries at several levels, the ColorChecker. (3) Plain diagnosis, each with its fix for the software named (OBS,
+  the Elgato utility, PushFPS): range, BT.601 used for BT.709, subsampling, bit depth and banding, a tone curve in the
+  card or driver, scaling or sharpening, HDR tone-mapped to SDR, dropped or repeated frames; re-run to confirm. (4) A
+  correction LUT (.cube for OBS's Apply LUT) for what settings cannot fix, checked by capturing through it; compression
+  and subsampling named as beyond a LUT. (5) Console end to end: the console's own PNG screenshot of a still frame as the
+  reference, aligned with the captured frames (small crop and scale search), region averages and a per-channel curve;
+  SDR only until proven ("PC-fed check only" for HDR), PNG not JPG, still frames only; the PS5 "Adjust HDR" and Xbox HDR
+  calibration screens as fixed references. (6) Its own before and after page ("Captured black was lifted to 6 %. Now
+  0 %."), and for a capture-and-view chain (PS5, Elgato, PushFPS, MSI) two lines: the numbers arriving are right, the
+  screen shows them right. Capture devices stay out of screen calibration and the start-up findings.
 - Parked: Linux port (nobody the kit is for uses it today; shared modules stay portable), ageing and wear tracking,
   replay of recorded runs, twin copy, HDR colour-volume extras, re-check reminders, vendor paths for Gigabyte, Acer,
   BenQ and Dell, the TV's own pattern generator (LG and Panasonic only, protocol varies by model), a portable "match
@@ -138,7 +208,6 @@ Minor edge cases and later work, found while building the wizard.
   Patch style by panel (about 18 % average picture level for dimming LCD TVs, 10 % window for OLED) and per-brand point
   sets in data (Samsung 2-point 20/100 SDR and 30/80 HDR; Sony 20-point and 6-colour where the mode has them; LG 26-point
   SDR and 20-point HDR, not 42-point with this meter).
-||||||| parent of 31aeaf7 (Make it stick: settings that survive a restart)
 - PR 2, safe colour for static elements: everything the kit draws on a measured or covered screen (progress track,
   countdown, the measuring page on the other screen, the line-up box while waiting) follows rules kept in data per panel
   type: neutral dim grey only (equal R, G, B, about 8 to 12 % signal on a self-emissive panel, never the accent);

@@ -125,7 +125,8 @@ fn unit_for(s: &Screen, monitors: &[MonitorFile], dirs: DisplayDirs, caps: Optio
         ccss: None,
         observer: None,
         run_dir: std::path::PathBuf::new(),
-        allowed: m.and_then(|m| m.ddc_allowed.clone()),
+        // The start-up put-back writes by itself: a verified-only monitor gets only its verified codes.
+        allowed: data::write_codes_for(m, caps.map(|c| c.raw.as_str())),
         caps: caps.cloned(),
         save: save_wanted(&s.display, monitors, caps),
         gains: GainRules::default(),
@@ -140,6 +141,7 @@ fn unit_for(s: &Screen, monitors: &[MonitorFile], dirs: DisplayDirs, caps: Optio
             target: String::new(),
             gate: jobs::Gate::Printed,
             tone_note: None,
+            place: jobs::Place::default(),
         },
     }
 }

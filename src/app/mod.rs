@@ -6,6 +6,7 @@ mod check;
 mod comfort;
 mod extras;
 mod extras_screen;
+pub mod measuring;
 mod output;
 mod screens;
 mod shot;
@@ -256,6 +257,10 @@ pub enum OverlayKind {
     Chroma,
     /// The signal check's 16 grey steps, full screen, for a screen whose output goes into a capture device.
     Wedge,
+    /// The measured screen during a run: its surround and, during line-up, the box.
+    Surround,
+    /// A further screen during a run: plain black.
+    Black,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -388,6 +393,10 @@ pub struct App {
     pub last_read: Option<Instant>,
     pub auto_read: bool,
     pub overlays: Vec<Overlay>,
+    /// The measuring run's screens while one is open (`measuring.rs`).
+    pub stage: Option<measuring::Stage>,
+    /// The dimming readings' white surround, drawn by the system (`measuring.rs`).
+    pub white_cover: Option<(usize, crate::cover_window::Cover)>,
     pub confirm_stop: bool,
     pub note: Option<String>,
     pub recover: Option<Vec<RecoverItem>>,
@@ -612,6 +621,8 @@ impl App {
             last_read: None,
             auto_read: true,
             overlays: vec![],
+            stage: None,
+            white_cover: None,
             confirm_stop: false,
             note: None,
             recover,
@@ -650,6 +661,10 @@ impl App {
             Some("light") => ctx.set_theme(egui::ThemePreference::Light),
             Some("dark") => ctx.set_theme(egui::ThemePreference::Dark),
             _ => {}
+        }
+        // A run that ended in a crash may have left the pointer kept to one screen.
+        if app.shot.is_none() {
+            crate::stage_os::release_pointer();
         }
         app.spawn(Request::Detect);
         if let Some((step, _)) = opts.shot {
@@ -739,8 +754,14 @@ impl App {
             self.busy_idx = req.idx();
             self.progress = None;
             self.cancel = Arc::new(AtomicBool::new(false));
-            // Nothing of ours may sit over the colorimeter's patch; only the white surround of the dimming test stays.
-            self.overlays.retain(|o| o.kind == OverlayKind::White);
+            // Nothing of ours may sit over the colorimeter's patch; only the white surround of the dimming test and
+            // the measuring run's covers stay.
+            self.overlays.retain(|o| {
+                matches!(
+                    o.kind,
+                    OverlayKind::White | OverlayKind::Surround | OverlayKind::Black
+                )
+            });
         }
         jobs::spawn(req, self.cancel.clone(), self.emit());
     }
@@ -816,7 +837,13 @@ impl App {
                 .run_dir
                 .clone()
                 .unwrap_or_else(|| self.session_dir.join(format!("screen-{}", idx + 1))),
-            allowed: self.monitor_of(idx).and_then(|m| m.ddc_allowed.clone()),
+            allowed: data::write_codes_for(
+                self.monitor_of(idx),
+                d.ddc
+                    .as_ref()
+                    .and_then(|i| i.caps.as_ref())
+                    .map(|c| c.raw.as_str()),
+            ),
             caps: d.ddc.as_ref().and_then(|i| i.caps.clone()),
             save: self.persist_for(idx).ddc_save,
             gains: GainRules {
@@ -831,6 +858,7 @@ impl App {
                 target: self.target().map(|t| t.title.clone()).unwrap_or_default(),
                 gate: jobs::Gate::default(),
                 tone_note: self.tone_note(idx),
+                place: self.place_of(idx),
             },
         }
     }
@@ -1110,17 +1138,16 @@ impl App {
             "dimming_check" if self.displays[idx].dimming == Dimming::Idle => {
                 self.start_dimming(idx);
             }
-            "measure" if self.displays[idx].profile.is_none() && !self.is_busy() => {
-                let goal = self.goal_for(idx);
-                let unit = self.unit(idx);
-                let pipe = self.pipe.clone();
-                self.spawn(Request::Calibrate { unit, goal, pipe });
+            "measure"
+                if self.displays[idx].profile.is_none()
+                    && !self.is_busy()
+                    && self.stage.is_none() =>
+            {
+                self.stage_begin(idx, self.calibrate_request(idx));
             }
             "verify" if self.displays[idx].after.is_none() && !self.is_busy() => {
-                let d = &self.displays[idx];
-                if let (Some(profile), Some(cal)) = (d.profile.clone(), d.cal.clone()) {
-                    let unit = self.unit(idx);
-                    self.spawn(Request::Verify { unit, profile, cal });
+                if let Some(req) = self.verify_request(idx) {
+                    self.stage_begin(idx, req);
                 }
             }
             _ => {}
@@ -1280,8 +1307,17 @@ impl App {
                         self.displays[idx].dimming = Dimming::Idle;
                         self.fail(idx, e);
                     }
+                    Job::Read if self.stage_read_failed(e.clone()) => {}
                     Job::Read => {
                         self.auto_read = false;
+                        self.fail(idx, e);
+                    }
+                    Job::Calibrate | Job::Verify if self.stage_retake() => {}
+                    Job::Calibrate | Job::Verify if self.stage.is_some() => {
+                        self.stage_end();
+                        if job == Job::Calibrate {
+                            self.displays[idx].profile = None;
+                        }
                         self.fail(idx, e);
                     }
                     // The white could not be measured again: the nudge is applied but not stored as a target.
@@ -1351,6 +1387,7 @@ impl App {
             }
             Outcome::Reading(r) if job == Job::Meter => self.on_meter(idx, r),
             Outcome::Point(rd) => self.on_point(idx, rd),
+            Outcome::Reading(r) if job == Job::Read && self.stage_reading(r.nits) => {}
             Outcome::Reading(r) => {
                 if self.pos.step == "ref_measure" {
                     self.reference.reading = Some(r);
@@ -1417,6 +1454,7 @@ impl App {
                 installed,
                 loader_off,
             } => {
+                self.stage_end();
                 let d = &mut self.displays[idx];
                 d.after = Some(*analysis);
                 d.installed = installed;
@@ -2190,7 +2228,7 @@ impl App {
             return;
         };
         // The monitor's own data file narrows which settings may be written back, as in a normal undo.
-        let allowed = data::monitor_for(monitors, disp).and_then(|m| m.ddc_allowed.clone());
+        let allowed = data::monitor_for(monitors, disp).and_then(|m| m.write_codes());
         let unit = Unit {
             idx: 0,
             display: disp.clone(),
@@ -2212,6 +2250,7 @@ impl App {
                 target: String::new(),
                 gate: jobs::Gate::default(),
                 tone_note: None,
+                place: jobs::Place::default(),
             },
         };
         let log = crate::changes::ChangeLog::open(&it.pending.log_path);
@@ -2325,6 +2364,11 @@ impl eframe::App for App {
         while let Ok(e) = self.rx.try_recv() {
             self.on_event(e);
         }
+        // Closing (once no job runs) and the end of a job that was stopped put the measuring screens back.
+        if (ctx.input(|i| i.viewport().close_requested()) || self.closing) && !self.is_busy() {
+            self.stage_end();
+        }
+        self.stage_tick();
         // The window goes dark while measuring so the program does not light the room.
         let measuring =
             self.long_job_running() && matches!(self.pos.step.as_str(), "measure" | "verify");
@@ -2341,6 +2385,14 @@ impl eframe::App for App {
             self.done_shot_fill();
         }
         self.shot_step(ctx);
+
+        // Measuring mode: the window shows only the run (or, with one screen, covers the measured screen itself).
+        if self.stage.is_some() {
+            self.stage_ui(ui);
+            self.show_overlays(ctx);
+            self.changes_windows(ctx);
+            return;
+        }
 
         let p = theme::palette(ui.visuals().dark_mode);
         if self.recover.is_some() {
@@ -2594,7 +2646,7 @@ impl App {
     }
 
     fn shot_step(&mut self, ctx: &egui::Context) {
-        let Some((path, frames)) = &mut self.shot else {
+        let Some((_, frames)) = &mut self.shot else {
             return;
         };
         // Frames are counted once the screens are known, so the picture shows them.
@@ -2604,8 +2656,12 @@ impl App {
                 for d in &mut self.displays {
                     d.ticked = true;
                 }
+                self.stage_shot_fill();
             }
         }
+        let Some((path, frames)) = &mut self.shot else {
+            return;
+        };
         if *frames == 25 {
             eprintln!(
                 "scale: the monitor's {:?}, drawn at {} pixels per point",
@@ -2637,10 +2693,14 @@ impl App {
             .iter()
             .find(|d| d.d.primary)
             .map_or(1.0, |d| d.d.scale_or_1());
+        let white_by_system = self.sync_white_cover();
         for (n, o) in self.overlays.iter().enumerate() {
             let Some(d) = self.displays.get(o.idx) else {
                 continue;
             };
+            if white_by_system && o.kind == OverlayKind::White {
+                continue;
+            }
             let id = ViewportId::from_hash_of(("overlay", n, o.idx));
             let s = d.d.scale_or_1();
             let (w, h) = match o.kind {
@@ -2671,9 +2731,11 @@ impl App {
                 .pat
                 .as_ref()
                 .map(|p| (p.chroma.fg, p.chroma.bg, p.chroma.stripe_px));
+            let cover = self.stage_cover_view();
             ctx.show_viewport_immediate(id, builder, move |ui, _| {
                 let fill = match kind {
                     OverlayKind::White => egui::Color32::WHITE,
+                    OverlayKind::Black | OverlayKind::Surround => egui::Color32::BLACK,
                     OverlayKind::Chroma => egui::Color32::BLACK,
                     // A neutral dark surround for judging the patches, as dark as the colorimeter's own.
                     OverlayKind::Patches(..) => egui::Color32::from_gray(0x10),
@@ -2700,7 +2762,12 @@ impl App {
                                     egui::Stroke::new(2.0, egui::Color32::from_gray(0xe0)),
                                 );
                             }
-                            OverlayKind::White => {}
+                            OverlayKind::White | OverlayKind::Black => {}
+                            OverlayKind::Surround => {
+                                if let Some(c) = &cover {
+                                    c.paint(ui.painter(), r);
+                                }
+                            }
                             OverlayKind::Chroma => {
                                 if let Some((fg, bg, px)) = chroma {
                                     tvmode::paint_chroma(ui.painter(), r, s, fg, bg, px);

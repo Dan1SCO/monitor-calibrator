@@ -43,10 +43,38 @@ allow = ["key:*"]
 
 # Monitor codes that are never written, whatever any file says: factory restore (0x04), geometry reset (0x05),
 # white-balance reset (0x08), input select (0x60), key lock (0xCA), OSD language/lock (0xCC), the vendor
-# unlock/overdrive registers (0xD6), and every manufacturer code from 0xE0 to 0xFF.
+# unlock/overdrive registers (0xD6), and every manufacturer code from 0xE0 to 0xFF. Why, from the service-menu research
+# (Notes: Research\PC and tools\Monitor service menus.md):
+# - 0x04 wipes brightness, contrast, the preset and the gains: the recovery of last resort, never routine.
+# - 0x60: a wrong input value left an ASUS PA248Q power-cycling.
+# - 0xE0-0xFF: 0xE4 put an LG 38WN95CP into a diagnostic mode and reset its hour counter; on the ASUS PG42UQ 0xF1
+#   writes the calibration EEPROM.
 [hard_deny]
 ddc = ["0x04", "0x05", "0x08", "0x60", "0xD6", "0xCA", "0xCC"]
 ddc_from = "0xE0"
+
+# Monitors where automatic DDC writes go only to codes verified on that model (`ddc_verified` in its data file; none
+# without one): a G-SYNC module (`gsync_module` in the library or the data file) or a library "factory_mode_history".
+# Why: on the Acer XB270HU and XB280HK (G-SYNC module) another vendor's automatic DDC calibration left the monitor
+# cycling full-screen colours in a burn-in mode across power cycles; a factory reset fixed it and one owner needed a
+# return. `caps_contains` marks the module in a capability string; it stays empty until a mark is read from a real
+# G-SYNC-module monitor (the PG27AQN's string has none of its own: reference/pg27aqn/control.md).
+[verified_only]
+caps_contains = []
+
+# Shown only after something has gone wrong (a stuck factory or burn-in mode): how to get out, per brand. Each line
+# warns that it erases the monitor's own calibration. Entered by hand, unverified until someone has followed it.
+[recovery.default]
+steps = ["Turn the monitor off at the wall for a minute, then on.", "If the colours still cycle, use the reset in the monitor's own menu (often System, then Reset). This erases the monitor's own settings and calibration."]
+verified = false
+[recovery.asus]
+steps = ["Turn the monitor off at the wall for a minute, then on.", "Open the monitor's menu, then System Setup, then All Reset, and confirm. This erases the monitor's own settings and calibration."]
+source = "ASUS ROG monitor manuals, System Setup section"
+verified = false
+[recovery.acer]
+steps = ["Turn the monitor off at the wall for a minute, then on.", "Open the monitor's menu, then System, then Reset, and confirm. This erases the monitor's own settings and calibration.", "If the burn-in mode survives a reset, contact Acer support: owners of G-SYNC models needed a repair."]
+source = "Acer Predator manuals; owner reports on the XB270HU"
+verified = false
 
 [undo]
 # "Undo all" is not a primary button: its sheet needs the confirm button held this long, so it cannot be hit by

@@ -442,6 +442,40 @@ pub struct Ctx {
     /// Why this screen's curve is not the one that was asked for (a MacBook Air is always 2.2, a MacBook Pro's 2.4
     /// goes through its preset): the Changes card of its profile says so.
     pub tone_note: Option<String>,
+    /// Where the meter sits and what covers the rest of the screen.
+    pub place: Place,
+}
+
+/// Where the patches are drawn (where the meter was found), whether the kit's own surround covers the rest of the
+/// screen (so Argyll's black fill is off), and whether the screen is a television (slower settle times).
+#[derive(Debug, Clone, Copy)]
+pub struct Place {
+    pub patch: (f64, f64, f64),
+    pub surround: bool,
+    pub tv: bool,
+}
+
+impl Default for Place {
+    fn default() -> Self {
+        Place {
+            patch: argyll::PATCH_CENTRE,
+            surround: false,
+            tv: false,
+        }
+    }
+}
+
+impl Place {
+    /// Reading options at the meter's place.
+    pub fn opts(&self, observer: &Option<String>) -> ReadOpts {
+        ReadOpts {
+            position: (self.patch.0, self.patch.1),
+            fill_black: !self.surround,
+            tv: self.tv,
+            observer: observer.clone(),
+            ..ReadOpts::default()
+        }
+    }
 }
 
 /// What the monitor data file says about the colour gains.
@@ -709,8 +743,7 @@ fn white_reading(t: &Ti3) -> Result<Reading> {
 fn read_opts(u: &Unit, linear: bool) -> Result<ReadOpts> {
     Ok(ReadOpts {
         cal: if linear { Some(u.linear_cal()?) } else { None },
-        observer: u.observer.clone(),
-        ..ReadOpts::default()
+        ..u.ctx.place.opts(&u.observer)
     })
 }
 
@@ -895,7 +928,7 @@ fn read_set(
 }
 
 /// NUMBER_OF_SETS of a `.ti1`.
-fn patch_count(ti1: &Path) -> Option<u32> {
+pub fn patch_count(ti1: &Path) -> Option<u32> {
     std::fs::read_to_string(ti1)
         .ok()?
         .lines()
@@ -1276,6 +1309,9 @@ pub fn calibrate(
         out_base: base.clone(),
         profile: Some(profile.clone()),
         description: Some(u.profile_description()),
+        patch: u.ctx.place.patch,
+        fill_black: !u.ctx.place.surround,
+        tv: u.ctx.place.tv,
     };
     let log = results::RunDir {
         path: u.run_dir.clone(),
@@ -1312,6 +1348,7 @@ pub fn calibrate(
                 &u.ccss,
                 &u.observer,
                 pipe.quality,
+                u.ctx.place.patch,
                 &base,
             ),
             argyll::ENTERS_CALIBRATE,
@@ -1378,8 +1415,7 @@ pub fn verify_and_install(
         }
         let opts = ReadOpts {
             cal: Some(cal.to_path_buf()),
-            observer: u.observer.clone(),
-            ..Default::default()
+            ..u.ctx.place.opts(&u.observer)
         };
         let total = patch_count(&data::patches("verify")).unwrap_or(87).max(1);
         let mut n = 0u32;
@@ -1843,6 +1879,13 @@ impl Request {
             | Request::Point { unit, .. }
             | Request::Fingerprint { unit, .. }
             | Request::Meter(unit) => unit.idx,
+        }
+    }
+
+    /// Read at the meter's place (found during line-up) instead of the place the request was made with.
+    pub fn set_place(&mut self, place: Place) {
+        if let Some(u) = self.unit_mut() {
+            u.ctx.place = place;
         }
     }
 

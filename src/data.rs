@@ -119,6 +119,11 @@ struct Overlay {
     /// A correction file in `data/ccss/` or `data/library/ccss/` that beats the library's pick.
     ccss: Option<String>,
     ddc_allowed: Option<Vec<u8>>,
+    /// "verified_only" or "standard"; beats the library's G-SYNC and factory-mode marks.
+    ddc_writes: Option<String>,
+    /// Codes written and read back on this model by the kit (the only ones a verified-only monitor gets).
+    ddc_verified: Option<Vec<u8>>,
+    gsync_module: Option<bool>,
     osd_steps_by_hand: Option<Vec<String>>,
     gain_nominal: Option<u32>,
     gains_need_preset: Option<u32>,
@@ -161,6 +166,9 @@ pub struct MonitorFile {
     pub pick_note: Option<String>,
     /// Standard codes this monitor may be written with (narrows the program's own list).
     pub ddc_allowed: Option<Vec<u8>>,
+    /// Automatic DDC writes only to `ddc_verified` (a G-SYNC module or a factory-mode history; see safe-change.toml).
+    pub ddc_verified_only: bool,
+    pub ddc_verified: Vec<u8>,
     /// Text keys of menu steps done by hand, in order.
     pub osd_steps_by_hand: Vec<String>,
     /// The value of the red, green and blue gains (0x16, 0x18, 0x1A) that counts as normal. The white loop never sets
@@ -181,6 +189,21 @@ pub struct MonitorFile {
 }
 
 impl MonitorFile {
+    /// The codes the monitor writer may use: the data file's narrowing, and on a verified-only monitor nothing beyond
+    /// the codes verified on this model (none when none are).
+    pub fn write_codes(&self) -> Option<Vec<u8>> {
+        if !self.ddc_verified_only {
+            return self.ddc_allowed.clone();
+        }
+        Some(
+            self.ddc_verified
+                .iter()
+                .copied()
+                .filter(|c| self.ddc_allowed.as_ref().is_none_or(|a| a.contains(c)))
+                .collect(),
+        )
+    }
+
     fn from_model(lib: &Library, nm: &naming::Naming, m: &Model) -> MonitorFile {
         let panel = lib.panel_of(m);
         let pick = lib.pick_for(&m.slug);
@@ -215,6 +238,8 @@ impl MonitorFile {
                 )
             }),
             ddc_allowed: None,
+            ddc_verified_only: m.ddc_verified_only,
+            ddc_verified: Vec::new(),
             osd_steps_by_hand: Vec::new(),
             gain_nominal: None,
             gains_need_preset: None,
@@ -259,6 +284,17 @@ impl MonitorFile {
         }
         if o.ddc_allowed.is_some() {
             self.ddc_allowed = o.ddc_allowed;
+        }
+        if o.gsync_module == Some(true) {
+            self.ddc_verified_only = true;
+        }
+        match o.ddc_writes.as_deref() {
+            Some("verified_only") => self.ddc_verified_only = true,
+            Some("standard") => self.ddc_verified_only = false,
+            _ => {}
+        }
+        if let Some(v) = o.ddc_verified {
+            self.ddc_verified = v;
         }
         if let Some(s) = o.osd_steps_by_hand {
             self.osd_steps_by_hand = s;
@@ -339,6 +375,41 @@ pub fn monitors() -> Result<(Vec<MonitorFile>, Vec<String>)> {
         }
     }
     Ok((out, bad))
+}
+
+/// The codes the monitor writer may use for a screen: its record's [`MonitorFile::write_codes`], and on a monitor whose
+/// capability string carries a G-SYNC module's mark (`[verified_only] caps_contains` in `safe-change.toml`) only
+/// the record's verified codes, or none without a record.
+pub fn write_codes_for(m: Option<&MonitorFile>, caps_raw: Option<&str>) -> Option<Vec<u8>> {
+    #[derive(Default, Deserialize)]
+    struct File {
+        #[serde(default)]
+        verified_only: Marks,
+    }
+    #[derive(Default, Deserialize)]
+    struct Marks {
+        #[serde(default)]
+        caps_contains: Vec<String>,
+    }
+    let marked = caps_raw.is_some_and(|raw| {
+        let raw = raw.to_lowercase();
+        read_toml::<File>(&paths::data_dir().join("safe-change.toml"))
+            .unwrap_or_default()
+            .verified_only
+            .caps_contains
+            .iter()
+            .any(|k| !k.is_empty() && raw.contains(&k.to_lowercase()))
+    });
+    match m {
+        Some(m) if marked && !m.ddc_verified_only => MonitorFile {
+            ddc_verified_only: true,
+            ..m.clone()
+        }
+        .write_codes(),
+        Some(m) => m.write_codes(),
+        None if marked => Some(Vec::new()),
+        None => None,
+    }
 }
 
 /// What to do for a screen with no data file of its own (`data/generic-monitor.toml`).

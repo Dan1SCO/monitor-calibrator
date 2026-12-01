@@ -8,14 +8,21 @@ use std::{path::Path, process::Command};
 /// time, so any such process at the start of a measurement belongs to someone else.
 pub fn meter_in_use() -> Option<String> {
     const TOOLS: [&str; 4] = ["dispread", "dispcal", "spotread", "chartread"];
-    let out = if cfg!(windows) {
-        Command::new("tasklist")
-            .args(["/FO", "CSV", "/NH"])
-            .output()
-            .ok()?
-    } else {
-        Command::new("ps").args(["-axo", "comm="]).output().ok()?
+    process_names()
+        .into_iter()
+        .find(|n| TOOLS.contains(&program_stem(n)))
+}
+
+/// Every running process's image name or path, lower case, from the system's own process list.
+fn process_names() -> Vec<String> {
+    #[cfg(windows)]
+    let out = hidden(Command::new("tasklist").args(["/FO", "CSV", "/NH"])).output();
+    #[cfg(not(windows))]
+    let out = Command::new("ps").args(["-A", "-o", "comm="]).output();
+    let Ok(out) = out else {
+        return Vec::new();
     };
+    // tasklist's CSV starts each line with the quoted image name; ps prints the bare path.
     String::from_utf8_lossy(&out.stdout)
         .lines()
         .map(|l| {
@@ -26,10 +33,15 @@ pub fn meter_in_use() -> Option<String> {
                 .unwrap_or("")
                 .to_lowercase()
         })
-        .find(|n| {
-            let stem = n.rsplit('/').next().unwrap_or(n).trim_end_matches(".exe");
-            TOOLS.contains(&stem)
-        })
+        .collect()
+}
+
+/// A process name or path without its folder and ".exe".
+fn program_stem(name: &str) -> &str {
+    name.rsplit(['/', '\\'])
+        .next()
+        .unwrap_or(name)
+        .trim_end_matches(".exe")
 }
 
 /// Keeps the computer and its screens awake while it lives. Nothing is changed that outlives the program.
@@ -130,6 +142,48 @@ pub fn tie_to_this_program(child: &std::process::Child) {
     }
     #[cfg(not(windows))]
     let _ = child;
+}
+
+/// Whether a process with this id is still running.
+pub fn process_alive(pid: u32) -> bool {
+    #[cfg(windows)]
+    {
+        use windows::Win32::{
+            Foundation::{CloseHandle, STILL_ACTIVE},
+            System::Threading::{
+                GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+            },
+        };
+        // SAFETY: plain calls; the handle is closed before returning.
+        unsafe {
+            let Ok(h) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else {
+                return false;
+            };
+            let mut code = 0u32;
+            let alive = GetExitCodeProcess(h, &mut code).is_ok() && code == STILL_ACTIVE.0 as u32;
+            let _ = CloseHandle(h);
+            alive
+        }
+    }
+    #[cfg(not(windows))]
+    {
+        unsafe extern "C" {
+            fn kill(pid: i32, sig: i32) -> i32;
+        }
+        // SAFETY: signal 0 only checks that the process exists.
+        unsafe { kill(pid as i32, 0) == 0 }
+    }
+}
+
+/// Which of these program names (without ".exe") are running now, from the system's own process list.
+pub fn running(names: &[String]) -> Vec<String> {
+    let list = process_names();
+    let stems: Vec<&str> = list.iter().map(|n| program_stem(n)).collect();
+    names
+        .iter()
+        .filter(|n| stems.contains(&n.to_lowercase().as_str()))
+        .cloned()
+        .collect()
 }
 
 /// No console window for a helper process.

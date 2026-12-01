@@ -638,6 +638,27 @@ Its own five steps replace the per-screen steps (`flow.toml`, `skip_goals`); the
 - **Writing a setting fails over DDC**: "The monitor did not accept the change. Use its own buttons instead,"
   and the screen switches to the by-hand instructions.
 
+### The measuring screens (PR 2a)
+
+Pressing Calibrate (or the check after it) opens the measuring screens; nothing else asks first.
+
+- **Measured screen**: a cover drawn by the system (a plain GDI window, topmost, never focused, so graphics drivers'
+  game overlays never take it for a game). It asks to stay on top every second, so the taskbar never shows over it.
+  During line-up it shows the white box (30 mm true size from the EDID width) and one line below it; once the meter
+  reads the box steadily, a 3 second countdown starts the run by itself. During the run the cover has a hole cut out
+  around the patch (the keep-out box), so Argyll's patch shows through whichever window is on top. Argyll's own `-F`
+  black window is also topmost and full-screen (seen on the ROG, `target/extras/probe/rog-during-read.png`).
+- **The kit's window** moves to another screen, frameless and maximised (not full screen), black, with dim grey words:
+  what is being measured, a thin progress line, "About N min left" (from data, then the run's own pace), and Stop.
+- **Further screens**: plain black covers. Other programs' windows are moved off the measured screen and put back at
+  the end; the pointer is kept on the window's screen until the end, Stop, or the next start.
+- **One screen**: the cover is the measuring screen, with a dim track at the bottom edge and the time left above it; a
+  click on the cover is Stop.
+- **Something comes over the patch** (another program to the front, or anything but the colour tool at the patch's
+  centre): the run stops and is taken again, up to twice, with one line saying why.
+- **Panel-safe**: everything static is neutral dim grey; on self-emissive panels it creeps 3 px about once a minute.
+- **Dimming readings' white surround**: the same system cover, white, with a hole the size of the patch.
+
 ## 8. The report page
 
 Built (this section's older plan below is replaced where they differ): one HTML file per visit drawn from

@@ -231,6 +231,7 @@ pub fn switch_profile(slot: &str, display_no: usize, apply: bool) -> Result<()> 
             // `--apply` is the confirm button of the card the command prints.
             gate: jobs::Gate::Printed,
             tone_note: None,
+            place: jobs::Place::default(),
         },
     };
     if !apply {
