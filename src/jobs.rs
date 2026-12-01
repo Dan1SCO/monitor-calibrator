@@ -40,6 +40,8 @@ pub enum Job {
     Calibrate,
     Verify,
     Undo,
+    /// Switch the Windows calibration loader on again, through the administrator prompt.
+    EnableLoader,
 }
 
 pub enum Event {
@@ -100,6 +102,8 @@ pub enum Outcome {
         loader_off: bool,
     },
     Undone(Vec<String>),
+    /// The loader's state after the administrator step: `Some(true)` on.
+    Loader(Option<bool>),
 }
 
 pub struct Detected {
@@ -118,10 +122,68 @@ pub struct Unit {
     pub argyll_no: u32,
     pub instrument: u32,
     pub ccss: Option<PathBuf>,
+    /// This screen's results folder. Always a real folder: a job never writes into the current folder.
     pub run_dir: PathBuf,
     /// The monitor data file's `ddc_allowed`.
     pub allowed: Option<Vec<u8>>,
     pub caps: Option<Caps>,
+    pub gains: GainRules,
+}
+
+/// What the monitor data file says about the colour gains.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct GainRules {
+    /// The gain value that counts as normal.
+    pub nominal: Option<u32>,
+    /// The colour preset (code 0x14) in which the gains act.
+    pub need_preset: Option<u32>,
+}
+
+impl Unit {
+    /// The file name the finished profile is installed under: this monitor and this run, so profiles of several
+    /// screens never overwrite each other (nor a profile the person already had).
+    fn profile_file_name(&self) -> String {
+        let run = self
+            .run_dir
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let id = results::safe_name(&self.display.monitor_id());
+        let mut name = format!("{id}_{run}.icm");
+        let mut n = 2;
+        while self.run_dir.join(&name).exists() {
+            name = format!("{id}_{run}-{n}.icm");
+            n += 1;
+        }
+        name
+    }
+
+    /// What Windows and macOS show for the profile in their colour settings.
+    fn profile_description(&self) -> String {
+        format!(
+            "{} {}",
+            self.display.name,
+            chrono::Local::now().format("%Y-%m-%d %H:%M")
+        )
+    }
+
+    fn require_run_dir(&self) -> Result<()> {
+        if self.run_dir.as_os_str().is_empty() {
+            bail!("no results folder for this screen; nothing was measured");
+        }
+        fs::create_dir_all(&self.run_dir)
+            .with_context(|| format!("cannot create {}", self.run_dir.display()))
+    }
+
+    /// A straight-line curve file in the run folder, to measure through with no curve applied.
+    fn linear_cal(&self) -> Result<PathBuf> {
+        self.require_run_dir()?;
+        let p = self.run_dir.join("linear.cal");
+        if !p.is_file() {
+            argyll::write_linear_cal(&p)?;
+        }
+        Ok(p)
+    }
 }
 
 #[derive(Debug, Clone, Default)]
@@ -131,6 +193,8 @@ pub struct DdcInfo {
     pub brightness: Option<Vcp>,
     /// Why DDC cannot be used, as a text key.
     pub unavailable: Option<&'static str>,
+    /// The system's own words about why (also written to `run.log`).
+    pub detail: Option<String>,
 }
 
 impl DdcInfo {
@@ -152,11 +216,15 @@ pub fn detect() -> Result<Detected> {
     let (argyll_displays, instruments, argyll_error) =
         match (argyll::list_displays(), argyll::list_instruments()) {
             (Ok(d), Ok(i)) => (d, i, None),
-            (d, i) => (
-                d.unwrap_or_default(),
-                i.unwrap_or_default(),
-                Some("The measuring tools could not be started.".to_string()),
-            ),
+            // The real reason (a missing tools folder, a tool that will not start) is what gets shown.
+            (d, i) => {
+                let why = d
+                    .as_ref()
+                    .err()
+                    .or(i.as_ref().err())
+                    .map(|e| format!("{e:#}"));
+                (d.unwrap_or_default(), i.unwrap_or_default(), why)
+            }
         };
     Ok(Detected {
         displays,
@@ -180,36 +248,56 @@ pub fn instruments() -> Result<Vec<(u32, String)>> {
 
 /// Open the monitor's DDC link, read what it lists and save the settings that may be changed, in `backup.json`.
 pub fn setup(u: &Unit, monitor_name: &str) -> Result<DdcInfo> {
-    fs::create_dir_all(&u.run_dir)?;
+    u.require_run_dir()?;
+    let run = results::RunDir {
+        path: u.run_dir.clone(),
+    };
     let mut info = DdcInfo::default();
     if u.display.built_in {
         info.unavailable = Some("note_built_in_no_ddc");
     } else {
-        match Ddc::open(&u.display) {
-            Err(_) => info.unavailable = Some("ddc_not_available"),
-            Ok(mut ddc) => match ddc.load_caps().cloned() {
-                Err(_) => info.unavailable = Some("ddc_not_available"),
-                Ok(caps) => {
-                    info.saved = ddc.backup();
-                    info.brightness = ddc.read(0x10).ok();
-                    info.caps = Some(caps);
-                }
-            },
+        let opened = Ddc::open(&u.display).and_then(|mut ddc| {
+            let caps = ddc.load_caps()?.clone();
+            Ok((ddc, caps))
+        });
+        match opened {
+            Err(e) => {
+                info.unavailable = Some("ddc_not_available");
+                info.detail = Some(format!("{e:#}"));
+                let _ = run.log(&format!("{monitor_name}: no DDC ({e:#})"));
+            }
+            Ok((mut ddc, caps)) => {
+                info.saved = ddc.backup(u.allowed.as_deref());
+                info.brightness = ddc.read(0x10).ok();
+                info.caps = Some(caps);
+            }
         }
     }
+    // The person's own profile for this screen, so undo can put it back rather than leave the system's default.
+    let previous_profile = match crate::profile::current(&u.display) {
+        Ok(p) => p.map(|p| p.display().to_string()),
+        Err(e) => {
+            let _ = run.log(&format!("{monitor_name}: current profile unknown ({e:#})"));
+            None
+        }
+    };
     let backup = Backup {
         created: results::timestamp(),
         monitor_id: u.display.monitor_id(),
+        instance: u.display.instance.clone(),
         display_name: monitor_name.to_string(),
         ddc: info.saved.clone(),
         refresh_hz: u.display.refresh_hz,
         loader_was_on: loader::state(),
-        previous_profile: None,
+        previous_profile,
     };
-    let run = results::RunDir {
-        path: u.run_dir.clone(),
-    };
-    run.save_backup(&backup)?;
+    // Nothing is changed before the backup is on disk: a failed write stops the screen here.
+    run.save_backup(&backup).with_context(|| {
+        format!(
+            "cannot save the settings before changing anything in {} (is the stick full or read-only?)",
+            u.run_dir.display()
+        )
+    })?;
     run.log(&format!(
         "set up {monitor_name}: {} saved settings",
         info.saved.len()
@@ -239,7 +327,7 @@ fn run_measure(
     cancel: &AtomicBool,
     mut on_line: impl FnMut(&str),
 ) -> Result<Ti3> {
-    fs::create_dir_all(&u.run_dir)?;
+    u.require_run_dir()?;
     let base = u.run_dir.join(format!("read-{patches}-{}", stamp()));
     argyll::measure(
         &argyll::Measurement {
@@ -266,21 +354,36 @@ fn white_reading(t: &Ti3) -> Result<Reading> {
     })
 }
 
-/// One white patch.
+/// Options for a reading: through no curve at all (`linear`, for the loops that set brightness and white, which
+/// must not be biased by a curve the video card already holds) or through whatever the screen shows now.
+fn read_opts(u: &Unit, linear: bool) -> Result<ReadOpts> {
+    Ok(ReadOpts {
+        cal: if linear { Some(u.linear_cal()?) } else { None },
+        ..ReadOpts::default()
+    })
+}
+
+/// One white patch, through no curve (the live reading of the brightness and white screens).
 pub fn read_white(u: &Unit, cancel: &AtomicBool) -> Result<Reading> {
     white_reading(&run_measure(
         u,
         "white",
-        &ReadOpts::default(),
+        &read_opts(u, true)?,
         cancel,
         |_| {},
     )?)
 }
 
-/// The quick patch set: white, black, greys and primaries, with the measurement and its analysis.
-pub fn read_quick(u: &Unit, cancel: &AtomicBool, emit: &Emit) -> Result<(Ti3, Analysis)> {
+/// The quick patch set: white, black, greys and primaries, with the measurement and its analysis. `linear` measures
+/// through no curve (the white loop); otherwise the screen is read as it looks now.
+pub fn read_quick(
+    u: &Unit,
+    linear: bool,
+    cancel: &AtomicBool,
+    emit: &Emit,
+) -> Result<(Ti3, Analysis)> {
     let mut n = 0u32;
-    let t = run_measure(u, "quick", &ReadOpts::default(), cancel, |l| {
+    let t = run_measure(u, "quick", &read_opts(u, linear)?, cancel, |l| {
         if crate::progress::parse_patch_line(&l.to_lowercase()).is_some() {
             n += 1;
             emit(Event::Progress {
@@ -381,23 +484,43 @@ pub fn set_white(
     emit: &Emit,
 ) -> Result<Outcome> {
     let mut ddc = open_ddc(u)?;
+    // On some monitors the gains do nothing outside one colour preset: say so before writing anything.
+    if let Some(need) = u.gains.need_preset
+        && ddc.read(0x14)?.cur != need
+    {
+        return Ok(Outcome::Adjusted {
+            reading: None,
+            reached: false,
+            changes: vec![],
+            note: Some("white_needs_preset".to_string()),
+        });
+    }
     crate::undo::mark_started(&u.run_dir)?;
     let start: Vec<Vcp> = gain_codes()
         .iter()
         .map(|c| ddc.read(*c))
         .collect::<Result<_>>()?;
-    let mut gains: Vec<f64> = start
+    let max_of = |i: usize| f64::from(start[i].max.max(1));
+    // A gain only goes down from where it started, or up to the normal value the data file names: a gain above
+    // its normal level clips that colour.
+    let ceiling: Vec<u32> = start
         .iter()
-        .map(|v| 100.0 * f64::from(v.cur) / f64::from(v.max.max(1)))
+        .map(|v| v.cur.max(u.gains.nominal.unwrap_or(0)).min(v.max))
+        .collect();
+    let limits: [f64; 3] = std::array::from_fn(|i| 100.0 * f64::from(ceiling[i]) / max_of(i));
+    let mut gains: Vec<f64> = (0..3)
+        .map(|i| 100.0 * f64::from(start[i].cur) / max_of(i))
         .collect();
     let mut cur: Vec<u32> = start.iter().map(|v| v.cur).collect();
-    let mut last = None;
-    let mut reached = false;
+    let (mut last, mut reached, mut note) = (None, false, None);
+    // The error before the first write, to tell gains that do nothing from gains that work.
+    let mut first_error: Option<f64> = None;
+    let (mut wrote, mut effect_seen) = (false, false);
     for _ in 0..pipe.white_rounds {
         if cancel.load(std::sync::atomic::Ordering::Relaxed) {
             bail!("stopped");
         }
-        let (t, a) = read_quick(u, cancel, emit)?;
+        let (t, a) = read_quick(u, true, cancel, emit)?;
         let r = Reading {
             nits: a.white_nits,
             xy: a.white_xy,
@@ -410,10 +533,31 @@ pub fn set_white(
         });
         last = Some(r);
         // Distance from the goal white (D65, or the trusted screen's white), not always from D65.
-        if solve::uv_distance(a.white_uv, solve::uv_from_xy(goal_xy)) <= pipe.white_goal_duv {
+        let error = solve::uv_distance(a.white_uv, solve::uv_from_xy(goal_xy));
+        if error <= pipe.white_goal_duv {
             reached = true;
             break;
         }
+        if wrote
+            && !effect_seen
+            && let Some(e0) = first_error
+            && e0 > 4.0 * pipe.white_goal_duv
+            && error > 0.85 * e0
+        {
+            // A large move was written and the white hardly moved: this monitor is ignoring the gains. Put them
+            // back rather than drive them to the ends.
+            for (i, code) in gain_codes().iter().enumerate() {
+                if cur[i] != start[i].cur {
+                    let _ = ddc.write_checked(*code, start[i].cur, u.allowed.as_deref());
+                    cur[i] = start[i].cur;
+                }
+            }
+            note = Some("white_gains_ignored".to_string());
+            break;
+        }
+        // The first big write made a difference, so the gains act on this monitor.
+        effect_seen |= wrote;
+        first_error.get_or_insert(error);
         // The next gains are worked out from where the gains are now.
         let next = solve::white_solve_to(
             &t,
@@ -421,16 +565,20 @@ pub fn set_white(
             pipe.white_gain_exponent,
             None,
             goal_xy,
+            limits,
         )?
         .next;
+        let mut big_move = false;
         for (i, code) in gain_codes().iter().enumerate() {
-            let value = (f64::from(next[i]) / 100.0 * f64::from(start[i].max)).round() as u32;
+            let value = ((f64::from(next[i]) / 100.0 * max_of(i)).round() as u32).min(ceiling[i]);
             if value != cur[i] {
+                big_move |= f64::from(value.abs_diff(cur[i])) >= 0.03 * max_of(i);
                 ddc.write_checked(*code, value, u.allowed.as_deref())?;
                 cur[i] = value;
             }
-            gains[i] = f64::from(next[i]);
+            gains[i] = 100.0 * f64::from(value) / max_of(i);
         }
+        wrote = big_move;
     }
     let names = ["Red", "Green", "Blue"];
     Ok(Outcome::Adjusted {
@@ -444,7 +592,7 @@ pub fn set_white(
                 new: cur[i].to_string(),
             })
             .collect(),
-        note: None,
+        note,
     })
 }
 
@@ -488,6 +636,7 @@ pub fn calibrate(
     cancel: &AtomicBool,
     emit: &Emit,
 ) -> Result<(PathBuf, PathBuf)> {
+    u.require_run_dir()?;
     crate::undo::mark_started(&u.run_dir)?;
     let guard = loader::LoaderGuard::pause();
     if guard.not_paused {
@@ -508,6 +657,7 @@ pub fn calibrate(
         quality: pipe.quality,
         out_base: base.clone(),
         profile: Some(profile.clone()),
+        description: Some(u.profile_description()),
     };
     let log = results::RunDir {
         path: u.run_dir.clone(),
@@ -570,7 +720,11 @@ pub fn calibrate(
         }
         current = next;
     }
-    Ok((current, base.with_extension("cal")))
+    // The profile that is installed has its own name (this monitor, this run); the working copies keep theirs.
+    let finished = u.run_dir.join(u.profile_file_name());
+    fs::copy(&current, &finished)
+        .with_context(|| format!("cannot write {}", finished.display()))?;
+    Ok((finished, base.with_extension("cal")))
 }
 
 // ---- verify and install ---------------------------------------------------------------------------------------
@@ -614,47 +768,73 @@ pub fn verify_and_install(
         })?;
         analyse::analyse(&t)?
     };
+    let log = results::RunDir {
+        path: u.run_dir.clone(),
+    };
+    // A profile of the same name that is already installed (the person's own, or another screen's) is never
+    // overwritten: the new one stays in the results folder and the report says it was not switched on.
+    let name = profile
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let taken = installed_copy_exists(&name);
+    if taken {
+        let _ = log.log(&format!(
+            "not installed: a profile named {name} is already in the system's colour folder"
+        ));
+    }
     // The path recorded for undo: the copy ColorSync uses on a Mac, else the profile itself.
     #[allow(unused_mut)]
     let mut recorded = profile.to_path_buf();
     #[allow(unused_mut)]
     let mut installed = false;
     #[cfg(target_os = "macos")]
-    if let Ok(id) = u.display.gdi_name.parse::<u32>() {
+    if !taken && let Ok(id) = u.display.gdi_name.parse::<u32>() {
         match crate::colorsync::install(id, profile) {
             Ok(copy) => {
                 installed = true;
                 recorded = copy;
             }
             Err(e) => {
-                let _ = results::RunDir {
-                    path: u.run_dir.clone(),
-                }
-                .log(&format!("ColorSync install failed ({e}); trying dispwin"));
+                let _ = log.log(&format!("ColorSync install failed ({e:#}); trying dispwin"));
             }
         }
     }
-    if !installed {
+    if !installed && !taken {
         let r = argyll::run(
             "dispwin",
             &argyll::dispwin_install_args(u.argyll_no, profile),
             0,
-            |_| {},
+            |l| {
+                let _ = log.log(l);
+            },
         )?;
         installed = r.ok();
     }
     let loader_off = loader::state() == Some(false);
     if installed {
-        let _ = results::RunDir {
-            path: u.run_dir.clone(),
-        }
-        .log(&format!("installed {}", recorded.display()));
+        let _ = log.log(&format!("installed {}", recorded.display()));
         fs::write(
             u.run_dir.join("installed.txt"),
             recorded.display().to_string(),
         )?;
+        // Quitting from here on is not a crash: recovery offers only the loader if it is still off.
+        let _ = crate::undo::mark_complete(&u.run_dir);
     }
     Ok((analysis, installed, loader_off))
+}
+
+/// Whether a profile of this name is already in the folder the system loads profiles from.
+fn installed_copy_exists(name: &str) -> bool {
+    #[cfg(windows)]
+    return crate::profile::color_dir().is_ok_and(|d| d.join(name).exists());
+    #[cfg(target_os = "macos")]
+    return crate::colorsync::profiles_dir().is_ok_and(|d| d.join(name).exists());
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let _ = name;
+        false
+    }
 }
 
 // ---- undo -----------------------------------------------------------------------------------------------------
@@ -664,57 +844,143 @@ pub enum UndoWhat {
     Settings,
     Profile,
     Both,
+    /// Only the Windows calibration loader (a finished run that is already as the person wants it).
+    Loader,
 }
 
-/// Put back what a run changed, from its `backup.json`. Returns one plain line per thing done.
+/// What an undo did, one plain line each, and what it could not do.
+#[derive(Debug, Default)]
+pub struct UndoReport {
+    pub done: Vec<String>,
+    pub failed: Vec<String>,
+}
+
+impl UndoReport {
+    /// The report as one result: Ok with the lines done when nothing failed, else an error that names both.
+    pub fn into_result(self) -> Result<Vec<String>, String> {
+        if self.failed.is_empty() {
+            Ok(self.done)
+        } else {
+            Err(self
+                .done
+                .into_iter()
+                .chain(self.failed)
+                .collect::<Vec<_>>()
+                .join("; "))
+        }
+    }
+}
+
+fn restore_settings(
+    display: Option<&Display>,
+    backup: &Backup,
+    allowed: Option<&[u8]>,
+) -> Result<Vec<String>> {
+    let d = display.context("that screen is not connected")?;
+    let mut ddc = Ddc::open(d)?;
+    ddc.load_caps()?;
+    Ok(ddc.restore(&backup.ddc, allowed))
+}
+
+/// Take the installed profile off the display and put the person's earlier one back.
+fn remove_profile(
+    display: Option<&Display>,
+    argyll_no: Option<u32>,
+    installed: &Path,
+    previous: Option<&Path>,
+) -> Result<()> {
+    #[cfg(target_os = "macos")]
+    if let Some(id) = display.and_then(|d| d.gdi_name.parse::<u32>().ok()) {
+        return crate::colorsync::uninstall(id, installed, previous);
+    }
+    let n = argyll_no.context("that screen is not connected")?;
+    let r = argyll::run(
+        "dispwin",
+        &argyll::dispwin_uninstall_args(n, installed),
+        0,
+        |_| {},
+    )?;
+    if !r.ok() {
+        bail!("the colour tools could not remove it");
+    }
+    if let (Some(prev), Some(d)) = (previous.filter(|p| p.is_file()), display) {
+        crate::profile::set_current(d, prev)?;
+    }
+    Ok(())
+}
+
+/// Put back what a run changed, from its `backup.json`. Each part runs on its own: one that fails is reported and
+/// the rest still run, and the Windows loader is always looked at last. Err only when the backup cannot be read.
 pub fn undo_run(
     run_dir: &Path,
     display: Option<&Display>,
     argyll_no: Option<u32>,
     what: UndoWhat,
     allowed: Option<&[u8]>,
-) -> Result<Vec<String>> {
+) -> Result<UndoReport> {
     let backup = results::load_backup(&run_dir.join("backup.json"))?;
-    let mut done = Vec::new();
-    if what != UndoWhat::Profile && !backup.ddc.is_empty() {
-        let d = display.context("that screen is not connected")?;
-        let mut ddc = Ddc::open(d)?;
-        ddc.load_caps()?;
-        ddc.restore(&backup.ddc, allowed)?;
-        done.push(format!("{}: settings put back", backup.display_name));
+    let name = backup.display_name.clone();
+    let mut r = UndoReport::default();
+    if matches!(what, UndoWhat::Settings | UndoWhat::Both) && !backup.ddc.is_empty() {
+        match restore_settings(display, &backup, allowed) {
+            Ok(failed) if failed.is_empty() => r.done.push(format!("{name}: settings put back")),
+            Ok(failed) => r
+                .failed
+                .extend(failed.into_iter().map(|f| format!("{name}: {f}"))),
+            Err(e) => r
+                .failed
+                .push(format!("{name}: settings not put back ({e:#})")),
+        }
     }
-    if what != UndoWhat::Settings
+    if matches!(what, UndoWhat::Profile | UndoWhat::Both)
         && let Ok(p) = fs::read_to_string(run_dir.join("installed.txt"))
-        && let Some(n) = argyll_no
     {
-        #[allow(unused_mut)]
-        let mut removed = false;
-        #[cfg(target_os = "macos")]
-        if let Some(id) = display.and_then(|d| d.gdi_name.parse::<u32>().ok()) {
-            removed = crate::colorsync::uninstall(id, Path::new(p.trim())).is_ok();
-        }
-        if !removed {
-            removed = argyll::run(
-                "dispwin",
-                &argyll::dispwin_uninstall_args(n, Path::new(p.trim())),
-                0,
-                |_| {},
-            )?
-            .ok();
-        }
-        if removed {
-            fs::rename(run_dir.join("installed.txt"), run_dir.join("removed.txt"))?;
-            done.push(format!(
-                "{}: new colour profile removed",
-                backup.display_name
-            ));
+        let previous = backup.previous_profile.as_deref().map(Path::new);
+        match remove_profile(display, argyll_no, Path::new(p.trim()), previous) {
+            Ok(()) => {
+                match fs::rename(run_dir.join("installed.txt"), run_dir.join("removed.txt")) {
+                    Ok(()) => {}
+                    Err(e) => r
+                        .failed
+                        .push(format!("{name}: cannot note the removal ({e})")),
+                }
+                r.done.push(format!(
+                    "{name}: new colour profile removed{}",
+                    if previous.is_some() {
+                        ", the earlier one is back"
+                    } else {
+                        ""
+                    }
+                ));
+            }
+            Err(e) => r.failed.push(format!(
+                "{name}: the new colour profile was not removed ({e:#})"
+            )),
         }
     }
     if backup.loader_was_on == Some(true) && loader::state() == Some(false) {
-        loader::enable()?;
-        done.push("Windows calibration loader turned back on".to_string());
+        match loader::enable() {
+            Ok(()) => r
+                .done
+                .push("Windows calibration loader turned back on".to_string()),
+            Err(e) => r
+                .failed
+                .push(format!("Windows calibration loader is still off ({e:#})")),
+        }
     }
-    Ok(done)
+    Ok(r)
+}
+
+/// Switch the Windows calibration loader on through the administrator prompt, and say what it is afterwards.
+fn enable_loader_elevated() -> Result<Option<bool>> {
+    // The result of the elevated step is checked against the loader itself, not taken from the prompt.
+    let asked = crate::sys::run_elevated("enable-loader");
+    let state = loader::state();
+    match (asked, state) {
+        (_, Some(true)) => Ok(state),
+        (Err(e), _) => Err(e),
+        (Ok(()), _) => bail!("the loader is still off"),
+    }
 }
 
 /// A stopped or failed dispcal/dispread never puts the video card's curves back: load the installed profile's
@@ -770,6 +1036,7 @@ pub enum Request {
         unit: Unit,
         what: UndoWhat,
     },
+    EnableLoader,
 }
 
 impl Request {
@@ -787,12 +1054,13 @@ impl Request {
             Request::Calibrate { .. } => Job::Calibrate,
             Request::Verify { .. } => Job::Verify,
             Request::Undo { .. } => Job::Undo,
+            Request::EnableLoader => Job::EnableLoader,
         }
     }
 
     pub fn idx(&self) -> usize {
         match self {
-            Request::Detect | Request::Instruments => 0,
+            Request::Detect | Request::Instruments | Request::EnableLoader => 0,
             Request::Setup { unit, .. }
             | Request::Read(unit)
             | Request::Spot(unit)
@@ -814,7 +1082,7 @@ impl Request {
             Request::Read(u) => Ok(Outcome::Reading(read_white(&u, cancel)?)),
             Request::Spot(u) => Ok(Outcome::Reading(read_spot(u.instrument, &u.ccss, cancel)?)),
             Request::Quick(u, pipe) => {
-                let (t, analysis) = read_quick(&u, cancel, emit)?;
+                let (t, analysis) = read_quick(&u, false, cancel, emit)?;
                 let solve = solve::white_solve(&t, [100.0; 3], pipe.white_gain_exponent, None).ok();
                 Ok(Outcome::Quick {
                     analysis: Box::new(analysis),
@@ -845,13 +1113,20 @@ impl Request {
                     loader_off,
                 })
             }
-            Request::Undo { unit, what } => Ok(Outcome::Undone(undo_run(
-                &unit.run_dir,
-                Some(&unit.display),
-                Some(unit.argyll_no),
-                what,
-                unit.allowed.as_deref(),
-            )?)),
+            Request::Undo { unit, what } => {
+                let report = undo_run(
+                    &unit.run_dir,
+                    Some(&unit.display),
+                    Some(unit.argyll_no),
+                    what,
+                    unit.allowed.as_deref(),
+                )?;
+                report
+                    .into_result()
+                    .map(Outcome::Undone)
+                    .map_err(|e| anyhow::anyhow!(e))
+            }
+            Request::EnableLoader => Ok(Outcome::Loader(enable_loader_elevated()?)),
         }
     }
 }

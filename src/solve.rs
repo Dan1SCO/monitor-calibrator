@@ -68,7 +68,7 @@ pub fn white_solve(
     gain_exp: f64,
     ref_m: Option<&Ti3>,
 ) -> Result<WhiteSolve> {
-    white_solve_to(m, gains, gain_exp, ref_m, D65_XY)
+    white_solve_to(m, gains, gain_exp, ref_m, D65_XY, [100.0; 3])
 }
 
 /// u'v' of a chromaticity.
@@ -83,13 +83,15 @@ pub fn uv_distance(a: [f64; 2], b: [f64; 2]) -> f64 {
 }
 
 /// [`white_solve`] aimed at any white: D65 for a standard target, the trusted screen's white when matching.
-/// D65 uses the constants of `cal-lib.ps1`, so the standard path stays identical to the seed script.
+/// D65 uses the constants of `cal-lib.ps1`, so the standard path stays identical to the seed script. `limits` are the
+/// highest gains (percent) each channel may be given.
 pub fn white_solve_to(
     m: &Ti3,
     gains: [f64; 3],
     gain_exp: f64,
     ref_m: Option<&Ti3>,
     goal_xy: [f64; 2],
+    limits: [f64; 3],
 ) -> Result<WhiteSolve> {
     let need = |t: &Ti3, r, g, b| {
         t.find(r, g, b)
@@ -136,9 +138,13 @@ pub fn white_solve_to(
         let den = inv[3 * r] * w[0] + inv[3 * r + 1] * w[1] + inv[3 * r + 2] * w[2];
         cand[r] = gains[r] * (num / den).max(0.01).powf(1.0 / gain_exp);
     }
-    let mx = cand.iter().copied().fold(f64::MIN, f64::max);
-    let sc = if mx > 100.0 { 100.0 / mx } else { 1.0 };
-    let next = cand.map(|c| (c * sc).round().clamp(0.0, 100.0) as i32);
+    // Scale all three down together when any would go over its ceiling, so the colour balance is kept.
+    let sc = cand
+        .iter()
+        .zip(limits)
+        .map(|(c, l)| l / c)
+        .fold(1.0, f64::min);
+    let next = [0, 1, 2].map(|i| (cand[i] * sc).round().clamp(0.0, limits[i].floor()) as i32);
     Ok(WhiteSolve {
         lum: w[1],
         x,

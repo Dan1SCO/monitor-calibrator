@@ -37,7 +37,11 @@ with no command. Design: `docs/architecture.md`.
   measurements). Read it before changing the solve or analysis; `reference/calibration/cal-lib.ps1` is the solve's
   original (`solve.rs` matches it; the saved `round-*.txt` came from an older version).
 - Argyll display numbers are not Windows `DISPLAYn`: match by position (`argyll::match_display`).
-- Mac: the Argyll arm64 build is native. Mac DDC (IOAVService / IOI2C) is not built (guided menu steps there); the
-  profile goes in with `dispwin -I`, ColorSync's own call is not used yet.
+- Mac: the Argyll arm64 build is native. Apple Silicon DDC (`ddc/mac.rs`, IOAVService) and the ColorSync install
+  (`colorsync.rs`) are built but never run against an external monitor; Intel Macs get guided menu steps. Argyll comes
+  only from `tools/<platform>/bin` (or `MONITOR_CALIBRATOR_ARGYLL`): a smoke test on a PC without the tools folder
+  sets that variable.
+- Every installed profile is named `<monitor-id>_<run folder name>.icm` and never overwrites a file; the person's own
+  profile is saved in `backup.json` and put back by undo.
 - The calibrate, verify, install, brightness and white jobs have never been run against a real monitor (by instruction
   on the owner's PC): the first run on a monitor with the colorimeter is their test.

@@ -8,7 +8,7 @@ Screens are in `ui-flow.md`. UI words live in `data/ui/en.toml`.
 | Area | Decision |
 |---|---|
 | GUI | `egui`/`eframe` (glow), one exe or .app, no WebView, plain wizard. Stage 2. |
-| EDID | Windows: registry `Enum\DISPLAY\<hw>\<instance>\Device Parameters\EDID`, found from the DisplayConfig target's device path. macOS: `ioreg -k IODisplayEDID` matched to the CoreGraphics display by vendor and product. Own parser (`edid.rs`). Built-in Mac panels have no EDID in ioreg. |
+| EDID | Windows: registry `Enum\DISPLAY\<hw>\<instance>\Device Parameters\EDID`, found from the DisplayConfig target's device path. macOS: `ioreg -k IODisplayEDID` matched to the CoreGraphics display by vendor and product; Apple Silicon lists no EDID, so the vendor, product and serial from CoreGraphics (and the name from `system_profiler`) stand in, and the monitor data files match on those. Own parser (`edid.rs`). |
 | DDC Windows | dxva2 (`ddc/win.rs`), same calls as `reference/ddc.ps1`. |
 | DDC macOS | Stage 2: Intel IOI2C, Apple Silicon private IOAVService (as m1ddc). Guided on-screen-menu steps are the fallback, so DDC is never required. Built-in screens: brightness by hand. |
 | DDC safety | `Ddc::write_checked` is the only write path. Standard codes 0x10 0x12 0x14 0x16 0x18 0x1A 0x72, only if the monitor's capability string lists them (and its data file allows them), read-back after each write. Never-write list: 0x04 0x05 0x08 0x60 0xCA 0xCC 0xD6 0xE0 0xE1 0xEB 0xEC and everything from 0xE0 up. |

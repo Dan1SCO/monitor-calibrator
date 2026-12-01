@@ -26,6 +26,11 @@ pub fn warnings(d: &Display, monitor: Option<&MonitorFile>) -> Vec<&'static str>
         }
     }
     if cfg!(target_os = "macos") {
+        // Automatic brightness is read from the system; True Tone and Night Shift cannot be read without private
+        // calls, so they stay a plain reminder.
+        if d.auto_brightness == Some(true) {
+            w.push("warn_mac_auto_brightness_on");
+        }
         w.push("warn_mac_true_tone");
     }
     w

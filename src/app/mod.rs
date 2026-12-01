@@ -11,7 +11,8 @@ use crate::{
     display::Display,
     flow::{Flow, FlowContext, Pos},
     jobs::{
-        self, DdcInfo, Detected, Emit, Event, Goal, Job, Outcome, Reading, Request, UndoWhat, Unit,
+        self, DdcInfo, Detected, Emit, Event, GainRules, Goal, Job, Outcome, Reading, Request,
+        UndoWhat, Unit,
     },
     paths,
     progress::Progress,
@@ -169,6 +170,7 @@ pub enum Act {
     InPlace,
     CheckDimming,
     CarryOnDimming,
+    RetrySetup,
     RefMeasure,
     QuickCheck,
     UseBest,
@@ -201,6 +203,15 @@ pub struct App {
     pub kinds: Vec<ReferenceKind>,
     pub known: Vec<KnownModel>,
     pub load_error: Option<String>,
+    /// Data problems that do not stop the program: a monitor file that could not be read, a correction file that is
+    /// not on the stick. Shown on the welcome screen.
+    pub data_warnings: Vec<String>,
+    /// Monitors whose data file names a correction file that is not on the stick (found when screens are detected).
+    pub ccss_warnings: Vec<String>,
+    /// False when `pipeline.toml` could not be read; then nothing measures.
+    pipe_ok: bool,
+    /// The window was asked to close while a job runs: it closes when the job has stopped and tidied up.
+    closing: bool,
 
     pub pos: Pos,
     pub displays: Vec<DState>,
@@ -296,22 +307,23 @@ impl App {
         let monitors = data::monitors();
         let panels = data::panel_types();
         let known = data::known_models();
-        keep(
-            flow.as_ref()
-                .map(|_| ())
-                .map_err(|e| anyhow::anyhow!("{e:#}")),
-        );
-        keep(
-            pipe.as_ref()
-                .map(|_| ())
-                .map_err(|e| anyhow::anyhow!("{e:#}")),
-        );
-        keep(
-            targets
-                .as_ref()
-                .map(|_| ())
-                .map_err(|e| anyhow::anyhow!("{e:#}")),
-        );
+        // A file that cannot be read stops the Start button and is named on screen; the shared data files all count.
+        fn problem<T>(r: &Result<T>) -> Result<()> {
+            r.as_ref().map(|_| ()).map_err(|e| anyhow::anyhow!("{e:#}"))
+        }
+        keep(problem(&flow));
+        keep(problem(&pipe));
+        keep(problem(&targets));
+        keep(problem(&kinds));
+        keep(problem(&panels));
+        keep(problem(&known));
+        keep(problem(&monitors));
+        // One bad monitor file only loses that monitor: the others stay, and the bad one is named.
+        let (monitors, data_warnings) = monitors.unwrap_or_default();
+        let pipe_ok = pipe.is_ok();
+        if crate::paths::translocated() {
+            load_error.get_or_insert_with(|| crate::paths::TRANSLOCATED_STEPS.to_string());
+        }
         let mut targets: Vec<(String, Target)> = targets
             .unwrap_or_default()
             .into_iter()
@@ -346,13 +358,19 @@ impl App {
         let mut app = App {
             texts,
             flow: flow.unwrap_or_else(|_| Flow::new(vec![])),
-            pipe: pipe.unwrap_or_else(|_| fallback_pipeline()),
+            // Only a placeholder to build the window with: nothing measures or changes a screen without the real
+            // file (`spawn` refuses, and the Start button is off).
+            pipe: pipe.unwrap_or_else(|_| placeholder_pipeline()),
+            pipe_ok,
             targets,
-            monitors: monitors.unwrap_or_default(),
+            monitors,
             panels: panels.unwrap_or_default(),
             kinds: kinds.unwrap_or_default(),
             known: known.unwrap_or_default(),
             load_error,
+            data_warnings,
+            ccss_warnings: vec![],
+            closing: false,
             pos: Pos::new("welcome", None),
             displays: vec![],
             instruments: vec![],
@@ -429,6 +447,16 @@ impl App {
     /// Start one job. Only one runs at a time: there is one colorimeter.
     pub fn spawn(&mut self, req: Request) {
         let job = req.job();
+        // Without the real pipeline settings (refinement rounds and the like) nothing measures or changes a screen.
+        if !self.pipe_ok
+            && !matches!(
+                job,
+                Job::Detect | Job::Instruments | Job::Undo | Job::EnableLoader
+            )
+        {
+            self.note = Some(self.t("pipeline_unreadable"));
+            return;
+        }
         let polls = matches!(job, Job::Instruments);
         if !polls {
             self.busy = Some(job);
@@ -488,9 +516,39 @@ impl App {
             argyll_no: d.argyll_no.unwrap_or(0),
             instrument: self.instruments.first().map_or(1, |i| i.0),
             ccss: self.ccss_of(idx),
-            run_dir: d.run_dir.clone().unwrap_or_default(),
+            // Never empty: a screen with no folder of its own (a trusted screen that is not calibrated) works in the
+            // session folder, not in whatever folder the program was started from.
+            run_dir: d
+                .run_dir
+                .clone()
+                .unwrap_or_else(|| self.session_dir.join(format!("screen-{}", idx + 1))),
             allowed: self.monitor_of(idx).and_then(|m| m.ddc_allowed.clone()),
             caps: d.ddc.as_ref().and_then(|i| i.caps.clone()),
+            gains: GainRules {
+                nominal: self.monitor_of(idx).and_then(|m| m.gain_nominal),
+                need_preset: self.monitor_of(idx).and_then(|m| m.gains_need_preset),
+            },
+        }
+    }
+
+    /// Make the results folder of every ticked screen that has none yet, before anything measures or changes it.
+    /// A folder that cannot be made is shown, and that screen's jobs are not started.
+    fn ensure_run_dirs(&mut self) {
+        let root = paths::results_dir();
+        for i in 0..self.displays.len() {
+            let d = &mut self.displays[i];
+            if !d.ticked || d.run_dir.is_some() {
+                continue;
+            }
+            match RunDir::create(&root, &d.d.monitor_id()) {
+                Ok(r) => d.run_dir = Some(r.path),
+                Err(e) => {
+                    let why = format!("{e:#}");
+                    d.error = Some(why.clone());
+                    d.setup_error = true;
+                    self.note = Some(why);
+                }
+            }
         }
     }
 
@@ -579,6 +637,8 @@ impl App {
         self.confirm_stop = false;
         self.auto_read = true;
         self.overlays.retain(|o| o.until.is_some());
+        // Before the first reading (the quick check of the "best" goal comes before the monitor set-up).
+        self.ensure_run_dirs();
         self.on_enter();
         self.ctx.request_repaint();
     }
@@ -596,13 +656,13 @@ impl App {
             return;
         }
         match self.pos.step.as_str() {
-            "monitor_setup" if !self.displays[idx].setup_done && !self.is_busy() => {
-                let d = &mut self.displays[idx];
-                if d.run_dir.is_none() {
-                    d.run_dir = RunDir::create(&paths::results_dir(), &d.d.monitor_id())
-                        .ok()
-                        .map(|r| r.path);
-                }
+            "monitor_setup"
+                if !self.displays[idx].setup_done
+                    && self.displays[idx].run_dir.is_some()
+                    && !self.is_busy() =>
+            {
+                self.displays[idx].setup_error = false;
+                self.displays[idx].error = None;
                 let name = self.name_of(idx);
                 let unit = self.unit(idx);
                 self.spawn(Request::Setup { unit, name });
@@ -716,6 +776,11 @@ impl App {
             self.busy = None;
             self.progress = None;
             self.overlays.retain(|o| o.kind != OverlayKind::White);
+            // The window was closed while this job ran: it has stopped and tidied up (the loader is back on, the
+            // colour tool is gone), so the window can close now.
+            if self.closing {
+                self.ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
         }
         let out = match result {
             Ok(o) => o,
@@ -723,14 +788,13 @@ impl App {
                 match job {
                     Job::Instruments => {}
                     Job::Detect => self.argyll_error = Some(e),
+                    // The settings could not be saved (or the folder made): nothing is changed on this screen, the
+                    // reason is shown, and the person goes back or stops rather than carrying on unprotected.
                     Job::Setup => {
                         self.displays[idx].setup_error = true;
-                        self.displays[idx].setup_done = true;
-                        self.displays[idx].ddc = Some(DdcInfo {
-                            unavailable: Some("ddc_not_available"),
-                            ..Default::default()
-                        });
+                        self.fail(idx, e);
                     }
+                    Job::EnableLoader => self.note = Some(e),
                     Job::DimmingBlack | Job::DimmingWhite => {
                         self.displays[idx].dimming = Dimming::Idle;
                         self.fail(idx, e);
@@ -789,11 +853,11 @@ impl App {
                 d.changes.extend(changes);
                 if job == Job::Brightness {
                     d.brightness_reached = Some(reached);
-                    if let Some(n) = note {
-                        self.note = Some(self.texts.get(&n));
-                    }
                 } else {
                     d.white_reached = Some(reached);
+                }
+                if let Some(n) = note {
+                    self.note = Some(self.texts.get(&n));
                 }
             }
             Outcome::Calibrated { profile, cal } => {
@@ -822,7 +886,14 @@ impl App {
             Outcome::Undone(lines) => {
                 if let Some(d) = self.displays.get_mut(idx) {
                     d.undone.extend(lines);
+                    d.error = None;
                 }
+            }
+            Outcome::Loader(state) => {
+                for d in &mut self.displays {
+                    d.loader_off = state == Some(false);
+                }
+                self.loader_admin_needed = state == Some(false);
             }
         }
     }
@@ -832,10 +903,10 @@ impl App {
         self.argyll_error = d.argyll_error;
         self.instruments = d.instruments;
         self.instrument_since = Instant::now();
-        let old: Vec<(String, bool)> = self
+        let old: Vec<(String, String, bool)> = self
             .displays
             .iter()
-            .map(|s| (s.d.monitor_id(), s.ticked))
+            .map(|s| (s.d.monitor_id(), s.d.instance.clone(), s.ticked))
             .collect();
         let n_ours = d.displays.len();
         self.displays = d
@@ -851,12 +922,26 @@ impl App {
                         (n_ours == 1 && d.argyll_displays.len() == 1)
                             .then(|| d.argyll_displays[0].no)
                     });
+                // Identical monitors share an id, so the connection tells them apart within this session.
                 s.ticked = old
                     .iter()
-                    .find(|(id, _)| *id == s.d.monitor_id())
-                    .is_some_and(|(_, t)| *t)
+                    .find(|(id, inst, _)| *id == s.d.monitor_id() && *inst == s.d.instance)
+                    .is_some_and(|(_, _, t)| *t)
                     && s.argyll_no.is_some();
                 s
+            })
+            .collect();
+        self.ccss_warnings = self
+            .displays
+            .iter()
+            .filter_map(|s| self.monitors.get(s.monitor?))
+            .filter_map(|m| {
+                data::ccss_missing(m).map(|f| {
+                    self.tf(
+                        "warn_ccss_missing",
+                        &[("file", f), ("name", m.name.clone())],
+                    )
+                })
             })
             .collect();
         // One screen alone is ticked for the person: nothing else to choose.
@@ -956,7 +1041,10 @@ impl App {
                 b.primary = Some((
                     self.t("btn_start"),
                     Act::Next,
-                    self.detected && self.load_error.is_none() && self.argyll_error.is_none(),
+                    self.detected
+                        && self.load_error.is_none()
+                        && self.argyll_error.is_none()
+                        && !paths::translocated(),
                 ));
                 if self.latest_report().is_some() {
                     b.secondary = Some((self.t("btn_open_past_report"), Act::OpenReport));
@@ -1010,6 +1098,9 @@ impl App {
                     Act::Next,
                     d.is_some_and(|d| d.setup_done),
                 ));
+                if d.is_some_and(|d| d.setup_error) && !busy {
+                    b.secondary = Some((self.t("btn_try_again"), Act::RetrySetup));
+                }
             }
             "hang" => {
                 b.primary = Some((self.t("btn_in_place"), Act::InPlace, !busy));
@@ -1110,6 +1201,7 @@ impl App {
                         run_dir: self.session_dir.clone(),
                         allowed: None,
                         caps: None,
+                        gains: GainRules::default(),
                     };
                     unit.idx = 0;
                     self.spawn(Request::Spot(unit));
@@ -1117,9 +1209,6 @@ impl App {
                     let mut unit = self.unit(i);
                     if let Some(k) = self.reference.kind.and_then(|k| self.kinds.get(k)) {
                         unit.ccss = data::ccss_for_tech(&k.tech, &self.panels).or(unit.ccss);
-                    }
-                    if unit.run_dir.as_os_str().is_empty() {
-                        unit.run_dir = self.session_dir.join("reference");
                     }
                     let pipe = self.pipe.clone();
                     self.spawn(Request::Quick(unit, pipe));
@@ -1132,6 +1221,10 @@ impl App {
                     self.displays[i].error = None;
                     self.start_dimming(i);
                 }
+            }
+            Act::RetrySetup => {
+                self.ensure_run_dirs();
+                self.on_enter();
             }
             Act::CarryOnDimming => {
                 if let Some(i) = idx {
@@ -1253,7 +1346,7 @@ impl App {
             .displays
             .iter()
             .enumerate()
-            .filter(|(_, d)| d.ticked && d.run_dir.is_some())
+            .filter(|(_, d)| d.ticked && d.setup_done)
             .map(|(i, d)| DisplayResult {
                 name: d.d.name.clone(),
                 monitor_id: d.d.monitor_id(),
@@ -1292,19 +1385,31 @@ impl App {
     }
 
     pub fn do_recover(&mut self) {
+        let displays = crate::display::list().unwrap_or_default();
+        let argyll = crate::argyll::list_displays().unwrap_or_default();
+        let monitors = &self.monitors;
         let Some(items) = &mut self.recover else {
             return;
         };
-        let displays = crate::display::list().unwrap_or_default();
-        let argyll = crate::argyll::list_displays().unwrap_or_default();
         for it in items.iter_mut().filter(|i| i.result.is_none()) {
-            let name = results::load_backup(&it.dir.join("backup.json")).ok();
-            let disp = name
+            let backup = results::load_backup(&it.dir.join("backup.json")).ok();
+            let disp = backup
                 .as_ref()
-                .and_then(|b| displays.iter().find(|d| d.monitor_id() == b.monitor_id));
+                .and_then(|b| crate::display::find_saved(&displays, &b.monitor_id, &b.instance));
             let no = disp.and_then(|d| crate::argyll::match_display(&argyll, d));
-            let r = jobs::undo_run(&it.dir, disp, no, UndoWhat::Both, None)
-                .map_err(|e| format!("{e:#}"));
+            // The monitor's own data file narrows which settings may be written back, as in a normal undo.
+            let allowed = disp
+                .and_then(|d| data::monitor_for(monitors, d))
+                .and_then(|m| m.ddc_allowed.clone());
+            // A run that finished and installed its profile only has the loader left to look at.
+            let what = if crate::undo::is_complete(&it.dir) {
+                UndoWhat::Loader
+            } else {
+                UndoWhat::Both
+            };
+            let r = jobs::undo_run(&it.dir, disp, no, what, allowed.as_deref())
+                .map_err(|e| format!("{e:#}"))
+                .and_then(jobs::UndoReport::into_result);
             if r.is_ok() {
                 let _ = crate::undo::mark_finished(&it.dir);
             }
@@ -1313,7 +1418,7 @@ impl App {
     }
 }
 
-fn fallback_pipeline() -> Pipeline {
+fn placeholder_pipeline() -> Pipeline {
     Pipeline {
         quality: 'm',
         refine_rounds: 0,
@@ -1377,6 +1482,14 @@ impl eframe::App for App {
         let ctx = ui.ctx().clone();
         let ctx = &ctx;
         self.frames += 1;
+        // Closing the window mid-job would kill the worker before it can switch the Windows loader back on and
+        // leave the colour tool running: stop the job first, then close.
+        if ctx.input(|i| i.viewport().close_requested()) && self.is_busy() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
+            self.cancel.store(true, Ordering::Relaxed);
+            self.closing = true;
+            self.note = Some(self.t("closing_wait"));
+        }
         while let Ok(e) = self.rx.try_recv() {
             self.on_event(e);
         }
@@ -1626,20 +1739,33 @@ impl App {
     }
 
     fn show_overlays(&mut self, ctx: &egui::Context) {
-        let ppp = ctx.pixels_per_point();
+        // Each display has its own scale: a size in pixels becomes points with that display's scale (not the main
+        // window's). Positions: macOS gives points already; Windows gives pixels of the whole desktop, which the
+        // window system converts to points with the primary display's scale.
+        let primary_scale = self
+            .displays
+            .iter()
+            .find(|d| d.d.primary)
+            .map_or(1.0, |d| d.d.scale_or_1());
         for (n, o) in self.overlays.iter().enumerate() {
             let Some(d) = self.displays.get(o.idx) else {
                 continue;
             };
             let id = ViewportId::from_hash_of(("overlay", n, o.idx));
+            let s = d.d.scale_or_1();
             let (w, h) = match o.kind {
                 OverlayKind::Number => (260.0, 260.0),
-                _ => (d.d.width as f32 / ppp, d.d.height as f32 / ppp),
+                _ => (d.d.width as f32 / s, d.d.height as f32 / s),
+            };
+            let (x, y) = if cfg!(target_os = "macos") {
+                (d.d.x as f32, d.d.y as f32)
+            } else {
+                (d.d.x as f32 / primary_scale, d.d.y as f32 / primary_scale)
             };
             let builder = ViewportBuilder::default()
                 .with_decorations(false)
                 .with_taskbar(false)
-                .with_position(egui::pos2(d.d.x as f32 / ppp, d.d.y as f32 / ppp))
+                .with_position(egui::pos2(x, y))
                 .with_inner_size(vec2(w, h));
             let kind = o.kind;
             let num = o.idx + 1;

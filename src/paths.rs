@@ -1,5 +1,6 @@
 //! Where things are on the stick: the program finds its folder from its own location.
 
+use anyhow::{Result, bail};
 use std::{
     env,
     path::{Path, PathBuf},
@@ -62,15 +63,29 @@ pub fn argyll_bin() -> Option<PathBuf> {
     bin.is_dir().then_some(bin)
 }
 
-/// Full path of an Argyll tool, or its bare name (looked up on PATH) when the stick has none.
-pub fn argyll_tool(name: &str) -> PathBuf {
+/// Full path of an Argyll tool. Only the stick's pinned `tools/<platform>/bin` (or the `MONITOR_CALIBRATOR_ARGYLL`
+/// override) is used: an Argyll found on PATH would be an unpinned version.
+pub fn argyll_tool(name: &str) -> Result<PathBuf> {
     let file = if cfg!(windows) {
         format!("{name}.exe")
     } else {
         name.to_string()
     };
     match argyll_bin() {
-        Some(b) => b.join(file),
-        None => PathBuf::from(file),
+        Some(b) => Ok(b.join(file)),
+        None => bail!(
+            "tools/{} is missing from the stick (the colour tools are not there; copy the stick again)",
+            platform_dir()
+        ),
     }
 }
+
+/// True when macOS runs the .app from a randomised read-only copy (App Translocation) because it came in quarantined:
+/// the `data/` and `tools/` folders beside the app on the stick are then out of reach.
+pub fn translocated() -> bool {
+    cfg!(target_os = "macos")
+        && env::current_exe().is_ok_and(|p| p.to_string_lossy().contains("/AppTranslocation/"))
+}
+
+/// Plain steps for a translocated .app, built in because the stick's own text files cannot be found then.
+pub const TRANSLOCATED_STEPS: &str = "macOS has moved the app to a temporary place, so it cannot see the files next to it on the stick. Quit, then do this once: open Terminal, type  xattr -dr com.apple.quarantine  and a space, drag \"Monitor Calibrator\" from the stick into the Terminal window, press Return, then open the app again from the stick. (The stick's OPEN-ON-MAC.txt has the same steps.)";

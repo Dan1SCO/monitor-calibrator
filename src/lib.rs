@@ -16,6 +16,7 @@ pub mod matching;
 pub mod paths;
 pub mod prechecks;
 pub mod prepare;
+pub mod profile;
 pub mod progress;
 pub mod report;
 pub mod results;

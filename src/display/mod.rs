@@ -36,20 +36,35 @@ pub struct Display {
     pub max_refresh_hz: f64,
     /// Windows advanced colour / HDR, Mac HDR. None when it cannot be read.
     pub hdr: Option<HdrState>,
+    /// Pixels per point of the system's scaling for this display (1.0 = no scaling). 0 when unknown.
+    #[serde(default)]
+    pub scale: f64,
+    /// Windows: the display adapter (LUID) and source id colour management addresses this display by.
+    #[serde(default)]
+    pub win_adapter: i64,
+    #[serde(default)]
+    pub win_source: u32,
+    /// Mac: whether "Automatically adjust brightness" is on for this display. None when unknown.
+    #[serde(default)]
+    pub auto_brightness: Option<bool>,
 }
 
 impl Display {
+    /// Stable id of the monitor itself (vendor, product, serial), the same on any port. Two identical monitors share
+    /// one id; [`Display::instance`] tells them apart for the length of a session and is stored beside it.
     pub fn monitor_id(&self) -> String {
-        let Some(e) = &self.edid else {
-            return self.gdi_name.replace(['\\', '.'], "");
-        };
-        // Two monitors of one model often share a placeholder serial; the instance id then tells them apart.
-        let placeholder = e.serial_text.as_deref().is_none_or(str::is_empty)
-            && matches!(e.serial_number, 0 | 0x0101_0101);
-        if placeholder && !self.instance.is_empty() {
-            format!("{}-{}", e.monitor_id(), self.instance)
+        match &self.edid {
+            Some(e) => e.monitor_id(),
+            None => self.gdi_name.replace(['\\', '.'], ""),
+        }
+    }
+
+    /// The scale to turn pixels into points, never zero.
+    pub fn scale_or_1(&self) -> f32 {
+        if self.scale > 0.0 {
+            self.scale as f32
         } else {
-            e.monitor_id()
+            1.0
         }
     }
 
@@ -59,6 +74,16 @@ impl Display {
             && self.refresh_hz > 0.0
             && self.refresh_hz < self.max_refresh_hz - 1.5
     }
+}
+
+/// The display a backup was made for: the same monitor id, and among identical monitors the one on the same
+/// connection if it is still there (else the first).
+pub fn find_saved<'a>(list: &'a [Display], id: &str, instance: &str) -> Option<&'a Display> {
+    let same: Vec<&Display> = list.iter().filter(|d| d.monitor_id() == id).collect();
+    same.iter()
+        .find(|d| d.instance == instance)
+        .or(same.first())
+        .copied()
 }
 
 /// List the active displays.

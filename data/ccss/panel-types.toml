@@ -8,6 +8,16 @@ note = "QD-OLED (made with an Alienware AW2725DF)"
 ccss = "ips-white-led-LG-UltraGear.ccss"
 note = "White-LED IPS (made with an LG UltraGear)"
 
+[panel.apple-p3-led]
+ccss = "apple-p3-led-MacBookAir.ccss"
+note = "Apple white-LED screen (MacBook Air and older MacBook Pro, iMac, iPad)"
+source = "Colorimeter Corrections Database (https://colorimetercorrections.displaycal.net/, public domain), entry 'Apple MacBookAir9,1 (i1 Pro 2)', hash 6cbc61d0caabc55a7fb3b1b997c3b615, measured against an X-Rite i1 Pro 2"
+
+[panel.apple-miniled]
+ccss = "apple-miniled-MacBookPro14-M4.ccss"
+note = "Apple mini-LED screen (MacBook Pro 14 and 16, Pro Display XDR, iPad Pro)"
+source = "Colorimeter Corrections Database (https://colorimetercorrections.displaycal.net/, public domain), entry 'MacBook Pro 14inch M4 (i1 Pro 3)', hash c3281fadaf25c09017bf0f64fdbfe5dc, measured against an X-Rite i1 Pro 3"
+
 [panel.pfs-ips]
 ccss = "pfs-ips-Samsung-G70D.ccss"
 note = "Phosphor-film IPS (made with a Samsung Odyssey G70D)"

@@ -93,6 +93,12 @@ impl App {
     // ---- 1 to 5 -------------------------------------------------------------------------------------------------
 
     fn s_welcome(&mut self, ui: &mut Ui) {
+        if crate::paths::translocated() {
+            // The stick's data cannot be read from here, so the words are built in.
+            title(ui, "Open it straight from the stick");
+            body(ui, crate::paths::TRANSLOCATED_STEPS);
+            return;
+        }
         self.head(ui, "welcome");
         for k in ["welcome_line_1", "welcome_line_2", "welcome_line_3"] {
             status(ui, true, &self.t(k));
@@ -100,6 +106,9 @@ impl App {
         ui.add_space(12.0);
         if let Some(e) = &self.load_error {
             callout(ui, &self.t("welcome_data_error"), e);
+        }
+        for w in self.data_warnings.iter().chain(&self.ccss_warnings) {
+            callout(ui, &self.t("welcome_data_warning"), w);
         }
         if crate::paths::argyll_bin().is_none() && self.argyll_error.is_some() {
             let dir = crate::paths::stick_root()
@@ -117,16 +126,6 @@ impl App {
         }
         if let Some(e) = &self.argyll_error {
             callout(ui, &self.t("welcome_tools_error"), e);
-        }
-        if cfg!(target_os = "macos")
-            && std::env::current_exe()
-                .is_ok_and(|p| p.display().to_string().contains("AppTranslocation"))
-        {
-            callout(
-                ui,
-                &self.t("welcome_translocated"),
-                &crate::paths::stick_root().display().to_string(),
-            );
         }
         if !self.detected && self.argyll_error.is_none() {
             quiet(ui, &self.t("welcome_checking"));
@@ -665,7 +664,13 @@ impl App {
         self.head_named(ui, "monitor_setup");
         let Some(i) = self.pos.display else { return };
         let d = &self.displays[i];
-        if !d.setup_done {
+        if d.setup_error {
+            callout(
+                ui,
+                &self.t("setup_failed"),
+                d.error.as_deref().unwrap_or_default(),
+            );
+        } else if !d.setup_done {
             ui.horizontal(|ui| {
                 ui.spinner();
                 quiet(ui, &self.t("setup_saving"));
@@ -677,7 +682,12 @@ impl App {
                     true,
                     &self.tf("setup_saved", &[("n", info.saved.len().to_string())]),
                 ),
-                Some(k) => quiet(ui, &self.t(k)),
+                Some(k) => {
+                    quiet(ui, &self.t(k));
+                    if let Some(why) = &info.detail {
+                        meta(ui, why);
+                    }
+                }
             }
         }
         ui.add_space(8.0);
@@ -1132,14 +1142,15 @@ impl App {
                 &self.t("loader_needs_admin"),
                 &self.t("loader_needs_admin_why"),
             );
-            if theme::secondary_button(ui, &self.t("btn_ask_windows"), true).clicked() {
-                match sys::run_elevated("enable-loader") {
-                    Ok(()) => {
-                        self.displays[i].loader_off = crate::loader::state() == Some(false);
-                        self.loader_admin_needed = false;
-                    }
-                    Err(e) => self.note = Some(format!("{e:#}")),
-                }
+            if theme::secondary_button(ui, &self.t("btn_ask_windows"), !self.is_busy()).clicked() {
+                // On a worker thread (the prompt waits for the person); the loader's own state decides the result.
+                self.spawn(Request::EnableLoader);
+            }
+            if self.busy == Some(Job::EnableLoader) {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    quiet(ui, &self.t("adjusting"));
+                });
             }
         }
     }
@@ -1215,6 +1226,9 @@ impl App {
                 });
                 for l in self.displays[i].undone.clone() {
                     status(ui, true, &l);
+                }
+                if let Some(e) = self.displays[i].error.clone() {
+                    callout(ui, &self.t("undo_failed"), &e);
                 }
             }
         }

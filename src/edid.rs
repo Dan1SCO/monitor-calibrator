@@ -80,6 +80,22 @@ impl Edid {
         })
     }
 
+    /// What can be told of a monitor without its EDID bytes (macOS on Apple Silicon does not list them): the
+    /// manufacturer code packed as in an EDID (as CoreGraphics gives it), the product code and the serial number.
+    pub fn from_ids(pnp: u32, product: u32, serial: u32, name: Option<String>) -> Edid {
+        let letter = |v: u32| char::from(b'A' + ((v & 0x1F).saturating_sub(1)) as u8);
+        Edid {
+            vendor: [letter(pnp >> 10), letter(pnp >> 5), letter(pnp)]
+                .iter()
+                .collect(),
+            product: product as u16,
+            serial_number: serial,
+            name,
+            digital: true,
+            ..Edid::default()
+        }
+    }
+
     /// Stable id for result folders: vendor, product, serial, for example "MSI-3CB0-00000001".
     pub fn monitor_id(&self) -> String {
         let serial = self

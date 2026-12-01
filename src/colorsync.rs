@@ -19,6 +19,8 @@ unsafe extern "C" {
 unsafe extern "C" {
     static kColorSyncDisplayDeviceClass: *const c_void;
     static kColorSyncDeviceDefaultProfileID: *const c_void;
+    static kColorSyncCustomProfiles: *const c_void;
+    fn ColorSyncDeviceCopyDeviceInfo(class: *const c_void, device: *const c_void) -> *const c_void;
     fn ColorSyncDeviceSetCustomProfiles(
         class: *const c_void,
         device: *const c_void,
@@ -46,6 +48,16 @@ unsafe extern "C" {
         value_cb: *const c_void,
     ) -> *const c_void;
     fn CFRelease(o: *const c_void);
+    fn CFDictionaryGetValue(d: *const c_void, key: *const c_void) -> *const c_void;
+    fn CFDictionaryGetTypeID() -> usize;
+    fn CFGetTypeID(o: *const c_void) -> usize;
+    fn CFURLGetTypeID() -> usize;
+    fn CFURLGetFileSystemRepresentation(
+        url: *const c_void,
+        resolve: u8,
+        buf: *mut u8,
+        max: isize,
+    ) -> u8;
 }
 
 /// The user's ColorSync profile folder.
@@ -54,8 +66,42 @@ pub fn profiles_dir() -> Result<PathBuf> {
     Ok(PathBuf::from(home).join("Library/ColorSync/Profiles"))
 }
 
-/// Set (`Some(url)`) or clear (`None`) the display's custom profile.
-fn set_custom(display_id: u32, profile: Option<&Path>) -> Result<()> {
+/// The display's custom profile (the one the user or a calibration set), if it has one; None when it uses the
+/// factory profile.
+pub fn current_custom(display_id: u32) -> Result<Option<PathBuf>> {
+    // SAFETY: every CF object created or copied here is released; values read from the dictionaries are only used
+    // while their owner is alive.
+    unsafe {
+        let uuid = CGDisplayCreateUUIDFromDisplayID(display_id);
+        if uuid.is_null() {
+            bail!("macOS does not know display {display_id}");
+        }
+        let info = ColorSyncDeviceCopyDeviceInfo(kColorSyncDisplayDeviceClass, uuid);
+        CFRelease(uuid);
+        if info.is_null() {
+            return Ok(None);
+        }
+        let mut found = None;
+        let custom = CFDictionaryGetValue(info, kColorSyncCustomProfiles);
+        if !custom.is_null() && CFGetTypeID(custom) == CFDictionaryGetTypeID() {
+            let url = CFDictionaryGetValue(custom, kColorSyncDeviceDefaultProfileID);
+            if !url.is_null() && CFGetTypeID(url) == CFURLGetTypeID() {
+                let mut buf = [0u8; 1024];
+                if CFURLGetFileSystemRepresentation(url, 1, buf.as_mut_ptr(), 1024) != 0 {
+                    let n = buf.iter().position(|&b| b == 0).unwrap_or(0);
+                    found = Some(PathBuf::from(
+                        String::from_utf8_lossy(&buf[..n]).into_owned(),
+                    ));
+                }
+            }
+        }
+        CFRelease(info);
+        Ok(found)
+    }
+}
+
+/// Set (`Some`) or clear (`None`) the display's custom profile.
+pub fn set_custom(display_id: u32, profile: Option<&Path>) -> Result<()> {
     // SAFETY: every CF object created here is released; the statics are the framework's own constants.
     unsafe {
         let uuid = CGDisplayCreateUUIDFromDisplayID(display_id);
@@ -106,19 +152,24 @@ fn set_custom(display_id: u32, profile: Option<&Path>) -> Result<()> {
     }
 }
 
-/// Copy the profile into the user's folder and make it the display's profile. Returns the installed copy.
+/// Copy the profile into the user's folder and make it the display's profile. Returns the installed copy. A file
+/// already there under that name (the person's own, or another display's) is never overwritten.
 pub fn install(display_id: u32, profile: &Path) -> Result<PathBuf> {
     let dir = profiles_dir()?;
     fs::create_dir_all(&dir)?;
     let dest = dir.join(profile.file_name().context("profile has no file name")?);
+    if dest.exists() {
+        bail!("{} already exists; it was left alone", dest.display());
+    }
     fs::copy(profile, &dest).with_context(|| format!("cannot copy into {}", dir.display()))?;
     set_custom(display_id, Some(&dest))?;
     Ok(dest)
 }
 
-/// Give the display its factory profile back and remove the copy this program installed.
-pub fn uninstall(display_id: u32, installed: &Path) -> Result<()> {
-    set_custom(display_id, None)?;
+/// Put the display's earlier custom profile back (the factory profile when it had none) and remove the copy this
+/// program installed.
+pub fn uninstall(display_id: u32, installed: &Path, previous: Option<&Path>) -> Result<()> {
+    set_custom(display_id, previous.filter(|p| p.is_file()))?;
     if installed.starts_with(profiles_dir()?) {
         let _ = fs::remove_file(installed);
     }

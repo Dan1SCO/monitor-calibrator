@@ -45,7 +45,7 @@ pub fn run_with(
     cancel: Option<&AtomicBool>,
     mut on_line: impl FnMut(&str),
 ) -> Result<RunResult> {
-    let exe = paths::argyll_tool(tool);
+    let exe = paths::argyll_tool(tool)?;
     let mut cmd = Command::new(&exe);
     cmd.args(args)
         .env("ARGYLL_NOT_INTERACTIVE", "1")
@@ -60,6 +60,8 @@ pub fn run_with(
             exe.display()
         )
     })?;
+    // A child must not outlive this program (Windows does not stop children of a closed program).
+    crate::sys::tie_to_this_program(&child);
     if let Some(mut stdin) = child.stdin.take() {
         // A tool that exits early closes the pipe; that is not an error here.
         let _ = stdin.write_all("\n".repeat(enters).as_bytes());
@@ -107,16 +109,16 @@ pub fn run_with(
     drop(tx);
     let mut lines = Vec::new();
     loop {
+        // Checked on every pass, so a tool that prints all the time can still be stopped.
+        if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
+            let _ = child.kill();
+        }
         match rx.recv_timeout(Duration::from_millis(200)) {
             Ok(l) => {
                 on_line(&l);
                 lines.push(l);
             }
-            Err(mpsc::RecvTimeoutError::Timeout) => {
-                if cancel.is_some_and(|c| c.load(Ordering::Relaxed)) {
-                    let _ = child.kill();
-                }
-            }
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
             Err(mpsc::RecvTimeoutError::Disconnected) => break,
         }
     }
@@ -245,6 +247,8 @@ pub struct DispcalSpec {
     pub out_base: PathBuf,
     /// Also write a matrix/shaper profile here.
     pub profile: Option<PathBuf>,
+    /// The profile's description, which Windows and macOS show in their colour settings (`-O`; `-D` is debug output).
+    pub description: Option<String>,
 }
 
 fn s(v: impl ToString) -> String {
@@ -285,6 +289,9 @@ pub fn dispcal_args(p: &DispcalSpec) -> Vec<String> {
     a.push(format!("-q{}", p.quality));
     if let Some(prof) = &p.profile {
         a.extend([s("-o"), s(prof.display())]);
+        if let Some(d) = &p.description {
+            a.extend([s("-O"), d.clone()]);
+        }
     }
     a.push(s(p.out_base.display()));
     a
@@ -402,6 +409,21 @@ pub fn dispwin_install_args(display: u32, profile: &Path) -> Vec<String> {
         s("-I"),
         s(profile.display()),
     ]
+}
+
+/// Write a straight-line calibration (no correction) in Argyll's .cal format. `dispread -k` with it measures through
+/// no curve at all, so a curve the video card already holds cannot bias the brightness and white loops.
+pub fn write_linear_cal(path: &Path) -> Result<()> {
+    use std::fmt::Write as _;
+    let mut t = String::from(
+        "CAL    \n\nDESCRIPTOR \"Linear calibration for measuring\"\nORIGINATOR \"Monitor Calibrator\"\nDEVICE_CLASS \"DISPLAY\"\nCOLOR_REP \"RGB\"\n\nNUMBER_OF_FIELDS 4\nBEGIN_DATA_FORMAT\nRGB_I RGB_R RGB_G RGB_B\nEND_DATA_FORMAT\n\nNUMBER_OF_SETS 256\nBEGIN_DATA\n",
+    );
+    for i in 0..256 {
+        let v = f64::from(i) / 255.0;
+        let _ = writeln!(t, "{v:.8} {v:.8} {v:.8} {v:.8}");
+    }
+    t.push_str("END_DATA\n");
+    std::fs::write(path, t).with_context(|| format!("cannot write {}", path.display()))
 }
 
 pub const ENTERS_CALIBRATE: usize = 6;

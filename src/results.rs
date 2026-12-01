@@ -14,11 +14,16 @@ use std::{
 pub struct Backup {
     pub created: String,
     pub monitor_id: String,
+    /// The system's connection id for the monitor, kept apart from the id so two identical monitors can be told apart
+    /// without tying the id to a port.
+    #[serde(default)]
+    pub instance: String,
     pub display_name: String,
     pub ddc: Vec<Saved>,
     pub refresh_hz: f64,
     pub loader_was_on: Option<bool>,
-    /// Profile that was installed for this display before the run.
+    /// The user's own profile for this display before the run (a full path), None when it used the system's or the
+    /// factory one.
     pub previous_profile: Option<String>,
 }
 

@@ -95,20 +95,30 @@ pub struct MonitorFile {
     /// Text keys of menu steps done by hand, in order.
     #[serde(default)]
     pub osd_steps_by_hand: Vec<String>,
+    /// The value of the red, green and blue gains (0x16, 0x18, 0x1A) that counts as normal. The white loop never sets
+    /// a gain above this or above the value it started with, whichever is higher.
+    pub gain_nominal: Option<u32>,
+    /// The colour preset (0x14) the monitor must be in for the gains to do anything (its "User" mode).
+    pub gains_need_preset: Option<u32>,
     #[serde(default)]
     pub traps: Traps,
 }
 
-pub fn monitors() -> Result<Vec<MonitorFile>> {
+/// Every monitor data file that can be read, and one plain line for each that cannot (named, so the typo is found).
+/// One bad file never hides the others.
+pub fn monitors() -> Result<(Vec<MonitorFile>, Vec<String>)> {
     let dir = paths::data_dir().join("monitors");
-    let mut out = Vec::new();
+    let (mut out, mut bad) = (Vec::new(), Vec::new());
     for e in fs::read_dir(&dir).with_context(|| format!("cannot read {}", dir.display()))? {
         let p = e?.path();
         if p.extension().is_some_and(|x| x == "toml") {
-            out.push(read_toml(&p)?);
+            match read_toml(&p) {
+                Ok(m) => out.push(m),
+                Err(e) => bad.push(format!("{e:#}")),
+            }
         }
     }
-    Ok(out)
+    Ok((out, bad))
 }
 
 /// What to do for a screen with no data file of its own (`data/generic-monitor.toml`).
@@ -147,6 +157,9 @@ pub fn monitor_for<'a>(files: &'a [MonitorFile], d: &Display) -> Option<&'a Moni
 pub struct PanelType {
     pub ccss: String,
     pub note: String,
+    /// Where the correction file comes from, when it was not measured here.
+    #[serde(default)]
+    pub source: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -161,14 +174,24 @@ pub fn panel_types() -> Result<BTreeMap<String, PanelType>> {
     )
 }
 
-/// Pick the colorimeter correction: the monitor's own file, then its panel type. None means no correction.
+/// Pick the colorimeter correction: the monitor's own file, then its panel type, each only when the file is on the
+/// stick. None means no correction. [`ccss_missing`] names a file that was asked for and is not there.
 pub fn ccss_for(m: Option<&MonitorFile>, panels: &BTreeMap<String, PanelType>) -> Option<PathBuf> {
     let m = m?;
-    let name = m
-        .ccss
-        .clone()
-        .or_else(|| panels.get(&m.panel_tech).map(|p| p.ccss.clone()))?;
-    Some(paths::data_dir().join("ccss").join(name))
+    let dir = paths::data_dir().join("ccss");
+    m.ccss
+        .iter()
+        .chain(panels.get(&m.panel_tech).map(|p| &p.ccss))
+        .map(|n| dir.join(n))
+        .find(|p| p.is_file())
+}
+
+/// The correction file a monitor's data file names that is not on the stick, if any.
+pub fn ccss_missing(m: &MonitorFile) -> Option<String> {
+    m.ccss
+        .as_ref()
+        .filter(|n| !paths::data_dir().join("ccss").join(n).is_file())
+        .cloned()
 }
 
 // ---- known-models.toml ----------------------------------------------------------------------------------------

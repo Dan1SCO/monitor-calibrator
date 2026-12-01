@@ -127,6 +127,15 @@ mod av {
         }
     }
 
+    /// `[0]` source address, `[1]` 0x80 | length, the payload, then the checksum: the XOR of every byte before it
+    /// and the host address 0x50 the reply is sent to.
+    fn reply_checksum_ok(b: &[u8]) -> bool {
+        let Some(len) = b.get(1).map(|l| usize::from(l & 0x7F)) else {
+            return false;
+        };
+        b.len() > 2 + len && b[..2 + len].iter().fold(0x50u8, |a, x| a ^ x) == b[2 + len]
+    }
+
     /// A string property of a registry entry, if it has one.
     fn string_property(entry: Io, key: &str) -> Option<String> {
         let k = format!("{key}\0");
@@ -233,9 +242,15 @@ mod av {
                     IOAVServiceReadI2C(self.s, CHIP, 0, buf.as_mut_ptr(), buf.len() as u32)
                 };
                 if r == 0 {
-                    return Ok(buf);
+                    // A garbled read must not pass for an answer: the reply's XOR checksum (seeded with the
+                    // host address 0x50) has to match.
+                    if reply_checksum_ok(&buf) {
+                        return Ok(buf);
+                    }
+                    last = "the reply's checksum was wrong".to_string();
+                } else {
+                    last = format!("read failed ({r:#x})");
                 }
-                last = format!("read failed ({r:#x})");
                 sleep(Duration::from_millis(50));
             }
             bail!("the monitor did not answer over DDC ({last})")
@@ -264,7 +279,8 @@ mod av {
             // A capability string comes in fragments of up to 32 bytes; an empty fragment ends it.
             for _ in 0..64 {
                 let r = self.exchange(&[0xF3, (offset >> 8) as u8, offset as u8], 38)?;
-                if r.len() < 5 || r[2] != 0xE3 {
+                // The reply echoes the offset it answers; a fragment from another offset would garble the text.
+                if r.len() < 5 || r[2] != 0xE3 || u16::from_be_bytes([r[3], r[4]]) != offset {
                     bail!("the monitor does not report capabilities");
                 }
                 let n = ((r[1] & 0x7F) as usize).saturating_sub(3).min(r.len() - 5);

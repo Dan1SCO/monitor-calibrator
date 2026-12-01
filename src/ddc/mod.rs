@@ -15,6 +15,9 @@ mod win;
 
 /// Standard MCCS codes the program may write: brightness, contrast, colour preset, RGB gains, gamma.
 pub const ALLOWED_WRITES: [u8; 7] = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x72];
+/// The codes the program actually writes (brightness and the three gains): the only ones it saves and puts back.
+/// Colour preset (0x14) is not here: putting it back would reload the preset and undo the values just restored.
+pub const CHANGED_CODES: [u8; 4] = [0x10, 0x16, 0x18, 0x1A];
 /// Codes never written, even when a monitor file or capabilities string lists them: factory restore, geometry
 /// resets, input select, key lock, OSD language and the unlock/overdrive registers of vendor menus.
 pub const DENIED_WRITES: [u8; 11] = [
@@ -216,16 +219,18 @@ impl Ddc {
         Ok(self.caps.insert(parse_caps(&raw)))
     }
 
-    /// Read the standard writable settings this monitor lists, so they can be put back. Needs the caps loaded.
-    pub fn backup(&mut self) -> Vec<Saved> {
+    /// Read the settings the program changes (brightness and the gains) that this monitor lists and its data file
+    /// allows, so they can be put back. Needs the caps loaded.
+    pub fn backup(&mut self, monitor_allowed: Option<&[u8]>) -> Vec<Saved> {
         let listed: Vec<u8> = self
             .caps
             .as_ref()
             .map(|c| {
-                ALLOWED_WRITES
+                CHANGED_CODES
                     .iter()
                     .copied()
                     .filter(|k| c.vcp.contains_key(k))
+                    .filter(|k| monitor_allowed.is_none_or(|a| a.contains(k)))
                     .collect()
             })
             .unwrap_or_default();
@@ -261,11 +266,22 @@ impl Ddc {
         Ok(())
     }
 
-    /// Put saved settings back.
-    pub fn restore(&mut self, saved: &[Saved], monitor_allowed: Option<&[u8]>) -> Result<()> {
-        for s in saved {
-            self.write_checked(s.code, s.value, monitor_allowed)?;
+    /// Put saved settings back: only the codes the program changes, only those whose value differs now, and a code
+    /// that fails does not stop the rest. Returns one plain line for each that failed.
+    pub fn restore(&mut self, saved: &[Saved], monitor_allowed: Option<&[u8]>) -> Vec<String> {
+        let mut failed = Vec::new();
+        for s in saved
+            .iter()
+            .filter(|s| CHANGED_CODES.contains(&s.code))
+            .filter(|s| monitor_allowed.is_none_or(|a| a.contains(&s.code)))
+        {
+            if self.port.read(s.code).is_ok_and(|v| v.cur == s.value) {
+                continue;
+            }
+            if let Err(e) = self.write_checked(s.code, s.value, monitor_allowed) {
+                failed.push(format!("code 0x{:02X}: {e:#}", s.code));
+            }
         }
-        Ok(())
+        failed
     }
 }

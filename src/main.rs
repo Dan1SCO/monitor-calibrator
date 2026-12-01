@@ -6,7 +6,7 @@ use monitor_calibrator::{
     analyse, argyll, data,
     ddc::{self, DEFAULT_READS, Ddc},
     display::{self, Display},
-    loader, paths, prechecks, prepare,
+    loader, paths, prechecks, prepare, profile,
     report::{Assessment, DisplayResult},
     results::{self, RunDir},
     solve,
@@ -155,7 +155,10 @@ fn detect(json: bool) -> Result<()> {
         println!("{}", serde_json::to_string_pretty(&displays)?);
         return Ok(());
     }
-    let monitors = data::monitors().unwrap_or_default();
+    let (monitors, bad_files) = data::monitors().unwrap_or_default();
+    for b in &bad_files {
+        println!("! monitor data file skipped: {b}");
+    }
     let panels = data::panel_types().unwrap_or_default();
     let texts = data::Texts::load().ok();
     for (i, d) in displays.iter().enumerate() {
@@ -189,7 +192,7 @@ fn detect(json: bool) -> Result<()> {
             ),
             None => println!("   HDR: unknown"),
         }
-        if let Some(e) = &d.edid {
+        if let Some(e) = d.edid.as_ref().filter(|e| e.year > 0) {
             println!(
                 "   EDID: {} {:04X}, made {}/{}, {}x{} cm, panel white xy {:.4},{:.4}",
                 e.vendor,
@@ -200,6 +203,13 @@ fn detect(json: bool) -> Result<()> {
                 e.height_cm,
                 e.white_xy[0],
                 e.white_xy[1]
+            );
+        }
+        if let Some(e) = d.edid.as_ref().filter(|e| e.year == 0) {
+            // No EDID bytes (macOS on Apple Silicon): the ids the system gives stand in for them.
+            println!(
+                "   ids from the system: {} {:04X}, serial {:08X}",
+                e.vendor, e.product, e.serial_number
             );
         }
         let m = data::monitor_for(&monitors, d);
@@ -215,6 +225,16 @@ fn detect(json: bool) -> Result<()> {
                     .unwrap_or_default()
             ),
             None => println!("   colorimeter correction: none known (the program will warn)"),
+        }
+        if let Some(f) = m.and_then(data::ccss_missing) {
+            println!("   ! the correction file {f} named in the data file is not on the stick");
+        }
+        match profile::current(d) {
+            Ok(Some(p)) => println!("   user's colour profile: {}", p.display()),
+            Ok(None) => {
+                println!("   user's colour profile: none (the system's or the factory one)")
+            }
+            Err(e) => println!("   user's colour profile: unknown ({e:#})"),
         }
         for key in prechecks::warnings(d, m) {
             let line = texts
@@ -271,7 +291,7 @@ fn ddc_write(code: &str, value: u32, n: usize, apply: bool) -> Result<()> {
     let code = parse_hex(code)?;
     let displays = display::list()?;
     let d = pick(&displays, n)?;
-    let monitors = data::monitors().unwrap_or_default();
+    let monitors = data::monitors()?.0;
     let allowed = data::monitor_for(&monitors, d).and_then(|m| m.ddc_allowed.clone());
     // A standard-range check that needs no monitor access: manufacturer and unlisted codes stop here.
     ddc::check_write(
@@ -292,7 +312,7 @@ fn ddc_write(code: &str, value: u32, n: usize, apply: bool) -> Result<()> {
     }
     let mut ddc = Ddc::open(d)?;
     ddc.load_caps()?;
-    let saved = ddc.backup();
+    let saved = ddc.backup(allowed.as_deref());
     println!("saved current values: {saved:?}");
     ddc.write_checked(code, value, allowed.as_deref())?;
     println!("wrote 0x{code:02X}={value} and read it back");

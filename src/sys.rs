@@ -58,6 +58,52 @@ impl Drop for Awake {
     }
 }
 
+/// Tie a child process to this program: when the program ends for any reason, Windows ends the child too (a job
+/// object with kill-on-close). Other systems already end children with their program or leave that to the caller.
+pub fn tie_to_this_program(child: &std::process::Child) {
+    #[cfg(windows)]
+    {
+        use std::{ffi::c_void, os::windows::io::AsRawHandle, sync::OnceLock};
+        use windows::{
+            Win32::{
+                Foundation::HANDLE,
+                System::JobObjects::{
+                    AssignProcessToJobObject, CreateJobObjectW, JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+                    JOBOBJECT_EXTENDED_LIMIT_INFORMATION, JobObjectExtendedLimitInformation,
+                    SetInformationJobObject,
+                },
+            },
+            core::PCWSTR,
+        };
+        // The job handle lives as long as the program: closing it (at exit) is what kills the children.
+        static JOB: OnceLock<Option<isize>> = OnceLock::new();
+        let job = JOB.get_or_init(|| {
+            // SAFETY: plain calls; the structure is fully initialised and its size is passed.
+            unsafe {
+                let h = CreateJobObjectW(None, PCWSTR::null()).ok()?;
+                let mut info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION::default();
+                info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                SetInformationJobObject(
+                    h,
+                    JobObjectExtendedLimitInformation,
+                    (&raw const info).cast::<c_void>(),
+                    size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+                )
+                .ok()?;
+                Some(h.0 as isize)
+            }
+        });
+        if let Some(h) = job {
+            // SAFETY: both handles are live; a child already in another job is left as it is.
+            let _ = unsafe {
+                AssignProcessToJobObject(HANDLE(*h as *mut c_void), HANDLE(child.as_raw_handle()))
+            };
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = child;
+}
+
 /// No console window for a helper process.
 #[cfg(windows)]
 fn hidden(cmd: &mut Command) -> &mut Command {
@@ -150,14 +196,17 @@ pub fn run_elevated(args: &str) -> Result<()> {
     #[cfg(windows)]
     {
         let exe = std::env::current_exe()?;
+        let quote = |s: &str| s.replace('\'', "''");
+        // -PassThru and the exit code carry the elevated program's own result back (a failed step is a failure here).
         let script = format!(
-            "Start-Process -FilePath '{}' -ArgumentList '{args}' -Verb RunAs -Wait",
-            exe.display().to_string().replace('\'', "''")
+            "$p = Start-Process -FilePath '{}' -ArgumentList '{}' -Verb RunAs -Wait -PassThru; exit $p.ExitCode",
+            quote(&exe.display().to_string()),
+            quote(args)
         );
         let st = hidden(Command::new("powershell").args(["-NoProfile", "-Command", &script]))
             .status()?;
         if !st.success() {
-            bail!("the permission was not given");
+            bail!("the step was not allowed, or it did not work");
         }
         Ok(())
     }

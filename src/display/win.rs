@@ -13,9 +13,13 @@ use windows::{
             DISPLAYCONFIG_TARGET_DEVICE_NAME, DisplayConfigGetDeviceInfo,
             GetDisplayConfigBufferSizes, QDC_ONLY_ACTIVE_PATHS, QueryDisplayConfig,
         },
-        Foundation::ERROR_SUCCESS,
-        Graphics::Gdi::{DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplaySettingsW},
+        Foundation::{ERROR_SUCCESS, POINT},
+        Graphics::Gdi::{
+            DEVMODEW, ENUM_CURRENT_SETTINGS, EnumDisplaySettingsW, MONITOR_DEFAULTTONEAREST,
+            MonitorFromPoint,
+        },
         System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_BINARY, RegGetValueW},
+        UI::HiDpi::{GetDpiForMonitor, MDT_EFFECTIVE_DPI},
     },
     core::PCWSTR,
 };
@@ -92,6 +96,25 @@ fn modes_of(device: &str) -> (i32, i32, u32, u32, f64, f64) {
             i += 1;
         }
         (pos.x, pos.y, w, h, f, max)
+    }
+}
+
+/// The system's scaling of the monitor under the middle of a display (1.0 = 96 dpi). 1.0 when it cannot be read.
+fn scale_at(x: i32, y: i32, w: u32, h: u32) -> f64 {
+    let pt = POINT {
+        x: x + (w / 2) as i32,
+        y: y + (h / 2) as i32,
+    };
+    let (mut dx, mut dy) = (96u32, 96u32);
+    // SAFETY: plain calls with out-parameters.
+    let ok = unsafe {
+        let m = MonitorFromPoint(pt, MONITOR_DEFAULTTONEAREST);
+        GetDpiForMonitor(m, MDT_EFFECTIVE_DPI, &mut dx, &mut dy).is_ok()
+    };
+    if ok && dx > 0 {
+        f64::from(dx) / 96.0
+    } else {
+        1.0
     }
 }
 
@@ -184,9 +207,10 @@ pub fn list() -> Result<Vec<Display>> {
             supported: bits & 1 != 0,
             enabled: bits & 2 != 0,
         });
-        // The built-in panel of a laptop is an internal connection (outputTechnology 0x80000000 = internal, 11 = eDP).
-        let built_in = p.targetInfo.outputTechnology.0 == 0x8000_0000u32 as i32
-            || p.targetInfo.outputTechnology.0 == 11;
+        // The built-in panel of a laptop is an internal connection: 0x80000000 = internal, 6 = LVDS, 11 = eDP,
+        // 13 = embedded UDI.
+        const INTERNAL: i32 = 0x8000_0000_u32 as i32;
+        let built_in = matches!(p.targetInfo.outputTechnology.0, 6 | 11 | 13 | INTERNAL);
         let instance = device_path
             .trim_start_matches(r"\\?\")
             .split('#')
@@ -207,6 +231,11 @@ pub fn list() -> Result<Vec<Display>> {
             refresh_hz,
             max_refresh_hz,
             hdr,
+            scale: scale_at(x, y, width, height),
+            win_adapter: (i64::from(p.targetInfo.adapterId.HighPart) << 32)
+                | i64::from(p.targetInfo.adapterId.LowPart),
+            win_source: p.sourceInfo.id,
+            ..Display::default()
         });
     }
     out.sort_by(|a, b| a.gdi_name.cmp(&b.gdi_name));
