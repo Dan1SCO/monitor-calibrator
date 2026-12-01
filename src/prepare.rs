@@ -276,6 +276,8 @@ pub struct StickParts<'a> {
     pub win_exe: Option<&'a Path>,
     /// A finished `Monitor Calibrator.app` (from `package-mac-app`), copied to the stick's top folder.
     pub mac_app: Option<&'a Path>,
+    /// The Linux x86_64 program, copied to the stick's top folder with a double-click launcher.
+    pub linux_bin: Option<&'a Path>,
 }
 
 /// Lay out the stick: `data/` (with the monitor library), the instructions, an empty `Displays/` folder and the
@@ -332,6 +334,40 @@ pub fn lay_out(
         let n = copy_tree(app, &to)?;
         log(&format!("{}: {n} files copied", to.display()));
     }
+    if let Some(linux) = parts.linux_bin {
+        let name = "monitor-calibrator";
+        let to = stick.join(name);
+        fs::copy(linux, &to).with_context(|| format!("cannot copy {}", linux.display()))?;
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&to, fs::Permissions::from_mode(0o755))?;
+        }
+        log(&format!("{name}: copied from {}", linux.display()));
+        write_linux_stick_launchers(stick, log)?;
+    }
+    Ok(())
+}
+
+/// Write a double-clickable Linux desktop launcher and shell wrapper at the stick root.
+fn write_linux_stick_launchers(stick: &Path, log: &mut dyn FnMut(&str)) -> Result<()> {
+    let sh = stick.join("open-on-linux.sh");
+    fs::write(
+        &sh,
+        "#!/usr/bin/env sh\nset -e\nDIR=$(CDPATH= cd -- \"$(dirname -- \"$0\")\" && pwd)\nexec \"$DIR/monitor-calibrator\" \"$@\"\n",
+    )?;
+    let desktop = stick.join("Monitor Calibrator.desktop");
+    fs::write(
+        &desktop,
+        "[Desktop Entry]\nType=Application\nName=Monitor Calibrator\nComment=Calibrate monitors and televisions with a colorimeter\nExec=sh -c 'exec \"$(dirname \"$1\")/monitor-calibrator\"' _ %k\nTerminal=false\nCategories=Graphics;Utility;\n",
+    )?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&sh, fs::Permissions::from_mode(0o755))?;
+        fs::set_permissions(&desktop, fs::Permissions::from_mode(0o755))?;
+    }
+    log("Monitor Calibrator.desktop and open-on-linux.sh: written");
     Ok(())
 }
 

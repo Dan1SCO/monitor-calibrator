@@ -171,7 +171,7 @@ Minor edge cases and later work, found while building the wizard.
   calibration screens as fixed references. (6) Its own before and after page ("Captured black was lifted to 6 %. Now
   0 %."), and for a capture-and-view chain (PS5, Elgato, PushFPS, MSI) two lines: the numbers arriving are right, the
   screen shows them right. Capture devices stay out of screen calibration and the start-up findings.
-- Parked: Linux port (nobody the kit is for uses it today; shared modules stay portable), ageing and wear tracking,
+- Parked: ageing and wear tracking,
   replay of recorded runs, twin copy, HDR colour-volume extras, re-check reminders, vendor paths for Gigabyte, Acer,
   BenQ and Dell, the TV's own pattern generator (LG and Panasonic only, protocol varies by model), a portable "match
   this reference" target file.

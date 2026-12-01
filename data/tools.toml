@@ -20,6 +20,11 @@ platform = "mac-x64"
 url = "https://www.argyllcms.com/Argyll_V3.5.0_osx10.6_x86_64_bin.tgz"
 sha256 = "69fcab29d555890434e90c91f7a2b86f0a21551f194dd816a8681d0f7e99a01d"
 
+[[argyll.package]]
+platform = "linux"
+url = "https://www.argyllcms.com/Argyll_V3.5.0_linux_x86_64_bin.tgz"
+sha256 = "0d1da052de22396f4141c5ca3ee0c17a434bc142048a327dd86565a9f20d0c13"
+
 # ffmpeg, for the signal check (reads a USB capture device) and the television pattern video. Windows gets the pinned
 # GyanD "essentials" build (GPL, has DirectShow); the Mac has no pinned build: the program uses the ffmpeg already on
 # the computer (Homebrew's, `brew install ffmpeg`). Each `files` entry is "path inside the archive after the top folder

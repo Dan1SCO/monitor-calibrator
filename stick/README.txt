@@ -8,12 +8,21 @@ ON WINDOWS
   1. Plug in the colorimeter.
   2. Double-click monitor-calibrator.exe.
   3. If Windows says "Windows protected your PC", choose More info, then Run anyway. (The program is not signed.)
-  4. Press Calibrate and follow the steps. Your old settings are saved first; the last screen has an Undo.
+  4. Choose Portable mode (run straight from the stick) or Install on this computer (adds a Start Menu shortcut and
+     local data so it works without the stick).
+  5. Press Calibrate and follow the steps. Your old settings are saved first; the last screen has an Undo.
 
 ON A MAC
   1. Plug in the colorimeter.
-  2. Open "Monitor Calibrator" on the stick. The first time, macOS blocks it: see OPEN-ON-MAC.txt.
-  3. Press Calibrate and follow the steps.
+  2. Double-click "Monitor Calibrator" on the stick. The first time, macOS may block it: see OPEN-ON-MAC.txt.
+  3. Choose Portable mode or Install on this computer (copies Monitor Calibrator.app into ~/Applications).
+  4. Press Calibrate and follow the steps.
+
+ON LINUX
+  1. Plug in the colorimeter.
+  2. Double-click "Monitor Calibrator.desktop" (or run ./monitor-calibrator / ./open-on-linux.sh).
+  3. Choose Portable mode or Install on this computer (adds an application launcher and ~/.local/bin/monitor-calibrator).
+  4. Press Calibrate and follow the steps.
 
 THE MAIN PATH AND THE EXTRAS
   Calibrate is the one big button. It asks what you want (accurate, match a screen you trust, or find the best screen),

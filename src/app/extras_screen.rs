@@ -138,6 +138,10 @@ impl App {
                 self.comfort.tool = None;
                 self.open_check();
             }
+            "install_manage" => {
+                self.install.refresh();
+                self.go(Pos::new("install", None));
+            }
             "check_setup" => {
                 self.signal_open = false;
                 self.comfort.tool = Some(Tool::Setup);

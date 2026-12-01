@@ -203,9 +203,11 @@ fn open_target(target: &str) -> Result<()> {
     hidden(Command::new("cmd").args(["/c", "start", "", target])).spawn()?;
     #[cfg(target_os = "macos")]
     Command::new("open").arg(target).spawn()?;
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(target_os = "linux")]
+    Command::new("xdg-open").arg(target).spawn()?;
+    #[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
     bail!("cannot open {target} on this system");
-    #[cfg(any(windows, target_os = "macos"))]
+    #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
     Ok(())
 }
 
@@ -229,7 +231,10 @@ pub fn open_settings(which: Settings) -> Result<()> {
         }
     });
     #[cfg(not(any(windows, target_os = "macos")))]
-    bail!("no settings pane on this system")
+    {
+        let _ = which;
+        bail!("no settings pane on this system")
+    }
 }
 
 /// Windows: set one display to a refresh rate it lists, for this session only (nothing is saved).

@@ -1,0 +1,9 @@
+# Per-user installation metadata for Windows, macOS, and Linux (src/install.rs).
+# No administrator password, UAC prompt, or sudo is ever required.
+app_name = "Monitor Calibrator"
+unix_name = "monitor-calibrator"
+bundle_id = "com.monitor-calibrator.app"
+launch_agent_id = "com.monitor-calibrator.startup-check"
+win_uninstall_key = "MonitorCalibrator"
+win_run_value = "MonitorCalibratorCheck"
+desktop_comment = "Calibrate monitors and televisions with a colorimeter"

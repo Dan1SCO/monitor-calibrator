@@ -53,6 +53,12 @@ desc = "extra_past_report_desc"
 when = "has_report"
 
 [[extra]]
+id = "install_manage"
+scope = "start"
+label = "btn_install_manage"
+desc = "extra_install_manage_desc"
+
+[[extra]]
 id = "fine_tune"
 scope = "screen"
 label = "btn_fine_tune"

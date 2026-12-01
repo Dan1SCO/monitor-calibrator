@@ -28,7 +28,10 @@ settings (gamma formula, delta E formula, LUT size, window size stay the kit's d
 picture-mode reset are not hidden: each shows as one plain line while it is active.
 
 Portable monitor calibration kit: one Rust program on a USB stick that walks someone through calibrating their
-monitors with an i1Display Pro / ColorChecker Display Pro, on Windows and on a Mac (Apple Silicon first). The core is
+monitors with an i1Display Pro / ColorChecker Display Pro, on Windows, macOS (Apple Silicon first) and Linux. Double-click
+from the USB stick opens a startup choice: **Portable mode** (run straight from the drive, nothing installed) or
+**Install on this computer** (per-user app, data, platform colour tools, OS launcher, optional sign-in check, no admin;
+`src/install.rs`, `src/app/install_ui.rs`, `data/install.toml`, CLI `install-status`, `install`, `uninstall`). The core is
 the library with a command-line; the egui wizard (`src/app/`, screens of `docs/ui-flow.md`) opens when the program runs
 with no command. Design: `docs/architecture.md`.
 

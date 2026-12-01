@@ -6,6 +6,7 @@ mod check;
 mod comfort;
 mod extras;
 mod extras_screen;
+mod install_ui;
 pub mod measuring;
 mod output;
 mod screens;
@@ -267,6 +268,9 @@ pub enum OverlayKind {
 pub enum Act {
     Next,
     Back,
+    ModeContinue,
+    RunInstall,
+    OpenInstalled,
     Quit,
     Stop,
     OpenReport,
@@ -352,6 +356,8 @@ pub struct App {
     pub tv: Tv,
     /// Every extra, from `data/extras.toml`: the Extras screen and the card on a finished screen are drawn from it.
     pub extras: Vec<extras_screen::ExtraDef>,
+    /// Startup portable/install choice and per-user installation state (`install_ui.rs`).
+    pub install: install_ui::InstallState,
     /// The signal check (a USB capture device reads a grey wedge).
     pub signal: extras_screen::SignalState,
     pub signal_open: bool,
@@ -570,6 +576,7 @@ impl App {
             output,
             tv,
             extras,
+            install: install_ui::InstallState::default(),
             signal: extras_screen::SignalState::default(),
             signal_open: false,
             texts,
@@ -597,7 +604,18 @@ impl App {
             data_warnings,
             ccss_warnings: vec![],
             closing: false,
-            pos: Pos::new("welcome", None),
+            pos: Pos::new(
+                if shot.is_none()
+                    && opts.measure_settings.is_none()
+                    && paths::run_mode() == paths::RunMode::Portable
+                    && !paths::translocated()
+                {
+                    "mode_choice"
+                } else {
+                    "welcome"
+                },
+                None,
+            ),
             displays: vec![],
             instruments: vec![],
             instrument_poll: None,
@@ -1704,6 +1722,31 @@ impl App {
         let d = idx.and_then(|i| self.displays.get(i));
         let busy = self.is_busy();
         match step.as_str() {
+            "mode_choice" => {
+                b.back = None;
+                b.primary = Some((
+                    self.t("btn_continue"),
+                    Act::ModeContinue,
+                    !paths::translocated(),
+                ));
+                if self.install.status.installed {
+                    b.secondary = Some((self.t("btn_open_installed"), Act::OpenInstalled));
+                }
+            }
+            "install" => {
+                b.back = Some("btn_back");
+                let label = if self.install.status.installed {
+                    self.t("btn_update_install")
+                } else {
+                    self.t("btn_install_now")
+                };
+                b.primary = Some((label, Act::RunInstall, !self.install.busy()));
+                if self.install.status.installed
+                    && self.install.status.mode != paths::RunMode::Installed
+                {
+                    b.secondary = Some((self.t("btn_open_installed"), Act::OpenInstalled));
+                }
+            }
             "welcome" => {
                 b.primary = Some((
                     self.t("btn_start"),
@@ -1877,7 +1920,22 @@ impl App {
         let idx = self.pos.display;
         match a {
             Act::Next => self.next(),
-            Act::Back => self.back(),
+            Act::Back => {
+                if self.pos.step == "install" {
+                    self.go(Pos::new("welcome", None));
+                } else {
+                    self.back();
+                }
+            }
+            Act::ModeContinue => match self.install.pick {
+                install_ui::StartPick::Portable => self.go(Pos::new("welcome", None)),
+                install_ui::StartPick::Install => {
+                    self.install.refresh();
+                    self.go(Pos::new("install", None));
+                }
+            },
+            Act::RunInstall => self.start_install(),
+            Act::OpenInstalled => self.open_installed_and_quit(),
             Act::OpenExtras => self.go(Pos::new("extras", None)),
             Act::Quit => self.ctx.send_viewport_cmd(egui::ViewportCommand::Close),
             Act::Stop => self.confirm_stop = true,
@@ -2381,6 +2439,7 @@ impl eframe::App for App {
             });
         }
         self.poll(ctx);
+        self.install_poll();
         if self.shot.is_some() && self.displays.first().is_some_and(|d| d.after.is_none()) {
             self.done_shot_fill();
         }

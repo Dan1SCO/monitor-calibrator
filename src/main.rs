@@ -117,6 +117,29 @@ enum Cmd {
         /// A finished `Monitor Calibrator.app` to put on the stick.
         #[arg(long)]
         mac_app: Option<PathBuf>,
+        /// The Linux x86_64 program to put on the stick (with a double-click launcher).
+        #[arg(long)]
+        linux_bin: Option<PathBuf>,
+    },
+    /// Show whether this process is running portable or installed, and this computer's per-user install paths (read-only).
+    InstallStatus,
+    /// Install the program, data, and this computer's colour tools for the current user (no admin required).
+    Install {
+        /// Skip creating a Start Menu shortcut / desktop entry.
+        #[arg(long)]
+        no_launcher: bool,
+        /// Skip copying existing Displays/ data from the stick.
+        #[arg(long)]
+        no_copy_displays: bool,
+        /// Also add a per-user sign-in setup check (`startup-check --at-sign-in --apply`).
+        #[arg(long)]
+        startup_check: bool,
+    },
+    /// Remove the per-user installation, launchers, and sign-in check entry.
+    Uninstall {
+        /// Also delete the local Displays/ folder (backups and reports).
+        #[arg(long)]
+        remove_data: bool,
     },
     /// Build `Monitor Calibrator.app` from one macOS program, or two (arm64 and x86_64) joined into a universal one.
     PackageMacApp {
@@ -1356,6 +1379,7 @@ fn main() -> Result<()> {
             only,
             win_exe,
             mac_app,
+            linux_bin,
         } => {
             let source = paths::stick_root();
             let stick = dest.unwrap_or_else(|| source.clone());
@@ -1370,9 +1394,65 @@ fn main() -> Result<()> {
                 &prepare::StickParts {
                     win_exe: win_exe.as_deref(),
                     mac_app: mac_app.as_deref(),
+                    linux_bin: linux_bin.as_deref(),
                 },
                 log,
             )
+        }
+        Cmd::InstallStatus => {
+            let st = monitor_calibrator::install::status();
+            println!("mode: {:?}", st.mode);
+            println!("installed: {}", st.installed);
+            println!("app path: {}", st.app_path.display());
+            println!("data folder: {}", st.install_dir.display());
+            println!(
+                "launcher: {} ({})",
+                st.launcher_path.display(),
+                if st.launcher_exists {
+                    "present"
+                } else {
+                    "not present"
+                }
+            );
+            println!(
+                "sign-in check: {}",
+                if st.startup_check_enabled {
+                    "on"
+                } else {
+                    "off"
+                }
+            );
+            if let Some(on) = st.win_loader_on {
+                println!(
+                    "Windows calibration loader: {}",
+                    if on { "on" } else { "off" }
+                );
+            }
+            Ok(())
+        }
+        Cmd::Install {
+            no_launcher,
+            no_copy_displays,
+            startup_check,
+        } => {
+            let opts = monitor_calibrator::install::InstallOptions {
+                create_launcher: !no_launcher,
+                copy_displays: !no_copy_displays,
+                startup_check,
+            };
+            let rep = monitor_calibrator::install::install(&opts, &mut |l| println!("{l}"))?;
+            println!("installed to {}", rep.app_path.display());
+            Ok(())
+        }
+        Cmd::Uninstall { remove_data } => {
+            let rep =
+                monitor_calibrator::install::uninstall(remove_data, &mut |l| println!("{l}"))?;
+            if rep.kept_displays {
+                println!("uninstalled (saved Displays/ folder was kept)");
+            } else {
+                println!("uninstalled");
+            }
+            Ok(())
         }
         Cmd::PackageMacApp { out, bins } => {
             let app = prepare::package_mac_app(&paths::stick_root(), &out, &bins, &mut |l| {

@@ -220,15 +220,20 @@ impl Ddc {
     /// Open the DDC connection of one display. Built-in screens have none.
     pub fn open(display: &Display) -> Result<Ddc> {
         #[cfg(windows)]
-        let port: Box<dyn Port> = Box::new(win::WinPort::open(&display.gdi_name)?);
+        {
+            let port: Box<dyn Port> = Box::new(win::WinPort::open(&display.gdi_name)?);
+            Ok(Ddc { port, caps: None })
+        }
         #[cfg(target_os = "macos")]
-        let port: Box<dyn Port> = Box::new(mac::MacPort::open(display)?);
+        {
+            let port: Box<dyn Port> = Box::new(mac::MacPort::open(display)?);
+            Ok(Ddc { port, caps: None })
+        }
         #[cfg(not(any(windows, target_os = "macos")))]
-        let port: Box<dyn Port> = {
+        {
             let _ = display;
             bail!("DDC is not supported on this system")
-        };
-        Ok(Ddc { port, caps: None })
+        }
     }
 
     pub fn read(&mut self, code: u8) -> Result<Vcp> {

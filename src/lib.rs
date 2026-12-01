@@ -31,6 +31,7 @@ pub mod hdr_cli;
 pub mod hdr_window;
 pub mod history;
 pub mod howto;
+pub mod install;
 pub mod jobs;
 pub mod library;
 pub mod loader;

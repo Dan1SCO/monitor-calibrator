@@ -30,9 +30,7 @@ impl PatchWindow {
         self.inner.show(fraction.clamp(0.0, 1.0), code)
     }
 
-    pub fn close(self) {
-        drop(self);
-    }
+    pub fn close(self) {}
 
     /// The person clicked the window to stop (Windows; a Mac window has no such click yet).
     pub fn aborted(&self) -> bool {

@@ -44,6 +44,8 @@ impl App {
             return;
         }
         match step.as_str() {
+            "mode_choice" => self.s_mode_choice(ui),
+            "install" => self.s_install(ui),
             "welcome" => self.s_welcome(ui),
             "extras" => self.s_extras(ui),
             "plug_in" => self.s_plug_in(ui),
@@ -125,7 +127,12 @@ impl App {
             return;
         }
         self.head(ui, "welcome");
-        for k in ["welcome_line_1", "welcome_line_2", "welcome_line_3"] {
+        let line1 = if crate::paths::run_mode() == crate::paths::RunMode::Installed {
+            "welcome_line_1_installed"
+        } else {
+            "welcome_line_1"
+        };
+        for k in [line1, "welcome_line_2", "welcome_line_3"] {
             status(ui, true, &self.t(k));
         }
         self.welcome_reminders(ui);
