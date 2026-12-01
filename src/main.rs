@@ -716,6 +716,8 @@ fn ddc_write(code: &str, value: u32, n: usize, apply: bool) -> Result<()> {
         .kept
         .as_ref()
         .and_then(monitor_calibrator::jobs::kept_line);
+    // A finished command is not a crash: the next start must not offer to put it back.
+    log.complete_session("command line")?;
     println!(
         "wrote 0x{code:02X}={value} and read it back; logged in {}",
         log.path().display()

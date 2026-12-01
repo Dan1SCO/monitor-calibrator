@@ -149,12 +149,12 @@ Minor edge cases and later work, found while building the wizard.
   measuring page on an OLED follows the same rules; any protection the kit paused is restored after the run and said in
   one line. Panel type from the library, DisplayID or the black reading (zero black is self-emissive), else the
   self-emissive rules.
-- Make it stick (settings that survive a restart) never touched a monitor: nothing here wrote to any monitor, sent the
-  save command or ran the power test on real hardware (by instruction on the owner's PC). The compare ran read-only
-  (`startup-check`, `check-setup`, DDC reads) against a made-up change log. Still to do on real hardware:
-  - The save itself: Windows `SaveCurrentSettings` on the PG27AQN and the MSI X50 (does the X50 list 0C and keep DDC
-    changes at all?), and the macOS raw message (`0x81 0x0C` over IOAVService, framed like every other write there) on an
-    external monitor.
+- Make it stick (settings that survive a restart), what real runs showed and what is still owed. Run on the PG27AQN, 1 Dec
+  2026: the save through the engine (brightness 104 to 105 and back, each followed by `SaveCurrentSettings`, each read
+  back, a `ddc_save` row each), the measured fingerprint (sRGB mode, dimming off, black 0.148 against 0.148, white
+  127.8 cd/m2, primaries within 0.003 of sRGB) and the sweep. Still to do on real hardware:
+  - The save on the MSI X50 (its capability string lists 0C, nothing was written to it) and the macOS raw message (`0x81
+    0x0C` over IOAVService, framed like every other write there) on an external monitor.
   - The power test: switch the PG27AQN off and on after a save and read again (its evidence so far is the owner's report
     that it forgot every DDC change until SaveCurrentSettings was sent), then the same after a computer restart (does the
     refresh rate drop to 480 Hz on the X50 again, and do the screens keep their keys?). Its `forgets` verdict and the
@@ -166,10 +166,10 @@ Minor edge cases and later work, found while building the wizard.
     drive letter changes, runs nothing when the stick is out, and cannot be tried here under the safety rules (nothing
     that changes the owner's profiles, loader or sign-in). Build it as an engine class with its own card and undo, then
     test it on a spare account.
-  - The measured fingerprint (`fingerprint.rs`, `gui --measure-settings N`) has not completed a run: the first attempt
-    lost the colorimeter to another program, and the guard above now stops that case. Its thresholds
-    (`data/fingerprint.toml`: the 2x dimming ratio, the 0.02 xy tolerance, the 10% window and its `-P` scale) are first
-    guesses from the owner's PG27AQN numbers (black 0.139 against 0.021 and 0.166) and the 10% scale in `patterns.toml`.
+  - The fingerprint's "dimming on" side and its brightness-limiting window are untried: the thresholds in
+    `data/fingerprint.toml` (2x dimming ratio, 0.02 xy tolerance, the 10% window and its `-P` scale) agree with the
+    measured "off" state, and the "on" side rests on the owner's earlier PG27AQN numbers (black 0.021 against 0.166). Not
+    run on an OLED, where the dimming check is skipped.
   - The sweep (`ddc-sweep`) ran on the PG27AQN: 48 codes answered in under 4 s. Its baseline is the last power test, so a
     legitimate change since then shows as a hint.
   - The read-back after a save proves the monitor still answers with what was set, not that it survives a power-off; only
