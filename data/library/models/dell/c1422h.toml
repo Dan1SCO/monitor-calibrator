@@ -1,0 +1,23 @@
+brand = "Dell"
+model = "Dell C1422H"
+aliases = ["C1422H", "Dell 14 Portable Monitor C1422H", "regulatory C1422Hf"]
+# edid: PnP "DEL" expected (Dell); product code not found. Unverified.
+panel = "generic-wled-ips-small"
+size_in = 14
+resolution = "1920x1080"
+max_hz = 60
+year = 2021
+srgb_mode = "none (no colour modes at all)"
+modes_locking_colour = []
+measure_off = [
+  { feature = "ComfortView (low blue light)", osd_path = "Left-edge ComfortView button toggles it; Dell guide: https://dl.dell.com/manuals/all-products/esuprt_electronics_accessories/esuprt_electronics_accessories_monitor/esuprt_monitor_c_series/dell-c1422h-monitor_user%27s-guide_en-us.pdf" },
+]
+ddc = "UNCONFIRMED. Dell's guide lists Dell Display Manager compatibility as No and the only controls as brightness (0-100) and ComfortView, with 'No Contrast adjustment'. Treat as no DDC/CI gains; brightness over DDC may or may not work, probe on hardware. USB-C DP 1.2 alt mode only (no HDMI) so DDC/CI, if present, rides the DP AUX channel."
+factory_calibrated = false
+notes = "14 inch IPS, Dell spec 300 cd/m2, 700:1, 72% NTSC; measured 93.8% sRGB / 63.1% P3 (notebookcheck, i1Pro 2), 99.1% sRGB (Tom's Hardware), 271 cd/m2 (Digital Camera World). Gamma 2.33, CCT 6943 K out of the box (notebookcheck). Tom's Hardware: no real OSD, only brightness rocker and ComfortView. No gains, no contrast: kit can only set brightness and the computer-side 1D curve plus matrix. Two USB-C ports with 65 W pass-through; power from the host unless an adapter is attached."
+sources = [
+  "https://dl.dell.com/manuals/all-products/esuprt_electronics_accessories/esuprt_electronics_accessories_monitor/esuprt_monitor_c_series/dell-c1422h-monitor_user%27s-guide_en-us.pdf",
+  "https://www.notebookcheck.net/14-inch-Dell-C1422H-portable-monitor-review-Lightweight-and-basic-with-no-extras.595270.0.html",
+  "https://www.tomshardware.com/reviews/dell-c1422h-portable-monitor-review-back-to-basics",
+  "https://www.digitalcameraworld.com/reviews/dell-c1422h-14-portable-monitor-review",
+]

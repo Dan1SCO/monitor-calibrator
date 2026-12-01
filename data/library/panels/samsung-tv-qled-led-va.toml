@@ -1,0 +1,29 @@
+# Samsung QLED (non-mini-LED) TV panels: Q60/Q70/Q80/Q90 (2020-2024), Q8F/Q7F (2025) and The Frame (2020-2025)
+maker = "various (not confirmed)"
+part_numbers = ["module numbers not found"]
+tech = "VA LCD (direct LED full array on Q80C; edge or direct on others, not confirmed per model)"
+backlight = "LED, edge or direct, with quantum dot film"
+gamut = "wide, near P3 (quantum dot)"
+native_contrast = "VA, no per-model figure found"
+ccss = "QD-LED, with a conflicting family hint. The DisplayCAL database holds Samsung QLED entries: 'SAMSUNG Q80T (i1 Pro 2)' (several), 'Samsung Q9 75 (i1 Pro)', plus Q80T ColorMunki SDR/Native, see ccss_sources. None downloaded yet: fetch the Q80T i1 Pro 2 entry for Q-series 2020-2023 and verify against the actual set. The DisplayCAL yaml labels the Q9 entry 'LCD Quantum Dot LED'; README.md in this library lists 'Samsung 2020 VA' as PFS_Phosphor: UNCONFIRMED which family is right for the Q80T class, measure a peak check (two narrow peaks green about 530 and red about 630 means QD-LED)."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = [
+  "samsung-listing: https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*",
+  "q9-label: https://github.com/eoyilmaz/displaycal-py3/blob/b57ff7b9/DisplayCAL/lang/en.yaml"
+]
+ccss_notes = "Q80C is a direct LED full array VA panel with 8 bit plus FRC (https://www.displayspecifications.com/en/comparison/511934515f). The Frame LS03D is a VA panel with quantum dot coating and a matte finish (https://www.choose.tv/us/tv/compare/samsung-neo-qled-qn90d-qn92d-vs-samsung-the-frame-ls03d_ACP-55,ADX-55). 2025 Q8F, Q7F, Q6F use quantum dots (https://www.samsung.com/uk/tvs/tv-buying-guide/samsung-2025-tv-range-explainer/). A DisplayCAL forum user could not disable the light sensor on a GQ55Q70T and had to use a 2700 K lit room (https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/)."
+traps = [
+  "light sensor / Ambient Light Detection may not be switchable on low-end Q-series: confirm luminance does not drift between two identical readings (https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/)",
+  "matte coating on The Frame lifts black under room light; measure in a dark room",
+  "edge-lit and direct-LED variants with local dimming react to patch size: use large patches and a grey surround"
+]
+used_in = ["Samsung Q60/Q70/Q80/Q90 QLED", "Samsung Q8F/Q7F", "Samsung The Frame (LS03x)"]
+models = ["samsung-tv/qled-q60-q80", "samsung-tv/the-frame"]
+sources = [
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*",
+  "https://www.displayspecifications.com/en/comparison/511934515f",
+  "https://www.choose.tv/us/tv/compare/samsung-neo-qled-qn90d-qn92d-vs-samsung-the-frame-ls03d_ACP-55,ADX-55",
+  "https://www.samsung.com/uk/tvs/tv-buying-guide/samsung-2025-tv-range-explainer/",
+  "https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/"
+]

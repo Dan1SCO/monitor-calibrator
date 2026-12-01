@@ -1,0 +1,15 @@
+# 28 inch 4K 144 Hz IPS (Gigabyte M28U, Samsung Odyssey G70A candidate)
+maker = "Innolux"
+part_numbers = ["M280DCA-E7B", "M280DCA-E3B is an older candidate for the Samsung G70A"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (about 90% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'GIGA-BYTE TECHNOLOGY CO., LTD. M28U WG (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/gigabyte-m28u-wg.ccss"]
+ccss_sources = ["gigabyte-m28u-wg: https://colorimetercorrections.displaycal.net/hash/d9eb4cbedac8257d2975b15fbc55495e/GIGA-BYTE%20TECHNOLOGY%20CO.%2C%20LTD.%20M28U%20WG%20%28i1%20Pro%202%29.ccss"]
+traps = ["sRGB mode locks colour channels"]
+used_in = ["Gigabyte M28U", "Samsung Odyssey G7 G70A"]
+models = ["gigabyte/m28u", "samsung/odyssey-g7-g70a-28"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

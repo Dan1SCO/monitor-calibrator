@@ -1,0 +1,21 @@
+brand = "Gigabyte"
+model = "M28U"
+aliases = ["M28U Arm Edition (M28U-AE)"]
+panel = "innolux-M280DCA-E7B"
+size_in = 28
+resolution = "3840x2160"
+max_hz = 144
+year = 2021
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "Black Equalizer / overdrive-type enhancements", osd_path = "OSD > Gaming (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Panel per displayspecifications.com and Techolay panel archive (Innolux M280DCA-E7B, 8-bit true). Same panel as Gigabyte M28U Arm Edition."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/d81c34d685",
+  "https://techolay.net/sosyal/konu/monitor-panel-arsiv-listesi.164614/",
+]

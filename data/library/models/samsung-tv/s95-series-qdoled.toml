@@ -1,0 +1,79 @@
+# Samsung S95 series QD-OLED TV (S95B 2022, S95C 2023, S95D 2024, S95F 2025), 55/65/77 inch 4K
+brand = "Samsung"
+model = "S95 series (S95B, S95C, S95D, S95F)"
+aliases = ["QN65S95DAFXZA", "QE55S95D", "QE65S95D", "QE77S95D", "S95F"]
+# EDID not found. Samsung TVs report PnP id SAM; the product code was not looked up.
+panel = "samsung-tv-qdoled-4k-55-65-77"
+size_in = [55, 65, 77]
+resolution = "3840x2160"
+max_hz = 144   # S95D 144 Hz (https://www.whathifi.com/advice/samsung-2024-tv-lineup-everything-you-need-to-know); S95F 165 Hz (https://www.tomsguide.com/tvs/samsung-tv-lineup-2025-new-oled-neo-qled-and-8k-tvs-announced-at-ces)
+year = 2022
+srgb_mode = "none. UNCONFIRMED: Color Space Settings has Auto/Native/Custom (https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/), no sRGB clamp reported. Use the kit's own 3D LUT or the PC-side clamp."
+modes_locking_colour = ["Game", "PC-labelled input (Entertain, Graphic) UNCONFIRMED which controls lock: https://www.avsforum.com/threads/2024-samsung-s95d-s90d-4k-qd-oled-owners-thread-no-price-talk.3298006/page-448 uses 2-point WB in Game mode with PC mode"]
+measure_off = [
+  { feature = "Energy Saving Solution", osd_path = "Settings > All Settings > General & Privacy > Power and Energy Saving > Energy Saving Solution = Off (https://www.samsung.com/in/support/tv-audio-video/how-to-adjust-picture-settings-on-your-samsung-smart-tv/)" },
+  { feature = "Brightness Optimization (ambient light sensor)", osd_path = "General & Privacy > Power and Energy Saving > Brightness Optimization = Off (same source). Older menus call it Ambient Light Detection under Eco Solution (https://www.hdrgamer.com/2022/11/samsung-tv-settings-for-hdr-gaming.html)" },
+  { feature = "Motion Lighting and Brightness Reduction", osd_path = "General & Privacy > Power and Energy Saving > Motion Lighting = Off, Brightness Reduction = Off (https://www.samsung.com/au/support/tv-audio-video/how-to-troubleshoot-when-the-screen-brightness-of-your-samsung-tv-changes-automatically/). Both are disabled while Intelligent Mode (Adaptive Picture) is on, so turn that off too" },
+  { feature = "Contrast Enhancer", osd_path = "Picture > Expert Settings > Contrast Enhancer = Off (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/)" },
+  { feature = "Colour Booster", osd_path = "Picture > Expert Settings > Color Booster = Off (same source)" },
+  { feature = "Auto HDR Remastering (SDR to pseudo-HDR)", osd_path = "Picture > Expert Settings > Auto HDR Remastering = Off (same source); it lifts SDR to over 1700 nit and flattens the curve per https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/ (measured on QN90D, assume the same on OLED UNCONFIRMED)" },
+  { feature = "HDR Tone Mapping", osd_path = "Picture > Expert Settings > HDR Tone Mapping = Static (https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size); Active changes the intended brightness relationships" },
+  { feature = "Picture Clarity / motion processing, Film Mode, noise reduction", osd_path = "Picture > Expert Settings > Picture Clarity Settings = Off; Film Mode off (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/); Noise reduction and MPEG artifact reduction are under Picture Clarity Settings (https://mclassic.com.hk/en/input-lag-and-settings/game-mode-settings-by-tv-brand/)" },
+  { feature = "Sharpness", osd_path = "Picture > Expert Settings > Sharpness = 0 for patches (5 is the viewing baseline per https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size)" },
+  { feature = "Colour Tone", osd_path = "Picture > Expert Settings > Color Tone = Warm2 (AVForums and Digital Trends both needed Warm2 to get the best white balance on S95D: https://www.digitaltrends.com/home-theater/samsung-s95d-qd-oled-tv-review-2024/)" },
+  { feature = "OLED care", osd_path = "Pixel shift and static-image dimming: not found in the sources read; check Settings > Support > Device Care, UNCONFIRMED" }
+]
+ddc = "Not applicable to a TV over HDMI as DDC gain writes: use the TV menu. UNVERIFIED whether any Samsung TV accepts DDC/CI."
+factory_calibrated = false
+notes = "S95D out of the box in Filmmaker Mode is fairly accurate, most points below dE 3 (https://www.avforums.com/reviews/samsung-s95d-qe55s95d-qd-oled-tv-review.22120/). Samsung supports AutoCal and manual calibration; the colour management system is a 6-colour control, not a full 3D CMS (same source). No Dolby Vision on S95D (https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size)."
+sources = [
+  "https://www.avforums.com/reviews/samsung-s95d-qe55s95d-qd-oled-tv-review.22120/",
+  "https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size",
+  "https://www.digitaltrends.com/home-theater/samsung-s95d-qd-oled-tv-review-2024/",
+  "https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/",
+  "https://www.samsung.com/in/support/tv-audio-video/how-to-adjust-picture-settings-on-your-samsung-smart-tv/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture (Samsung CA: https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/). Detailed controls: Picture > Expert Settings"
+
+[tv.picture_mode]
+best = "FILMMAKER MODE: AVForums found it the most accurate preset out of the box on S95D (https://www.avforums.com/reviews/samsung-s95d-qe55s95d-qd-oled-tv-review.22120/). RTINGS-based guide uses Movie for SDR and FILMMAKER MODE for HDR on the US 65 inch (https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size)."
+alternatives = ["Movie (calibrators' 200 nit SDR target on QN90D: https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/)", "Game or a PC-labelled input for measuring through a patch generator (disables most processing: https://gbatemp.net/threads/question-about-a-50-samsung-hdtv-need-to-stop-games-from-auto-dimming.534518/)"]
+avoid = ["Dynamic", "Standard", "Eco (reduces power: https://www.samsung.com/in/support/tv-audio-video/how-to-adjust-picture-settings-on-your-samsung-smart-tv/)"]
+sdr_baseline = "Brightness 35 (normal room) or 20 (dark), Contrast 45, Sharpness 5, Color 25, Tint 0, Color Tone Warm2, Gamma BT.1886 or 2.2 (https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size, https://www.avsforum.com/threads/2024-samsung-s95d-s90d-4k-qd-oled-owners-thread-no-price-talk.3298006/page-448)"
+hdr_baseline = "Filmmaker Mode, Brightness 50, Contrast 50, Gamma ST.2084 adjustment 0, Shadow Detail 0, Peak Brightness High, HDR Tone Mapping Static, Color Space Auto (https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size)"
+
+[tv.white_balance]
+layout = "Picture > Expert Settings > White Balance: 2-Point and 20-Point (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/, http://www.tvfindr.com/guides/samsung-picture-settings/)"
+two_point = "6 values: R/G/B Gain and R/G/B Offset (inferred from the six-value entries 'WHITE BALANCE 0 0 2 0 0 0' in https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/; naming UNCONFIRMED). Range -50 to +50 reported on a Q70T (https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/)."
+twenty_point = "20 points at 5 percent steps from 5 to 100 percent, R/G/B per point (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/). Fix 2-point first; 20-point values differ per panel and need a meter (https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/page-2)."
+unlock_note = "Service menu is not needed for white balance on 2024 sets (https://payhip.com/b/RBFtx): all adjustments are in the user menus."
+persistence = "Settings are stored per picture mode and per SDR/HDR (the S95D HDR set used its own 2-point values: https://www.avsforum.com/threads/2024-samsung-s95d-s90d-4k-qd-oled-owners-thread-no-price-talk.3298006/page-448). UNCONFIRMED whether they are also per input."
+colour_management = "Color Space Settings > Color Space = Custom unlocks Red/Green/Blue/Yellow/Cyan/Magenta with three sliders each (https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/; slider names UNCONFIRMED)."
+
+[tv.gamma]
+options = ["BT.1886", "2.2", "ST.2084 (HDR)", "HLG (HDR)"]
+source = "http://www.tvfindr.com/guides/samsung-picture-settings/"
+adjustment = "Each option has a numeric adjustment, for example BT.1886 0 or 2, ST.2084 0 or 1 (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/)."
+sdr_target_note = "Calibrators use BT.1886 (dark room) or 2.2 (bright room) (http://www.tvfindr.com/guides/samsung-picture-settings/)."
+hdr = "ST.2084 is set automatically in HDR; do not force it onto HLG (https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size)"
+
+[tv.colour_space]
+settings = "Picture > Expert Settings > Color Space Settings > Auto, Native, Custom (Auto, Custom named in https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/; Native UNCONFIRMED)"
+hdr_note = "Filmmaker Mode HDR follows ST.2084, D65 and DCI-P3 within Rec.2020 (https://www.avforums.com/reviews/samsung-s95d-qe55s95d-qd-oled-tv-review.22120/)."
+auto_note = "In Game mode Auto behaves like DCI-P3; in Filmmaker and Movie it uses Rec.2020 (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/, measured on QN90D)."
+
+[tv.hdmi_pc]
+label = "Rename the source to PC: press Source, hold select on the input (https://gbatemp.net/threads/question-about-a-50-samsung-hdtv-need-to-stop-games-from-auto-dimming.534518/). Samsung's own PC icon/type also needs Input Signal Plus (https://display-test.app/guides/tv-as-monitor)."
+input_signal_plus = "Settings > All Settings > Connection > External Device Manager > Input Signal Plus > pick the HDMI port (https://www.samsung.com/ca/support/tv-audio-video/use-game-mode-on-your-samsung-smart-tv/). Older menus: General > External Device Manager > UHD HDMI Color (https://www.samsung.com/us/support/answer/ANS10003978/)."
+effect = "PC naming turns off most processing and gives 4:4:4 (https://www.avforums.com/threads/samsung-global-dimming-game-mode-fix.2170862/page-5, https://display-test.app/chroma-subsampling). Entertain and Graphic picture modes exist only when the device name is PC (https://www.samsung.com/in/support/tv-audio-video/how-to-adjust-picture-settings-on-your-samsung-smart-tv/)."
+game_mode = "Game Mode does not turn on by itself from a PC: Quick Settings > Game Mode > On (https://www.samsung.com/ca/support/tv-audio-video/use-game-mode-on-your-samsung-smart-tv/). Enabling it switches Picture Mode to Game automatically (Samsung IN, above). Game Mode also auto-enables Input Signal Plus for consoles (Samsung CA, above)."
+bandwidth = "4K 120 Hz needs a port with the controller icon (Samsung CA, above)."
+recommended_for_kit = "PC-labelled input, Input Signal Plus on, RGB 4:4:4. UNCONFIRMED: whether the picture mode used for patches then offers Filmmaker Mode; verify on the set."
+
+[tv.range]
+control = "Picture > Expert Settings > HDMI Black Level (https://mclassic.com.hk/en/input-lag-and-settings/game-mode-settings-by-tv-brand/)"
+options = "UNCONFIRMED exact labels: that source says Limited/Full, another says set 'Normal' for full-range RGB (https://display-test.app/chroma-subsampling). Samsung usually shows Auto/Low/Normal: verify on the set."
+rule = "Full range RGB from the PC needs the TV's black level to match (https://display-test.app/guides/tv-as-monitor)."

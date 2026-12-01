@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LM270WQA-S1A3 (listed as LNT-LM270WQA-S1A3)"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "sRGB"
+native_contrast = "1000:1"
+ccss_notes = "WLED (generic white LED)."
+traps = ["Gamut ~99.8% sRGB / 92.5% DCI-P3 per Philips for the 27M1N5500P: little or no clamp needed."]
+used_in = ["Philips Evnia 27M1N5500ZA"]
+sources = ["https://www.displayspecifications.com/en/comparison/02ac2f92d5"]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Philips 27M1N5500ZA (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/philips-27m1n5500za.ccss"]
+ccss_sources = ["philips-27m1n5500za: https://colorimetercorrections.displaycal.net/hash/b8287264ac4163f93f0ce2e395b3527b/Philips%2027M1N5500ZA%20%28i1%20Pro%202%29.ccss"]
+models = ["philips/evnia-27m1n5500zy"]

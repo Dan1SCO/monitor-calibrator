@@ -1,0 +1,21 @@
+brand = "Philips"
+model = "Evnia 34M2C8600"
+aliases = ["34M2C8600/00"]
+panel = "samsung-qdoled-gen1-34-uwqhd-175"   # was samsung-qdoled-gen2-34-uwqhd-175
+size_in = 34
+resolution = "3440x1440"
+max_hz = 175
+year = 2022
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "OLED care", osd_path = "OSD (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Samsung-source 34in curved QD-OLED (same family as Alienware AW3423DW(F)). 148.8% sRGB / 99.3% DCI-P3 per Philips spec. HDMI is limited to 100Hz."
+sources = [
+  "https://www.guru3d.com/review/philips-evnia-34m2c8600-review/",
+  "https://www.oled-info.com/philips-evnia-monitors",
+]

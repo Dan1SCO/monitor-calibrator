@@ -1,0 +1,31 @@
+# LG QNED and NanoCell LCD TV panels (2022-2026): edge-lit IPS/ADS (QNED80/82/85, NANO80/90) and mini-LED VA or IPS (QNED evo 90/91/92)
+maker = "various (not confirmed)"
+part_numbers = ["module numbers not found"]
+tech = "LCD: QNED85/86 is edge-lit IPS/ADS with 6 local dimming bands (1 x 6) (https://www.choose.tv/uk/tv/reviews/lg/lg-qned86a-qned85a-qned87a_AGH); 100 inch QNED85 is direct-lit mini-LED (https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size); QNED92 is VA mini-LED (https://www.displayspecifications.com/en/comparison/5be532f6d9); QNED90TUA is listed IPS/VA (same page, UNVERIFIED which)"
+backlight = "LED edge or mini-LED, quantum dot plus NanoCell filter ('QNED')"
+gamut = "100 percent DCI-P3 claimed by displayspecifications (https://www.displayspecifications.com/en/comparison/5be532f6d9): UNVERIFIED by measurement"
+native_contrast = "IPS about 1500:1 with dimming off (https://www.choose.tv/uk/tv/reviews/lg/lg-qned86a-qned85a-qned87a_AGH)"
+ccss = "DisplayCAL has LG-specific entries: 'LG TV SSCR2 QNED (i1 Pro 2)', '55QNED86A6A', '85QNED83B6A' (Filmmaker Auto/Native/Standard modes) and '55NANO90 (warmth=0)'. Pick the entry that matches the series; Filmmaker Native is the closest to a native-gamut reading. None downloaded. ccss_family is a guess: QD-LED for QNED, RG_Phosphor for NanoCell (README maps LG Nano IPS to RG_Phosphor); UNVERIFIED, measure a peak check."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = [
+  "LG TV SSCR2 QNED (i1 Pro 2): https://colorimetercorrections.displaycal.net/LG%20TV%20SSCR2%20QNED%20%28i1%20Pro%202%29.ccss?download=1",
+  "55QNED86A6A: https://colorimetercorrections.displaycal.net/55QNED86A6A.ccss?download=1",
+  "85QNED83B6A Filmmaker Native: https://colorimetercorrections.displaycal.net/LG%20TV%2085QNED83B6A%20Filmmaker%20Native%20%28i1%20Pro%202%29.ccss?download=1",
+  "85QNED83B6A Filmmaker Auto: https://colorimetercorrections.displaycal.net/LG%20TV%2085QNED83B6A%20Filmmaker%20Auto%20%28i1%20Pro%202%29.ccss?download=1",
+  "55NANO90: https://colorimetercorrections.displaycal.net/LG%2055NANO90%20%28warmth%3D0%29.ccss?download=1"
+]
+traps = [
+  "Local dimming (LED Local Dimming) makes a patch read differently from a full field: set it Off for measurement; the edge-lit 65 inch QNED85 showed vertical blooming and halos (https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size)",
+  "Auto Dynamic Contrast and Dynamic Tone Mapping off (same page); Energy Saving Step off (https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)",
+  "Colour Gamut Native/Dynamic oversaturates: use Auto Detect (same QNED85 page)",
+  "Light sensor / Energy Saving Step Auto changes luminance between readings"
+]
+used_in = ["LG QNED80, QNED82, QNED85, QNED86, QNED90, QNED91, QNED92, QNED9M (2022-2026)", "LG NANO80, NANO90 (2025)"]
+models = ["lg-tv/qned-nanocell"]
+sources = [
+  "https://www.choose.tv/uk/tv/reviews/lg/lg-qned86a-qned85a-qned87a_AGH",
+  "https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size",
+  "https://www.displayspecifications.com/en/comparison/5be532f6d9",
+  "https://colorimetercorrections.displaycal.net/"
+]

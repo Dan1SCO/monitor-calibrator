@@ -1,0 +1,33 @@
+# Generic small white-LED IPS panel (portable monitors 7-16 inch, HDMI/USB-C). Maker and part number unidentified.
+maker = "unknown (typically BOE / CSOT / HKC / Innolux class; unconfirmed)"
+part_numbers = []
+tech = "IPS (sometimes marketed as ADS); a few 6-bit+FRC or 6-bit true panels (ViewSonic TD1655: 262K colours, 6 bit true)"
+backlight = "edge WLED, no local dimming"
+gamut = "Varies by unit class. Budget/Elecrow/Eyoyo/Waveshare class: spec sheets say 72% NTSC (CIE1931), about 100% sRGB area on paper but unmeasured. Measured: Dell C1422H 93.8% sRGB (Argyll, notebookcheck) to 99.1% (Tom's Hardware); Lenovo M14 98% sRGB (Tom's Hardware); ViewSonic TD1655/VA1655 spec 64% sRGB size; ASUS MB16AC 64% sRGB (notebookcheck). Always measure."
+native_contrast = "700:1 to 1000:1 typical; 800:1 for Elecrow 8 inch; notebookcheck measured 1025:1 on C1422H and 8300:1 (0.02 cd/m2 black) on MB16AC"
+ccss = "WLED family. No exact database entry sought for these portables. A spectrometer-less kit should use the WLED family correction; a narrow-gamut (about 64% sRGB) panel may have a different phosphor mix, so a WLED correction is least reliable there."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+ccss_notes = "Unverified: no portable-monitor entry looked up in https://colorimetercorrections.displaycal.net/ in this pass."
+traps = [
+  "Low peak brightness (150-330 cd/m2) and bus power: brightness can sag or the screen can reboot when the host port cannot supply enough current; use external power for measuring.",
+  "ComfortView / low blue light / eye care modes tint the white point: switch off before measuring.",
+  "Dynamic contrast (ASCR on ASUS, Dynamic Contrast on ViewSonic) changes luminance with the patch: switch off.",
+  "Some units show a white line or flashing unless driven at the panel's native mode (Elecrow notes 1280x800, https://www.elecrow.com/sh080-8-inch-mini-hdmi-portable-lcd-display-1280x800-monitor-resolution-with-hdmi-port-built-in-speakers.html).",
+  "Glossy cover glass on touch models (ViewSonic TD1655, ASUS MB16AC): keep the meter flat and block ambient light.",
+  "Small panels can have 10-20% edge falloff (C1422H 84% uniformity, notebookcheck): always measure at the centre.",
+  "Drive at the native resolution with no scaling, in full range RGB; the monitor's own scaler is not colour managed.",
+]
+used_in = "Dell C1422H, P1424H; Lenovo ThinkVision M14; ViewSonic TD1655; ASUS MB16AC; Elecrow SH080; Eyoyo 8 inch; Waveshare 7/8 inch capacitive; unbranded Amazon 7-10 inch"
+models = [
+  "dell/c1422h", "dell/p1424h", "dell/c1522h",
+  "lenovo/thinkvision-m14", "viewsonic/td1655", "asus/zenscreen-mb16ac",
+  "generic-small/elecrow-sh080", "generic-small/eyoyo-8in", "generic-small/waveshare-caplcd", "generic-small/amazon-generic-small",
+]
+sources = [
+  "https://www.notebookcheck.net/14-inch-Dell-C1422H-portable-monitor-review-Lightweight-and-basic-with-no-extras.595270.0.html",
+  "https://www.tomshardware.com/reviews/dell-c1422h-portable-monitor-review-back-to-basics",
+  "https://www.viewsonic.com/global/products/sheet/TD1655",
+  "https://www.notebookcheck.net/Asus-ZenScreen-MB16AC-15-6-FHD-IPS-Monitor-Review.255412.0.html",
+]

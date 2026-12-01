@@ -1,0 +1,19 @@
+# References that come with the kit: a measured screen another screen can be matched to. The person's own references are
+# saved on the stick (`Displays/References/<Name>.json`) and are used the same way. A reference holds only numbers, so it
+# can be used on any computer the stick is plugged into. It is only comparable with readings made with the same observer;
+# a different correction file (or colorimeter) is allowed but the program says what that costs.
+
+[[reference]]
+name = "MSI X50 reference"
+# The library model this was measured on; the colorimeter self-check only runs on that model.
+library = "msi/mpg-271qr-x50"
+panel_tech = "qd-oled"
+white_xy = [0.3123, 0.3288]
+nits = 127.6
+curve = "bt1886"
+gamma = 2.4
+observer = "1931_2"
+correction = "msi-mag-272q-x50-wg.ccss"
+measured = "2026-12-01"
+computer = "Will's PC"
+note = "Dark-room target: BT.1886 2.4, D65, 127.6 cd/m2. Measured with the MAG 272Q X50 WG correction; the Dell AW2725DF file gave 0.3125,0.3288 and 128.2 cd/m2 on the same unit."

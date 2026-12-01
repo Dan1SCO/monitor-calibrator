@@ -1,0 +1,41 @@
+# Philips OLED951, OLED911 (Primary RGB Tandem 2.0), OLED761 (OLED SE) and a note on OLED811 (2026). Titan OS, AmbiScape. 811 has its own file oled-809-810-811.
+brand = "Philips"
+model = "OLED951 / OLED911 / OLED761 (2026)"
+aliases = ["65OLED951", "77OLED951", "48OLED911", "55OLED911", "65OLED911", "77OLED911", "55OLED761", "65OLED761", "77OLED761"]
+panel = "lgd-tv-woled-gen4-primary-rgb-tandem"   # 951 and 911: https://www.hdtvtest.co.uk/news/philips-launches-2026-oled-t-vs-alongside-its-first-rgb-led-model ; 761 uses lgd-tv-oled-se-2026
+size_in = [48, 55, 65, 77]
+resolution = "3840x2160"
+max_hz = 165   # OLED951/911 165 Hz, OLED761 120 Hz: https://www.flatpanelshd.com/article.php?id=1775813562&subaction=showfull
+year = 2026
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game, Monitor"]
+measure_off = [
+  { feature = "Ambilight and AmbiScape (smart bulbs follow Ambilight colours)", osd_path = "off for measurement (same reasoning as oled-910-950; AmbiScape is new in 2026: https://www.flatpanelshd.com/article.php?id=1775813562&subaction=showfull)" },
+  { feature = "Ambient Intelligence, motion, enhancement", osd_path = "as oled-910-950; 2026 Titan OS menu names UNVERIFIED" },
+  { feature = "Dolby Vision 2 Max features (Light Sense, Authentic Motion)", osd_path = "off / not for measurement; arrive by firmware update on 951/911 (https://www.hdtvtest.co.uk/news/philips-new-oled-and-rgb-led-t-vs-are-now-on-sale-across-europe, https://tech.yahoo.com/home-entertainment/tvs/articles/t-wait-hands-philips-oled-130141306.html); path UNVERIFIED" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Panel: OLED951 and OLED911 use LG Display's second-generation Primary RGB Tandem, 4500 nits, 165 Hz, four HDMI 2.1 ports (https://www.whathifi.com/tv-home-cinema/televisions/philips-announces-an-all-new-tv-lineup-with-tandem-oled-rgb-mini-led-and-dolby-vision-2-max). OLED761: OLED SE 1000 nits, 120 Hz, 7th gen P5. On sale across Europe October 2026 (HDTVtest 2026-10-13). Calman Autocal: the 2026 datasheet for a 55OLED801 lists 'Calman Autocal Ready'; whether 2026 sets are in Portrait's Philips guide: UNVERIFIED (guide is dated 2025-09)."
+sources = [
+  "https://www.hdtvtest.co.uk/news/philips-launches-2026-oled-t-vs-alongside-its-first-rgb-led-model",
+  "https://www.hdtvtest.co.uk/news/philips-new-oled-and-rgb-led-t-vs-are-now-on-sale-across-europe",
+  "https://www.flatpanelshd.com/article.php?id=1775813562&subaction=showfull",
+  "https://www.whathifi.com/tv-home-cinema/televisions/philips-announces-an-all-new-tv-lineup-with-tandem-oled-rgb-mini-led-and-dolby-vision-2-max",
+  "https://www.oled-info.com/philips-oled761-oled811-oled-911-oled951"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > Display & Sound > Picture; see oled-910-950"
+
+[tv.picture_mode]
+best = "Filmmaker Mode; Calman style for AutoCal (UNVERIFIED on 2026 firmware)"
+avoid = ["Crystal Clear", "Personal", "ECO"]
+
+[tv.hdmi_pc]
+label = "Monitor picture style (see oled-910-950)"
+
+[tv.range]
+control = "Contrast > Brightness > Video level / Dark details > Black level"
+options = "UNCONFIRMED"

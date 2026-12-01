@@ -1,0 +1,22 @@
+brand = "LG"
+model = "UltraGear 34GN850-B"
+aliases = ["34GN850", "34GN85B", "34GN85B-B"]
+panel = "lgd-nano-ips-ultrawide"   # exact module not verified (TechSpot says same Nano IPS tech as 27GL850)   # was lgd-nano-ips-34-uwqhd-144
+size_in = 34
+resolution = "3440x1440"
+max_hz = 144    # 160 overclock on later firmware (not verified)
+year = 2020
+srgb_mode = "Game Mode > sRGB (true gamut clamp; TechSpot). Locks everything except brightness and contrast, and also Overdrive."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "HDR Effect", osd_path = "Game Mode > HDR Effect off" },
+  { feature = "Smart Energy Saving", osd_path = "General > Smart Energy Saving off" },
+  { feature = "Black Stabilizer", osd_path = "Game Adjust > Black Stabilizer default" },
+]
+ddc = "Not verified. A 3440x1440 144Hz LG UltraGear EDID dated 2020 exists with GSM product 30539 (0x774B) but model identity is unconfirmed, so not recorded under edid."
+factory_calibrated = true
+notes = "TechSpot measured 95% P3. DisplayCAL profile on default or sRGB mode both worked; they advise profiling the sRGB mode for non-ICC-aware apps."
+sources = [
+  "https://www.techspot.com/review/2071-lg-34gn850/",
+  "https://www.displayspecifications.com/en/comparison/191516d533",
+]

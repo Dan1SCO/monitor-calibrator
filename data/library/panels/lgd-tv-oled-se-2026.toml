@@ -1,0 +1,23 @@
+# LG Display OLED SE (Special Edition), 2026 low-cost TV OLED, up to 1000 nits. Panasonic Z85C/Z86C, Philips OLED761, possibly LG B6
+maker = "LG Display"
+part_numbers = ["module numbers not found"]
+tech = "OLED (white OLED family; stack and spectrum not published)"
+backlight = "OLED"
+gamut = "not found"
+native_contrast = "true black, effectively infinite"
+ccss = "No entry. Use WOLED family; UNVERIFIED that the spectrum matches gens 2-3. Measure a peak check with a spectrometer if one is available."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = []
+ccss_notes = "Panasonic Z85C/Z86C are the first sets with OLED SE, 'more reflective, up to 1000 nits' (https://www.flatpanelshd.com/article.php?id=1784271651&subaction=showfull). Philips OLED761 uses it (https://www.hdtvtest.co.uk/news/philips-launches-2026-oled-t-vs-alongside-its-first-rgb-led-model). LG B6: at least one B6/B6E series gets OLED SE, said by FlatpanelsHD (https://www.flatpanelshd.com/article.php?id=1769506995&subaction=showfull), but LG Germany's page treats it as a rumour (https://www.displayspecifications.com/en/news/f4f9f81)."
+traps = [
+  "More reflective screen: measure in a dark room (https://www.flatpanelshd.com/article.php?id=1784271651&subaction=showfull)",
+  "ABL fixed 10 percent window as for every WOLED"
+]
+used_in = ["Panasonic Z85C, Z86C", "Philips OLED761", "LG B6 (UNVERIFIED)"]
+models = ["panasonic-tv/oled-z95b-z90b-z85c", "philips-tv/oled-911-951-811-761-2026", "lg-tv/oled-c6-b6-2026"]
+sources = [
+  "https://www.flatpanelshd.com/article.php?id=1784271651&subaction=showfull",
+  "https://www.hdtvtest.co.uk/news/philips-launches-2026-oled-t-vs-alongside-its-first-rgb-led-model",
+  "https://www.flatpanelshd.com/article.php?id=1769506995&subaction=showfull"
+]

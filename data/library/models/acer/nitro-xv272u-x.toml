@@ -1,0 +1,21 @@
+brand = "Acer"
+model = "Nitro XV272U X"
+aliases = ["XV272UX"]
+panel = "auo-M270DAN08.0"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2020
+srgb_mode = "Unknown for this variant, no source read (XV272U P has an sRGB colour-space mode)."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "AUO M270DAN08.0 AHVA, 99% Adobe RGB / 95% DCI-P3 (TFTCentral list: 240Hz, KSF-type wide gamut LED). Wide gamut: expect large sRGB over-coverage; use a PFS/KSF-type correction."
+sources = [
+  "https://www.displayninja.com/acer-xv272u-review/",
+  "https://www.displayspecifications.com/en/comparison/c7e7342558",
+  "https://tftcentral.co.uk/monitor_panel_parts",
+]

@@ -1,0 +1,18 @@
+# TCL budget QLED / direct LED VA TVs (C6xx, Q-series, QM6): no or few local dimming zones. Module numbers not found.
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "VA LCD, 60 Hz class (https://www.stereoindex.com/tech/tv/tcl-c655-review-a-feature-rich-4k-hdr-tv/)"
+backlight = "C655: direct LED with global dimming only, no local dimming (https://www.stereoindex.com/tech/tv/tcl-c655-review-a-feature-rich-4k-hdr-tv/). Other lines in this family (C735/C745 and QM7 in 2022-2023) were sold with local dimming controls: UNVERIFIED zone counts."
+gamut = "C655 colours are matched at saturation points in Filmmaker mode (stereoindex); P3 coverage not found"
+native_contrast = "not found"
+ccss = "WLED or QD-LED: UNVERIFIED. TCL markets these as QLED (quantum dot) but no spectrum was found for a C6xx or Q-series. Use the README spectrometer check (two narrow peaks green 530 and red 630 = QD-LED, otherwise PFS_Phosphor/WLED). Start with QD-LED."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+traps = [
+  "No local dimming on the C655: any dark surround is the global backlight, so a patch reading does not depend on zones (https://www.stereoindex.com/tech/tv/tcl-c655-review-a-feature-rich-4k-hdr-tv/).",
+  "Factory colour is poor outside Filmmaker: stereoindex measured about DeltaE 10 average out of the box on the C655, and 3.7 grayscale in Filmmaker mode.",
+]
+used_in = ["TCL C655, C655 Pro (2024)", "TCL QM6K/C6K (2025)"]
+models = ["tcl-tv/c6-qm6-series"]
+sources = ["https://www.stereoindex.com/tech/tv/tcl-c655-review-a-feature-rich-4k-hdr-tv/"]

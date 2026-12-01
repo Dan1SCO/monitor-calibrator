@@ -1,0 +1,32 @@
+# MacBook Pro 14 / 16 with Liquid Retina XDR, M4 (2024) and M5 (2025-2026) generations. Quantum-dot mini-LED, standard or nano-texture glass.
+brand = "Apple"
+model = "MacBook Pro 14/16 Liquid Retina XDR (2024-2026, QD mini-LED)"
+aliases = ["MacBook Pro 14-inch M4 / M4 Pro / M4 Max", "MacBook Pro 16-inch M4 Pro / M4 Max", "MacBook Pro 14-inch M5 / M5 Pro / M5 Max", "MacBook Pro Nano-texture", "Mac16,8"]
+panel = "apple-liquid-retina-xdr-qd-mini-led"
+size_in = 14.2   # 16.2 for the 16-inch
+resolution = "3024x1964 (14) / 3456x2234 (16)"
+max_hz = 120
+year = 2024
+srgb_mode = "Reference preset 'Internet and Web (sRGB)' (locked 80 nits)"
+modes_locking_colour = [
+  "Apple XDR Display (P3-1600 nits) and Apple Display (P3-500 nits): general modes, True Tone permitted",
+  "All reference presets lock brightness and white point (see M1-M3 file for the list); the M4 nano-texture model has the same preset list",
+]
+measure_off = [
+  { feature = "True Tone", osd_path = "macOS System Settings > Displays > True Tone off" },
+  { feature = "Night Shift", osd_path = "macOS System Settings > Displays > Night Shift off" },
+  { feature = "Automatic brightness", osd_path = "macOS System Settings > Displays > Advanced > Automatically adjust brightness off" },
+  { feature = "ProMotion adaptive refresh", osd_path = "System Settings > Displays > Refresh Rate: 60 Hz fixed for repeatable patterns (precaution, unverified effect)" },
+  { feature = "Low Power Mode / battery", osd_path = "Run on mains, Low Power Mode off" },
+  { feature = "Local dimming blooming", osd_path = "No switch. Small centred window on dark background for peak; nano-texture glass lowers measured black lift only slightly" },
+]
+ddc = "Internal panel, no DDC/CI. macOS Fine-Tune Calibration (white point + luminance) and full calibration with Calibrite Display Plus HL (the only consumer colorimeter Apple supports for full calibration, per Greg Benz) work in locked reference presets. For the kit, use the i1 Display Pro with the QD mini-LED CCSS for white-point measurement, then enter xyY in Fine-Tune."
+factory_calibrated = true
+notes = "Greg Benz (CR-250): M4 Max factory dE 0.7 avg / 1.7 max (HDR Video), ColorChecker 0.5 avg (max 0.8), 99.8 percent P3, 968 vs 1000 nits peak. He identifies the M4 change from red KSF phosphor film to quantum-dot mini-LED, so the M1-M3 CCSS must not be reused. LaptopMedia M4 Pro/Max 16: 100 percent sRGB and P3, 613 nit centre SDR, CCT 6540K. DisplayCAL DB has a specific M4 nano-texture QD mini-LED CCSS (two variants, one for x 0.3087 y 0.3290 white point) and M5 Pro 14 sample sets, plus MacBook Pro M4 Max 16 and M4 14 kolerby entries."
+ccss_hint = "DisplayCAL DB: display 'Apple MacBook Pro 14 M4 Nano-Texture (QD Mini-LED)' -> 'CCSS Apple MacBook Pro 14 M4 Nano-Texture (QD Mini-LED) (i1 Pro 3)' (3.3nm 380-730nm, 2025-04-15) and the '(Use x 0.3087 y 0.3290 whitepoint)' variant. Also display 'Apple Built-in Retina Display': 'CCSS MacBook Pro M4 14-2024 (ColorMunki Photo) kolerby', 'CCSS MacBook Pro M4 Max 16-2024 (ColorMunki Photo) kolerby', 'CCSS Macbook Pro M4 16 Built-in Retina Display (i1 Pro 2)', 'CCSS MacBook Pro 14 M5 Pro built from Kolerby data'. Generic family: QD-LED"
+sources = [
+  "https://gregbenzphotography.com/hdr-photos/apple-xdr-monitor-calibration-accuracy/",
+  "https://laptopmedia.com/gb/review/apple-macbook-pro-16-m4-pro-2024-review-powerhouse-performance-for-prosumers/",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*",
+  "https://colorimetercorrections.displaycal.net/?display=*&get=1&html=1&technology=LCD&type=ccss",
+]

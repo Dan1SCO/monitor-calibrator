@@ -1,0 +1,20 @@
+# Samsung Odyssey G5 (2020 curved), 32" and 27" QHD VA 144 Hz, 1000R
+brand = "Samsung"
+model = "Odyssey G5 C32G55T"
+aliases = ["C27G55T", "LC32G57TQWNXDC", "LC27G55TQWNXZA", "LC32G55TQWU", "C34G55T (34 inch ultrawide sibling, 165 Hz)", "LC34G55TWWNXZA"]
+edid = [{ pnp = "SAM", product = "0x7088" }]   # LC32G5xT, linux-hardware.org
+panel = "samsung-va-odyssey-2020"   # was unknown-samsung-va-g5-2020
+size_in = 32
+resolution = "2560x1440"
+max_hz = 144
+year = 2020
+srgb_mode = "Not found. Native gamut near sRGB (displayspecifications lists 72 percent NTSC for C34G55T)."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Eye Saver Mode", osd_path = "off" },
+  { feature = "Black Equalizer", osd_path = "default" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "8-bit VA, 2500:1, 250 nit. Odyssey G3 (G30A, 24 and 27 inch FHD VA) and G30D are not covered."
+sources = ["https://www.displayspecifications.com/en/news/543d392", "https://linux-hardware.org/?id=eisa%3Asamsung-sam7088", "https://www.displayspecifications.com/en/comparison/8a0016f486"]

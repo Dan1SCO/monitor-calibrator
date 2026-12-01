@@ -1,0 +1,15 @@
+# 27 inch QHD 180 Hz IPS with QD film mini-LED (Xiaomi G Pro 27i). DB has 'Xiaomi G Pro 27i' entry.
+maker = "various"
+part_numbers = ["Xiaomi G Pro 27i: part not found", "Redmi G Pro 27 maybe BOE ME270QHB-NM1 (unconfirmed)"]
+tech = "mini-LED IPS"
+backlight = "mini-LED"
+gamut = "wide (QD film)"
+native_contrast = "~1000:1 native"
+ccss = "QD-LED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Xiaomi G Pro 27i (i1 Pro 2, CIE 1931 2°)'."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/xiaomi-g-pro-27i.ccss"]
+ccss_sources = ["xiaomi-g-pro-27i: https://colorimetercorrections.displaycal.net/hash/7d806940b5323b8dbba2238fb18a0e79/Xiaomi%20G%20Pro%2027i%20%28i1%20Pro%202%2C%20CIE%201931%202%C2%B0%29.ccss"]
+traps = ["1152 zones: use large patches", "sRGB mode locks channels"]
+used_in = ["Xiaomi Mini LED Gaming Monitor G Pro 27i"]
+models = ["xiaomi/g-pro-27i"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

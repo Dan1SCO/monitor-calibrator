@@ -1,0 +1,35 @@
+brand = "MSI"
+model = "MPG 321URX QD-OLED"
+aliases = ["MPG 321URX", "MPG 321URXW QD-OLED (white)", "MAG 321UP QD-OLED X24 (guide prints the same code 3DD2)", "MPG321UX OLED (EDID name)", "9S6-3DD2xx"]
+# EDID product = 3DD2 (decimal 15826), verified in linuxhw/EDID Digital/MSI/MSI3DD2: name 'MPG321UX OLED', 48-240 Hz, made 2024 wk4. Same code shared by the white and MAG X24 siblings.
+edid = [{ pnp = "MSI", product = "0x3DD2" }]
+panel = "samsung-qdoled-gen3-32-4k-240"   # was samsung-qdoled-gen3-32-uhd-240
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 240
+year = 2024
+srgb_mode = "OSD > Professional > Pro Mode > sRGB (also Adobe RGB, Display P3). Default is native wide gamut (User / Premium Color)."
+modes_locking_colour = ["sRGB", "Adobe RGB", "Display P3", "Anti-Blue", "Movie", "Office", "Premium Color"]
+measure_off = [
+  { feature = "HDR", osd_path = "Windows HDR off; OSD HDR off (greys out colour modes)" },
+  { feature = "MSI OLED Care Static Screen Detection / dimming", osd_path = "Settings > MSI OLED Care > Static Screen Detection = OFF" },
+  { feature = "MSI OLED Care Pixel Shift", osd_path = "Settings > MSI OLED Care > Pixel Shift = OFF" },
+  { feature = "Panel Protect refresh cycle (power LED blinks orange)", osd_path = "Settings > MSI OLED Care > Panel Protect: let it finish before measuring" },
+  { feature = "AI Vision / Night Vision AI", osd_path = "G.I. > AI Vision = OFF" },
+  { feature = "Low Blue Light", osd_path = "Professional > Low Blue Light = OFF" },
+  { feature = "DSC (fixed on; no OSD toggle on this model per TFTCentral)", osd_path = "n/a" },
+]
+ddc = "DDC/CI present; Gaming Intelligence controls presets. RGB gains writable only in User / Customization colour temperature (80 nit cap at default 50/50/50, 100/100/100 for full white per DisplayNinja on the 34 inch sibling). Locked in sRGB. No manual gamma control (Mezha: none in OSD)."
+factory_calibrated = true
+notes = "TFTCentral: sRGB mode is excellent (grayscale beats PG32UCDM) but white balance is locked. SDR max ~238 nits, ABL always on in SDR, min 30 nits. HDMI 2.1 48 Gbps. Same panel as Asus PG32UCDM, Alienware AW3225QF, Gigabyte FO32U2: share the QD-OLED ccss."
+sources = [
+  "https://tftcentral.co.uk/best-settings/best-settings-guide-for-the-msi-mpg-321urx",
+  "https://www.techspot.com/review/2813-msi-mpg-321urx/",
+  "https://mezha.ua/en/reviews/msi-mpg-321urx-qd-oled-review-4k-gaming-monitor-with-oled-screen-and-240hz-frequency/",
+  "https://forum.pcmonitors.info/topic/msi-mpg-321urx-review-and-comparison-with-aw3225qf/",
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MPG271QRX_321URX_QD-OLEDv1.1_English.pdf",
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MPG321URXW_QD-OLEDv1.0_English.pdf",
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MAG_321UP_QD-OLED_X24v1.0_English.pdf",
+  "https://github.com/linuxhw/EDID/tree/master/Digital/MSI/MSI3DD2",
+  "https://tftcentral.co.uk/monitor_panel_parts",
+]

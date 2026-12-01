@@ -1,0 +1,62 @@
+# Reading the room's light with the colorimeter's diffuser (`spotread -a`), so the target follows the room instead of a
+# question. Read only when the colorimeter is one that has the diffuser; the reading counts only if the tool printed a
+# lux figure (it falls back to a screen reading, in cd/m2, when the instrument has no ambient mode).
+
+# Colorimeters (a part of the name Argyll lists, lower case) that carry the ambient diffuser.
+instruments = ["i1display", "i1 display", "colormunki display", "colorchecker display", "calibrite"]
+
+# The tool's line is "Ambient = 94.6 Lux, CCT = 4813K ...": the word before the number and the unit after it.
+marker = "Ambient"
+unit = "Lux"
+
+# Lux bands, lowest first: the first band whose `max_lux` is not below the reading. The tone curve follows the room:
+# a dark room takes BT.1886 2.4 at about 120 nits, a lit one 2.2 and more light. The edges are first guesses to tune
+# on real rooms: 64 lux is the sRGB reference viewing room (Apple's Pro Display XDR white paper, "Internet and Web
+# (sRGB)"), and a film or grading room is kept far darker than that.
+[[band]]
+max_lux = 30
+target = "dark-room"
+label_key = "ambient_band_dark"
+
+[[band]]
+max_lux = 150
+target = "standard"
+label_key = "ambient_band_normal"
+
+[[band]]
+max_lux = 1000000
+target = "bright-room"
+label_key = "ambient_band_bright"
+
+# Screens whose tone curve cannot follow the room. A MacBook Air is always 2.2 (macOS converts tagged content to the
+# sRGB curve, so 2.4 on a Mac goes through a MacBook Pro's custom preset and Fine-Tune, not a profile). When one of
+# these is among the screens being calibrated, a suggestion with the BT.1886 curve becomes this target instead.
+[[fixed]]
+computer_contains = "MacBook Air"
+target = "standard"
+note_key = "ambient_fixed_air"
+
+# The tone curve of one screen, whatever the target or the matched reference says. The first rule whose computer name
+# matches and whose curve is steeper than `above_gamma` (BT.1886 counts at any gamma) sets the curve in this screen's
+# profile to a power curve of `power`, and says so on the card. A MacBook Air is always 2.2. On a MacBook Pro macOS
+# converts tagged content to the sRGB curve, so 2.4 is not made by the profile's curve alone: it goes through the
+# screen's preset or Apple's Fine-Tune Calibration (the Apple step), and the profile keeps 2.2.
+[[tone]]
+computer_contains = "MacBook Air"
+above_gamma = 0.0
+power = 2.2
+note_key = "ambient_fixed_air"
+
+[[tone]]
+computer_contains = "MacBook Pro"
+above_gamma = 2.3
+power = 2.2
+note_key = "tone_mac_route"
+
+# Any other screen on a Mac (an external monitor): tagged content follows the sRGB curve there too, so a steeper curve
+# in the profile alone is not what is seen. `host` is the operating system the program runs on.
+[[tone]]
+host = "macos"
+above_gamma = 2.3
+power = 2.2
+note_key = "tone_mac_host"

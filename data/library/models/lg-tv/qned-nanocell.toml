@@ -1,0 +1,48 @@
+# LG QNED (80/82/85/86/90/91/92/9M, 2022-2026) and NanoCell (NANO80/90). LCD, webOS 22-26.
+brand = "LG"
+model = "QNED / QNED evo mini-LED / NanoCell (2022-2026)"
+aliases = ["QNED80", "QNED82", "QNED85", "QNED86A", "QNED90", "QNED91", "QNED92", "QNED9M", "QNED9MA", "NANO80", "NANO90", "65QNED85AUA", "55QNED86A6A", "85QNED83B6A"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lg-tv-qned-nanocell-lcd"
+size_in = [43, 50, 55, 65, 75, 86, 100]
+resolution = "3840x2160"
+max_hz = 144   # QNED85A, https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size
+year = 2025
+srgb_mode = "Color Gamut = Auto Detect follows the signal (QNED85A page); a forced sRGB mode UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "Off (https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size); webOS paths https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311" },
+  { feature = "LED Local Dimming", osd_path = "Picture > Advanced Settings > Brightness > LED Local Dimming = Off (65 inch edge-lit; 100 inch mini-LED provisional Medium) (QNED85A page; LG manual https://static.commerceplatform.services/downloadablefiles/LGUR640S%20User%20Manual.pdf)" },
+  { feature = "Auto Dynamic Contrast, Dynamic Tone Mapping, Peak Brightness", osd_path = "Off / fixed (QNED85A page)" },
+  { feature = "TruMotion, Super Resolution, Noise Reduction, MPEG Noise Reduction, Smooth Gradation", osd_path = "Off (QNED85A page)" },
+  { feature = "Color Gamut", osd_path = "Auto Detect, not Native/Dynamic (QNED85A page)" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "QNED86A Filmmaker Mode had a yellow white balance out of the box and local dimming flicker; calibration fixed colour but not contrast (https://www.choose.tv/uk/tv/reviews/lg/lg-qned86a-qned85a-qned87a_AGH). QNED85A uses 6-band edge-lit dimming (65 to 86 inch), 100 inch is direct-lit mini-LED (techstevehd). Calman AutoCal lists QNED80/82/82A/85/85A/90/90A/92/9M and NANO80/90 for 2025, QNED80/82/82A/85/9MA for 2026 (https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/). Use the same Calman network connection and LUT behaviour as oled-c4-b4."
+sources = [
+  "https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size",
+  "https://www.choose.tv/uk/tv/reviews/lg/lg-qned86a-qned85a-qned87a_AGH",
+  "https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/",
+  "https://www.portrait.com/resource-center/lg-2025-oled-and-qned-autocal-guide/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture > Advanced Settings (QNED85A page)"
+
+[tv.picture_mode]
+best = "Expert (Dark Space, Night) for SDR; Filmmaker Mode for HDR (QNED85A page). Calibration memory is per picture mode."
+alternatives = ["Expert (Bright Space, Daytime)", "Cinema"]
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.white_balance]
+layout = "Settings > All Settings > Picture > Advanced Settings > Color > White Balance; 2, 10 or 22 points signal level on webOS 25 (QNED85A page)"
+gamma_menu = "Brightness > Gamma (Adjust Brightness) 2.2 (QNED85A page)"
+
+[tv.hdmi_pc]
+label = "Home Hub > Options > Edit Inputs > PC icon (same as OLED; UNVERIFIED on QNED)"
+
+[tv.range]
+control = "Brightness > Black Level 50 neutral (QNED85A page); Video Range for full/limited, UNVERIFIED"
+options = "UNCONFIRMED"

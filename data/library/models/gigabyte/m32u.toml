@@ -1,0 +1,21 @@
+brand = "Gigabyte"
+model = "M32U"
+aliases = ["M32U rev 1.0", "GIGABYTE M32U"]
+panel = "innolux-M315DCA-K7B"
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 144
+year = 2021
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "Black Equalizer / Aim Stabilizer / overdrive-type enhancements", osd_path = "OSD > Gaming (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Panel per displayspecifications.com and the Techolay panel archive (Innolux M315DCA-K7B)."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/d81c34d685",
+  "https://techolay.net/sosyal/konu/monitor-panel-arsiv-listesi.164614/",
+]

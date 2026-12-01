@@ -1,0 +1,22 @@
+brand = "HP"
+model = "OMEN 27qs G2"
+aliases = ["OMEN 27qs G2 280Hz", "AV4H7AA"]   # AV4H7AA is listed by displayspecifications for both 27q G2 (180Hz) and 27qs G2
+panel = "generic-ips-wled-wide"   # new 27in QHD 280Hz IPS ("IPS Black"-class, 1200:1 measured); part number not found   # was unidentified
+size_in = 27
+resolution = "2560x1440"
+max_hz = 280
+year = 2025
+srgb_mode = "Color > Display Mode > Standard (sRGB gamut in SDR). Native = ~93% DCI-P3"
+modes_locking_colour = ["HDR signal (controls greyed)"]
+measure_off = [
+  { feature = "Dynamic contrast (8-zone edge dimming)", osd_path = "Image > Dynamic Contrast Off (HDR turns it on automatically)" },
+  { feature = "HDR", osd_path = "Windows HDR off" },
+  { feature = "Backlight strobe", osd_path = "Gaming > Motion Blur Reduction Off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = true
+notes = "Tom's Hardware measured 100% sRGB in Standard and over 93% DCI-P3 in Native. Native needs Blue 247 at 200 nits. No gamma control."
+sources = [
+  "https://www.tomshardware.com/monitors/gaming-monitors/hp-omen-27qs-g2-27-inch-qhd-280-hz-gaming-monitor-review",
+  "https://www.displayspecifications.com/en/comparison/4dc8353113",
+]

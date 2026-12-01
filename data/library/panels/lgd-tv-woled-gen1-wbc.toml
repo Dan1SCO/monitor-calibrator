@@ -1,0 +1,31 @@
+# LG Display WOLED TV panel, 1st generation (WBC, hydrogen-based blue). LG OLED B9/C9/E9/W9/BX/CX/GX (2019-2020), most C1/B1 (2021)
+maker = "LG Display"
+part_numbers = ["module numbers not found"]
+tech = "WOLED (WRGB, WBC stack: two blue emitters with a yellow-green/red layer between)"
+backlight = "OLED"
+gamut = "about P3 (WRGB, white sub-pixel)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. Exact DisplayCAL entries exist for CX, B9, C9 and C1 (see ccss_sources); none downloaded into ccss/ yet. Use the exact-model entry first, the WOLED family second. WBC and WBE/EX differ spectrally (WBE has a narrower blue half-width and clearer red/green separation: https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp), so do not borrow a C2/C3 file for a CX."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = [
+  "LG 55CX (i1 Pro 2): https://colorimetercorrections.displaycal.net/LG%2055CX%20%28i1%20Pro%202%29.ccss?download=1",
+  "LG TV OLED 48CX (i1 Pro 2): https://colorimetercorrections.displaycal.net/LG%20TV%20OLED%2048CX%20%28i1%20Pro%202%29.ccss?download=1",
+  "LG TV OLED55B9 (i1 Pro 2): listed in https://colorimetercorrections.displaycal.net/ (search 'OLED55B9'; direct URL not captured)",
+  "LG OLED55C9 (ColorMunki): listed in https://colorimetercorrections.displaycal.net/ (search 'OLED55C9'; direct URL not captured)",
+  "LG C1 WBC-era entry 'LG C1 OLED (LG TV SSCR2) (i1 Pro 2) Full DDC Reset TEST': https://colorimetercorrections.displaycal.net/hash/927467b0bb296f1434b8d78d2c3f658f/LG%20C1%20OLED%20%28LG%20TV%20SSCR2%29%20%28i1%20Pro%202%29%20Full%20DDC%20Reset%20TEST.ccss"
+]
+ccss_notes = "WBC is the older panel in most 2021-and-earlier sets such as the LG C1 and Sony A80J; some 42 inch C2 units shipped with it too (https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp). A C1 can also carry a WBE 'evo' panel from a later production date (https://www.stereoindex.com/tech/tv/whats-the-difference-between-oled-evo-and-oled-ex/); the DisplayCAL C1 entry titled 'WBE Evo Panel' says so (https://colorimetercorrections.displaycal.net/hash/c2b4b98106aaa2347e786468fc252471/LG%20C1%20OLED%20-%20WBE%20Evo%20Panel%20%28LG%20TV%20SSCR2%29%20%28i1%20Pro%202%29%2C%20measured%20with%20Full%20DDC%20Reset%20for%20true%20WRGB%20subpixel%20response.ccss). The LG service menu shows WBC or WBE (same digit.in page); do not open it without need. Which generation a given C1/C2 has: UNVERIFIED without a spectrum or the service menu."
+traps = [
+  "ABL: white luminance falls with window size; use one fixed small patch (10 percent window is what Calman uses on OLED: https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/)",
+  "Reading a colorimeter on WOLED without a correction is off by several percent; LG WOLED generations differ 7 to 14 percent (task brief, unverified by a primary source), so name the generation before choosing a file",
+  "Energy Saving Step and AI Brightness dim the panel by themselves: set them off before any reading (https://tftcentral.co.uk/reviews/lg-oled-42c2)",
+  "Panel protect and pixel refresh run after standby: let them finish before measuring (not sourced, general OLED practice)"
+]
+used_in = ["LG OLED B9, C9, E9, W9", "LG OLED BX, CX, GX", "LG OLED B1, C1 (most units), A1", "Sony A80J (same panel family, see panels/lgd-tv-woled-4k.toml)"]
+models = ["lg-tv/oled-b9-c9-bx-cx-gx"]
+sources = [
+  "https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp",
+  "https://www.stereoindex.com/tech/tv/whats-the-difference-between-oled-evo-and-oled-ex/",
+  "https://colorimetercorrections.displaycal.net/"
+]

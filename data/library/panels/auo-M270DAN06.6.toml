@@ -1,0 +1,15 @@
+maker = "AU Optronics"
+part_numbers = ["M270DAN06.6"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3"
+native_contrast = "1000:1"
+ccss_notes = "WLED (generic white LED); 90% DCI-P3 class panels may fit PFS_Phosphor better: check by measuring primaries."
+traps = ["8-bit, no FRC."]
+used_in = ["Acer Predator XB273U GS"]
+sources = ["https://www.displayspecifications.com/en/comparison/ba8616471e"]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Acer XB273UGS (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/acer-xb273ugs.ccss"]
+ccss_sources = ["acer-xb273ugs: https://colorimetercorrections.displaycal.net/hash/42cb3b93fa3c3a7d62c38734f92d7e5d/Acer%20XB273UGS%20%28i1%20Pro%202%29.ccss"]
+models = ["acer/predator-xb273u-gs"]

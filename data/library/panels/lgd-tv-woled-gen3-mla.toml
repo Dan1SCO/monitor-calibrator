@@ -1,0 +1,29 @@
+# LG Display WOLED TV panel, 3rd generation (MLA / META, Micro Lens Array on a WBE stack). LG G3, G4 (and M3, M4 by size/marketing UNVERIFIED), Philips OLED908/909/959, Panasonic MZ2000/MZ1500 (MZ2000 confirmed), Z95A
+maker = "LG Display"
+part_numbers = ["module numbers not found"]
+tech = "WOLED (WRGB, WBE stack plus Micro Lens Array)"
+backlight = "OLED"
+gamut = "about P3"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. Spectrum should match the C3/WBE family (MLA changes light extraction, not emitter spectrum: per a ConnecTED post, https://lightillusion.com/forums/new-software-releases-18/correlation-files-for-calibrite-xrite-colorimeters-1043.html), so the C3 entries are the nearest exact files; a G3 file (JETI 1501, 77G3) exists as a ColourSpace correlation csv, not a DisplayCAL entry. A DisplayCAL entry named 'G4 (i1 Pro 2)' exists but its model is not stated in the title (UNVERIFIED whether it is an LG G4). None downloaded."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = [
+  "G4 (i1 Pro 2), model unconfirmed: https://colorimetercorrections.displaycal.net/G4%20%28i1%20Pro%202%29.ccss?download=1",
+  "C3 fallback: https://colorimetercorrections.displaycal.net/hash/fcf20d51eb811f2d14ccae7ca28d0a00/LG%2055C3%20%28i1%20Pro%202%29.ccss"
+]
+ccss_notes = "LG Display: 3rd-generation OLED (2023) combines MLA with META Booster for about 60 percent more brightness and 30 percent wider viewing angle (https://news.lgdisplay.com/en/2026/01/oled-heritage-self-emissive-evolution2nd-4th-generation-oled/); 2024 upgrade is MLA+ with META Multi Booster, 3000 nit peak (https://news.lgdisplay.com/en/2024/03/how-lg-displays-meta-technology-2-0-brought-the-brightest-oled-tv-to-the-market/). LG sells MLA as 'Brightness Booster Max' and does not name MLA (https://www.tvfindr.com/lg/). Panasonic MZ2000 uses LG Display's MLA panel (https://www.flatpanelshd.com/review.php?id=1708664626&subaction=showfull); Panasonic Z95A is an MLA OLED (https://www.flatpanelshd.com/review.php?id=1731664370&subaction=showfull); Philips OLED909 and OLED959 use second-generation MLA, same as the LG G4 (https://www.techradar.com/televisions/philips-oled909-review)."
+traps = [
+  "ABL still applies and is milder: fix the window at 10 percent for every reading",
+  "MLA panels lose colour accuracy off axis less than older WOLED but a colorimeter in contact has no angle: no effect on reading",
+  "Brightness Booster / Peak Brightness / Dynamic Tone Mapping alter HDR luminance by scene: lock for measurement"
+]
+used_in = ["LG OLED G3, G4, M3/M4 (UNVERIFIED)", "Philips OLED908, OLED909, OLED959", "Panasonic MZ2000, Z95A"]
+models = ["lg-tv/oled-g3-m3", "lg-tv/oled-g4-m4", "philips-tv/oled-908-909-959", "panasonic-tv/oled-mz2000", "panasonic-tv/oled-z95a-z90a-z85a"]
+sources = [
+  "https://news.lgdisplay.com/en/2026/01/oled-heritage-self-emissive-evolution2nd-4th-generation-oled/",
+  "https://news.lgdisplay.com/en/2024/03/how-lg-displays-meta-technology-2-0-brought-the-brightest-oled-tv-to-the-market/",
+  "https://www.tvfindr.com/lg/",
+  "https://www.flatpanelshd.com/review.php?id=1708664626&subaction=showfull",
+  "https://www.techradar.com/televisions/philips-oled909-review"
+]

@@ -1,0 +1,44 @@
+# LG OLED G4 and M4 (2024), webOS 24, Alpha 11. MLA+ (Brightness Booster Max).
+brand = "LG"
+model = "OLED G4 / M4 (2024)"
+aliases = ["OLED55G4", "OLED65G4", "OLED77G4", "OLED83G4", "OLED97G4", "OLED65M4", "OLED77M4"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen3-mla"   # G4 55-83 inch MLA, 97 inch plain OLED evo: https://www.tvfindr.com/lg/
+size_in = [55, 65, 77, 83, 97]
+resolution = "3840x2160"
+max_hz = 144
+year = 2024
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer", "PC icon"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "General > Energy Saving > Energy Saving Step = Off (https://www.techradar.com/televisions/lg-g4-setup-tips-how-to-get-the-best-from-2024s-most-popular-oled-tv)" },
+  { feature = "Dolby Vision IQ (ambient adaptation)", osd_path = "turn off for light-controlled use (same TechRadar page); exact menu path UNVERIFIED" },
+  { feature = "AI Picture Pro (Object Enhancement, Peak Highlighter, AI Director Processing)", osd_path = "off for accuracy (same page); path General > AI Service > AI Picture Pro (see oled-c4-b4)" },
+  { feature = "Dynamic Tone Mapping and its Professional fine-tuning", osd_path = "off for reference HDR; Expression Enhancer Detail if used (same page)" },
+  { feature = "Noise reduction, TruMotion, OLED Motion Pro", osd_path = "off (same page; Cinematic Movement is the mild optional motion setting)" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Filmmaker Mode on the G4 'adheres to the UHD Alliance requirements' (TechRadar). AVForums lists the G4 Filmmaker Mode as the out-of-the-box best (https://www.youtube.com/watch?v=09R78doXC1E, a video; text not retrieved). DisplayCAL has 'G4 (i1 Pro 2)' with unstated model: UNVERIFIED. M4 is the wireless variant: panel UNVERIFIED. Calman AutoCal and LUT upload: as the C4 (same AVForums review text). Rest as oled-c4-b4."
+sources = [
+  "https://www.techradar.com/televisions/lg-g4-setup-tips-how-to-get-the-best-from-2024s-most-popular-oled-tv",
+  "https://www.avpasion.com/guia-configurar-imagen-televisor-lg-oled-2024/",
+  "https://www.tvfindr.com/lg/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture; see oled-c4-b4"
+
+[tv.picture_mode]
+best = "Filmmaker Mode; Cinema and Cinema Home let the panel use more brightness for HDR (TechRadar)"
+alternatives = ["Expert (Dark Space, Night)", "Cinema"]
+avoid = ["Vivid", "Standard", "AI Picture Pro modes"]
+
+[tv.hdmi_pc]
+label = "Home Hub > Options > Edit Inputs > PC icon, plus 4:4:4 Pass Through toggle (see oled-c4-b4)"
+
+[tv.range]
+control = "Brightness > Video Range"
+options = "UNCONFIRMED (Auto default)"

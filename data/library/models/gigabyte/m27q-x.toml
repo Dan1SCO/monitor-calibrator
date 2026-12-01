@@ -1,0 +1,20 @@
+brand = "Gigabyte"
+model = "M27Q X"
+aliases = ["M27Q X rev 2.0", "M27Q-X"]
+panel = "sharp-LQ270T1JG29"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "Black Equalizer / overdrive-type enhancements", osd_path = "OSD > Gaming (unverified)" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "LOW CONFIDENCE panel id: from a Turkish forum archive list (Techolay), which lists M27Q X as Sharp LQ270T1JG29 and FI27Q-X as Sharp LQ270T1JG04. Not confirmed by a teardown or reviewer. displayspecifications.com lists the model as IPS W-LED 10-bit (8+FRC) with no panel part number."
+sources = [
+  "https://techolay.net/sosyal/konu/monitor-panel-arsiv-listesi.164614/",
+  "https://www.displayspecifications.com/en/model/741a34f4",
+]

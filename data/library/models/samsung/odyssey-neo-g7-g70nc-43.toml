@@ -1,0 +1,20 @@
+# Samsung Odyssey Neo G7 (G70NC), 43" 4K VA mini-LED 144 Hz flat, Smart (2023)
+brand = "Samsung"
+model = "Odyssey Neo G7 G70NC"
+aliases = ["S43CG70", "LS43CG700NNXZA", "LS43CG70", "Odyssey Neo G7 43 inch"]
+panel = "generic-va-minileds-qd"   # module number not found   # was unknown-va-minileds-43-4k
+size_in = 43
+resolution = "3840x2160"
+max_hz = 144
+year = 2023
+srgb_mode = "Picture Mode = sRGB expected from the Neo G7/G8 OSD family; not verified on this Smart-OSD model."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Local dimming", osd_path = "Picture > Local Dimming: leave consistent; measure large patches" },
+  { feature = "Eye Saver / Adaptive Picture / Brightness optimisation of the Smart TV layer", osd_path = "turn off Smart-TV picture enhancements (Adaptive Picture) while measuring; exact path not verified" },
+  { feature = "HDR", osd_path = "off for SDR" }
+]
+ddc = "UNVERIFIED. Smart-TV firmware; may not expose DDC/CI over the USB or HDMI path."
+factory_calibrated = false
+notes = "Monitornerds measured 100 percent sRGB, 94 percent DCI-P3, default dE 2.61, calibrated 0.87. Brightness 421 nit full-field, 644 nit HDR peak, contrast 3987:1. Rated HDR600."
+sources = ["https://monitornerds.com/samsung-odyssey-neo-g7-g70nc-review/", "https://www.samsung.com/ie/monitors/odyssey-gaming-monitor/"]

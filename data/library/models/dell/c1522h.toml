@@ -1,0 +1,22 @@
+brand = "Dell"
+model = "Dell C1522H"
+aliases = ["C1522H", "Dell 15 Portable Monitor"]
+# UNCONFIRMED ENTRY: the Exa searches in this pass returned no Dell page, manual or review for the C1522H.
+# Nothing below is sourced to the C1522H itself; it is inferred from the Dell C-series siblings (C1422H, P1424H).
+# edid: PnP "DEL" expected; product code not found.
+panel = "generic-wled-ips-small"
+size_in = 15.6
+resolution = "1920x1080"
+max_hz = 60
+# year omitted: not found in any source
+srgb_mode = "unknown; sibling C1422H has none"
+modes_locking_colour = []
+measure_off = [
+  { feature = "ComfortView (low blue light)", osd_path = "unconfirmed; sibling models use a dedicated button" },
+]
+ddc = "UNCONFIRMED. Probe on hardware. Sibling C1422H/P1424H expose only brightness and ComfortView."
+factory_calibrated = false
+notes = "Treat as a C1422H-class Dell portable (USB-C DP alt mode, IPS, 72% NTSC class) until a Dell guide for the C1522H is read. Verify size, ports and OSD against Dell's own page before relying on this file."
+sources = [
+  "https://dl.dell.com/manuals/all-products/esuprt_electronics_accessories/esuprt_electronics_accessories_monitor/esuprt_monitor_c_series/dell-c1422h-monitor_user%27s-guide_en-us.pdf",
+]

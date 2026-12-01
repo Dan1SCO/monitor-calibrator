@@ -1,0 +1,21 @@
+brand = "HP"
+model = "OMEN 27k"
+aliases = ["OMEN 27k 144Hz 4K", "780G8AA", "780G9AA", "780G8AS", "780G8E9"]
+panel = "generic-ips-wled-wide"   # 27in 4K 144Hz IPS 8-bit, W-LED edge; part number not found   # was unidentified
+size_in = 27
+resolution = "3840x2160"
+max_hz = 144
+year = 2023
+srgb_mode = "Color > Display Mode > Standard (HP default, sRGB gamut); wide gamut in Native (assumed same menu family as 27qs, unverified for 27k)"
+modes_locking_colour = ["HDR signal"]
+measure_off = [
+  { feature = "Dynamic contrast / 8-zone edge dimming (HDR contrast 7300:1)", osd_path = "Image > Dynamic Contrast Off" },
+  { feature = "HDR", osd_path = "Windows HDR off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = true
+notes = "Tom's Hardware: just under 90% DCI-P3 measured, accuracy exceptional, calibration needed in one case only."
+sources = [
+  "https://www.tomshardware.com/reviews/hp-omen-27k-review",
+  "https://www.displayspecifications.com/en/comparison/4dc8353113",
+]

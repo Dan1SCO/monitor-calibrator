@@ -1,0 +1,30 @@
+# Apple Studio Display XDR (2026)
+brand = "Apple"
+model = "Studio Display XDR"
+aliases = ["Studio Display XDR (nano-texture option)"]
+panel = "apple-studio-display-xdr-mini-led"
+size_in = 27
+resolution = "5120x2880"
+max_hz = 120   # UNVERIFIED: refresh rate not confirmed in the sources read; displayspecifications lists 2304 zones, 1000 nit sustained, 2000 nit peak only
+year = 2026
+srgb_mode = "Reference preset 'Internet and Web (sRGB)' (System Settings > Displays > Preset)"
+modes_locking_colour = [
+  "All reference presets: Digital Cinema (P3-DCI), Photography (P3-D65), Photography (Adobe RGB-D65), Internet and Web (sRGB), HDR Video (P3-ST 2084), HDR Photography (P3-DCI)",
+  "General modes 'Apple XDR Display (P3-2000 nits)' and 'P3 + Adobe RGB-2000 nits' are NOT locked but use Apple's own CMF 2026 observer, so a CIE 1931 colorimeter reads them slightly cyan/blue",
+]
+measure_off = [
+  { feature = "True Tone", osd_path = "macOS System Settings > Displays > True Tone (off). LTT: stimulating the light sensor shifts white to cyan and changes sRGB shadow tracking" },
+  { feature = "Night Shift", osd_path = "macOS System Settings > Displays > Night Shift (off)" },
+  { feature = "Automatic brightness", osd_path = "macOS System Settings > Displays > Advanced > Automatically adjust brightness (off) in general modes" },
+  { feature = "Local dimming blooming / HDR", osd_path = "Measure SDR in a reference mode with a small centred patch window; HDR off unless testing HDR Video (P3-ST 2084), the only HDR mode with predictable EOTF" },
+]
+ddc = "No OSD, no DDC/CI gains. macOS offers Fine-Tune (white point and luminance) now; full calibration (primaries, gamma) is announced for a later update (The Verge) and Apple supports the Calibrite Display Plus HL for it (Greg Benz). i1 Display Pro readings are valid only with a matching CCSS, and reference modes use CIE 1931 while general modes use Apple CMF 2026 (colorimeter results there are not comparable)."
+factory_calibrated = true
+notes = "LTT Labs (CR-100, CIE 1931): all reference modes dE2000 avg 0.6 to 0.8, max 1.6 to 2.3; 99%+ coverage of sRGB, P3-D65, P3-DCI, Adobe RGB-D65; gamma slightly dark and a cyan tint on D65 modes; the two P3 reference modes share RGB primaries. Greg Benz (CR-250): HDR Video preset avg 0.9 (max 1.6), Photography Adobe RGB 1.0, 0.8 after Fine Tune. The Verge: reference presets highly accurate, shadows slightly too bright. 2304 local-dimming zones, visible blooming off-axis. PCMag could not measure. Mini-LED type (QD vs KSF) not confirmed in sources read: DisplayCAL has no dedicated entry yet in the Apple list read, so use the generic mini-LED/QD correction and verify by reading the white."
+sources = [
+  "https://www.lttlabs.com/articles/2026/04/11/apple-studio-display-xdr-display-testing-results",
+  "https://www.theverge.com/tech/891436/apple-studio-display-xdr-review",
+  "https://gregbenzphotography.com/hdr-photos/a-photographers-review-of-the-apple-studio-display-xdr/",
+  "https://www.displayspecifications.com/en/comparison/7f2335962a",
+  "https://au.pcmag.com/monitors/117074/apple-studio-display-xdr",
+]

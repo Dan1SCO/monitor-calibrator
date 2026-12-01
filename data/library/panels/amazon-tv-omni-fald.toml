@@ -1,0 +1,19 @@
+# Amazon Fire TV Omni QLED (2022-2023+) and Omni Mini-LED (2024-2025) panels
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "LCD, 60 Hz panel on the Omni QLED (https://www.techradar.com/televisions/amazon-fire-tv-omni-qled-review); QLED quantum-dot. VA vs IPS not stated"
+backlight = "Omni QLED: full-array local dimming from 50in up, 43in direct LED without dimming (https://www.techradar.com/televisions/amazon-fire-tv-omni-qled-review). Omni Mini-LED: 512 to 1344 zones, 768 on the 65in sample (https://www.digitaltrends.com/home-theater/amazon-fire-tv-omni-mini-led-review/)"
+gamut = "Omni QLED 97.3% P3 and 74.3% BT.2020 (TechRadar, same page). Omni Mini-LED 94.9% P3 and 70.3% BT.2020 (https://www.techradar.com/televisions/amazon-fire-tv-omni-mini-led-tv-review)"
+native_contrast = "not found"
+ccss = "QD-LED, UNVERIFIED. No Fire TV spectrum in the DisplayCAL index. Spectrometer check recommended."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+traps = [
+  "Omni Mini-LED Filmmaker out of the box peaks at 763 nit SDR, grayscale gets cool toward white, and the Backlight must be brought to 0 for 142 nit (https://www.digitaltrends.com/home-theater/amazon-fire-tv-omni-mini-led-review/).",
+  "Dolby Vision Filmmaker Natural Cinema motion cannot be changed (TechRadar, Omni Mini-LED review): set motion in another mode before measuring.",
+  "Filmmaker mode controls: What Hi-Fi says Filmmaker greys out many controls on the Omni Mini-LED and the Omni QLED (https://www.whathifi.com/tv-home-cinema/televisions/amazon-fire-tv-omni-mini-led-ml65f700, https://www.whathifi.com/tv-home-cinema/televisions/amazon-fire-tv-omni-qled-ql65f602u), while TechRadar calibrated the Mini-LED in Filmmaker with the 2-point, 11-point and colour tools. Sources conflict: check on the set (maybe firmware).",
+]
+used_in = ["Amazon Fire TV Omni QLED", "Amazon Fire TV Omni Mini-LED"]
+models = ["other-tv/amazon-fire-tv-omni"]
+sources = ["https://www.techradar.com/televisions/amazon-fire-tv-omni-qled-review", "https://www.digitaltrends.com/home-theater/amazon-fire-tv-omni-mini-led-review/", "https://www.techradar.com/televisions/amazon-fire-tv-omni-mini-led-tv-review"]

@@ -1,0 +1,23 @@
+brand = "ASUS"
+model = "ROG Swift OLED PG27UCDM"
+aliases = ["PG27UCDM"]
+# edid: not found
+panel = "samsung-qdoled-27-4k-240"   # was samsung-qdoled-gen4-27-uhd
+# panel hint: Samsung Display 26.5" 4K QD-OLED (ASUS spec calls it Tandem QD-OLED; PCWorld says Samsung QD-OLED 4K 240Hz). Part number not found. ccss family: QD-OLED. Generation label is unverified.
+size_in = 26.5
+resolution = "3840x2160"
+max_hz = 240
+year = 2025
+srgb_mode = "GameVisual sRGB mode / Display Color Space; path unverified. PCWorld measured 6300K at 6500K setting and gamma 2.3 at 2.2 in default mode, so measure rather than trust presets."
+modes_locking_colour = ["sRGB (likely; unverified)"]
+measure_off = [
+  { feature = "OLED care: Uniform Brightness, Auto dimming, Neo Proximity Sensor, Screen Move", osd_path = "OSD OLED Care menu - exact names unverified" },
+  { feature = "HDR / Dolby Vision", osd_path = "off for SDR" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "SDR max under ~300 nits (PCWorld). Glossy coating. 100% sRGB, 98% P3, 92% AdobeRGB measured."
+sources = [
+  "https://www.pcworld.com/article/2621265/asus-rog-swift-oled-pg27ucdm-review.html",
+  "https://rog.asus.com/us/monitors/27-to-31-5-inches/rog-swift-oled-pg27ucdm/spec/",
+]

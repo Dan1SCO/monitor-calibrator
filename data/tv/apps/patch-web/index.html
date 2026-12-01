@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patches</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  #patch { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  #label { position: absolute; left: 12px; bottom: 8px; font: 14px sans-serif; color: #333; }
+</style>
+</head>
+<body>
+<div id="patch"></div>
+<div id="label"></div>
+<script>
+// A patch on black, covering a share of the screen area, stepped with the remote's left and right keys.
+// The window: ?pct=10 (percent of the area). Steps: ?steps=0,5,10,... (grey percent of white) or r,g,b triples
+// separated by ; (for example 100,0,0;0,100,0). A TV browser, the LG developer-mode app and the Samsung web app all run it.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var pct = parseFloat(q.get("pct") || "10");
+  var raw = q.get("steps") || "0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100;100,0,0;0,100,0;0,0,100";
+  var steps = raw.split(";").reduce(function (a, part) {
+    var n = part.split(",").map(Number);
+    if (n.length === 3) { a.push(n); } else { n.forEach(function (g) { a.push([g, g, g]); }); }
+    return a;
+  }, []);
+  var i = 0, s = Math.sqrt(pct / 100);
+  var el = document.getElementById("patch"), label = document.getElementById("label");
+  el.style.width = (s * 100) + "vw";
+  el.style.height = (s * 100) + "vh";
+  function show() {
+    var c = steps[i].map(function (v) { return Math.round(Math.max(0, Math.min(100, v)) * 2.55); });
+    el.style.background = "rgb(" + c.join(",") + ")";
+    label.textContent = (i + 1) + " / " + steps.length;
+  }
+  // Left, right (and the media keys of a remote) step; back/escape leave.
+  document.addEventListener("keydown", function (e) {
+    var k = e.keyCode;
+    if (k === 39 || k === 417 || k === 427) { i = Math.min(steps.length - 1, i + 1); show(); }
+    else if (k === 37 || k === 412 || k === 428) { i = Math.max(0, i - 1); show(); }
+  });
+  show();
+}());
+</script>
+</body>
+</html>

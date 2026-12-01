@@ -1,0 +1,18 @@
+brand = "AOC"
+model = "AGON PRO AG276UZD"
+aliases = ["AG276UZD", "AGON AG276UZD"]
+panel = "samsung-qdoled-27-4k-240"   # was samsung-qdoled-gen4-26.7-4k
+size_in = 26.67
+resolution = "3840x2160"
+max_hz = 240
+year = 2025
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "OLED care (pixel shift, screen saver)", osd_path = "OSD (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "max_hz unverified. displayspecifications.com: Samsung 4th-gen Penta Tandem QD-OLED (EL 3.0), 26.67in 4K. Same panel class as Asus ROG Strix XG27UQDMS."
+sources = ["https://www.displayspecifications.com/en/comparison/9480355025"]

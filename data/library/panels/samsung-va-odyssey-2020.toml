@@ -1,0 +1,15 @@
+# 2020 Samsung curved VA Odyssey G7/G9/G5 (C27G75T, C32G75T, C49G95T, C27G55T, C32G55T)
+maker = "Samsung Display"
+part_numbers = ["module numbers not found"]
+tech = "VA"
+backlight = "WLED"
+gamut = "~P3 (QLED quantum-dot VA, about 95% DCI-P3)"
+native_contrast = "~2500:1 to 3000:1"
+ccss = "PFS_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Samsung LC27G7xT (i1 Pro 2)'; 'Samsung LC32G7xT (i1 Pro 2)'; 'Samsung LC49G95T (i1 Pro 2)'."
+ccss_family = "PFS_Phosphor"
+ccss_files = ["ccss/samsung-lc27g7xt.ccss", "ccss/samsung-lc32g7xt.ccss", "ccss/samsung-lc49g95t.ccss"]
+ccss_sources = ["samsung-lc27g7xt: https://colorimetercorrections.displaycal.net/hash/f29834cef8128ef215a0dd65116fb990/Samsung%20LC27G7xT%20%28i1%20Pro%202%29.ccss", "samsung-lc32g7xt: https://colorimetercorrections.displaycal.net/hash/9a86a719697e280146fb5148e507a62b/Samsung%20LC32G7xT%20%28i1%20Pro%202%29.ccss", "samsung-lc49g95t: https://colorimetercorrections.displaycal.net/hash/0a32268326679e96d5c642d40e3523b3/Samsung%20LC49G95T%20%28i1%20Pro%202%29.ccss"]
+traps = ["DisplayCAL contributors label this spectrum PFS Phosphor although Samsung markets it QLED: if the primaries read wrong try QD-LED too", "sRGB mode locks colour channels", "strong gamma shift off-axis, keep the meter normal"]
+used_in = ["Samsung Odyssey G5 C32G55T", "Samsung Odyssey G7 C27G75T / C32G75T", "Samsung Odyssey G9 C49G95T"]
+models = ["samsung/odyssey-g5-c32g55t-c27g55t", "samsung/odyssey-g7-c27g75t-c32g75t", "samsung/odyssey-g9-c49g95t"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

@@ -1,0 +1,55 @@
+# Vizio full-array Quantum TVs: P-Series Quantum (2018+), P-Series Quantum X (2022), M-Series Quantum / Quantum X (2019-2022). Newer Walmart-era Vizio sets not researched.
+brand = "Vizio"
+model = "P-Series Quantum / Quantum X and M-Series Quantum / Quantum X"
+aliases = ["PQ65-F1", "M558-G1", "M658-G1", "M55Q8-H1", "P-Series Quantum X 2022", "M-Series Quantum X 2022", "MQX"]
+# EDID not found.
+panel = "vizio-tv-quantum-fald"
+size_in = [50, 55, 65, 75, 85]
+resolution = "3840x2160"
+max_hz = 120
+year = 2019
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED for 2019+. On the 2018 PQ65-F1 Calibrated and Calibrated Dark share one Color Tuner and Standard/Vivid share another (https://www.soundandvision.com/content/vizio-pq65-f1-lcd-ultra-hdtv-review)"]
+measure_off = [
+  { feature = "Ambient light sensor", osd_path = "Disabled by Reviewed for MQX (https://www.reviewed.com/televisions/content/vizio-m-series-quantum-x-led-tv-review). Menu path UNVERIFIED" },
+  { feature = "Black Detail, Super Resolution, Edge Enhancement, Local Contrast, Film Mode", osd_path = "Menu > Picture > Advanced Picture, Off (same Reviewed page; Advanced Picture path from https://www.vizio.com/content/dam/asset-portal/us/en/2022/tv/documentation/m-series/MQ6-Series_UM_EN.pdf)" },
+  { feature = "Active Full Array (local dimming)", osd_path = "Reviewers set it High on MQX; 'Xtreme Black Engine Pro' is the 2018 name and High makes dimming visible (https://www.digitaltrends.com/home-theater/vizio-p-series-quantum-pq65-f1-review/). Whether it can be fully Off: UNVERIFIED" },
+  { feature = "Color Temperature", osd_path = "Menu > Picture > Color Temperature: Warm (Reviewed on MQX and PQX); Normal is blue-leaning" },
+]
+ddc = "No Calman Ready or DDC found for Vizio: UNVERIFIED."
+factory_calibrated = false
+notes = "Modes: Calibrated (bright room), Calibrated Dark (dark room), Game, Computer, Standard, Vivid, Bright (V-series 2022 manual). MQX: Calibrated has a blue overemphasis and a green yellow point even on Warm (Reviewed). PQX: grayscale heavy in green on SDR in Calibrated Dark, Warm better than Normal (Reviewed). On the 2019 M-Series Quantum the Color Tuner has 2-point and 11-point white balance, 11-point reached from the top bar (M507-G1/M558-G1 manual, https://cdn.vizio.com/user-manual/PDF/2019/TV/UM/M507-G1_M558-G1_M658-G1_UM-ENG.pdf); the 2022 K-series manuals say 20-point white balance and gain/offset instead, Menu > Picture > Advanced Picture > Color Calibration > Color Tuner. Gamma is under Advanced Picture. Picture memories are per-name not per-input on the 2018 set."
+unverified = ["max_hz (120 assumed)", "size_in", "EDID", "2023+ Vizio menu", "local dimming off", "Calman support", "whether 20-point exists on the Quantum X models (the 2022 manual read is the V-Series and M-Series Quantum 6)"]
+sources = [
+  "https://www.soundandvision.com/content/vizio-pq65-f1-lcd-ultra-hdtv-review",
+  "https://www.reviewed.com/televisions/content/vizio-m-series-quantum-x-led-tv-review",
+  "https://www.reviewed.com/televisions/content/vizio-p-series-quantum-x-2022-led-tv-review",
+  "https://www.digitaltrends.com/home-theater/vizio-p-series-quantum-pq65-f1-review/",
+  "https://www.vizio.com/content/dam/asset-portal/us/en/2022/tv/documentation/m-series/MQ6-Series_UM_EN.pdf",
+  "https://cdn.vizio.com/user-manual/PDF/2019/TV/UM/M507-G1_M558-G1_M658-G1_UM-ENG.pdf",
+]
+
+[tv]
+class = "tv"
+path_root = "Menu > Picture (https://www.vizio.com/content/dam/asset-portal/us/en/2022/tv/documentation/m-series/MQ6-Series_UM_EN.pdf)"
+
+[tv.picture_mode]
+best = "Calibrated (bright room) or Calibrated Dark (dark room): Digital Trends, Audioholics, Sound and Vision"
+avoid = ["Vivid", "Bright", "Standard", "Sports"]
+tip = "Calibrated Dark gamma is nearer 2.2, Calibrated nearer 2.1 (Audioholics, 2018 PQ65-F1: https://www.audioholics.com/hdtv-reviews/vizio-p-series-quantum-4k-uhd-tv)."
+
+[tv.white_balance]
+layout = "Menu > Picture > Advanced Picture > Color Calibration > Color Tuner (2022 K-series manual); on the 2019 G-series Menu > Picture > Color Calibration > Color Tuner with 2-point and 11-point white balance"
+warning = "Select Color Temperature first: any Color Tuner change affects the colour temperature setting (manuals). Test patterns (SMPTE, flat, ramp, uniformity) are built in."
+colour_management = "Color Tuner: Hue, Saturation, Brightness for Red, Green, Blue, Cyan, Magenta, Yellow (manuals). Colour channels can be switched off for testing, two at a time."
+
+[tv.gamma]
+options = ["numeric slider (lower for bright rooms)"]
+note = "Menu > Picture > Advanced Picture > Gamma (2022 manual). Reviewers use 2.4 for SDR (Reviewed MQX)."
+
+[tv.hdmi_pc]
+label = "Menu > Picture > Input Picture Settings > Full Color 4:4:4 (HDMI only; some settings unavailable when On) and Color Space Range (PC uses RGB) (https://www.vizio.com/content/dam/asset-portal/us/en/2022/tv/documentation/m-series/MQ6-Series_UM_EN.pdf). The Game mode is the preferred mode for computer use in the 2022 manual; 2019 manuals have a Computer mode."
+game_mode = "Game Low Latency can be turned on in any picture mode on the 2018 set (https://www.digitaltrends.com/home-theater/vizio-p-series-quantum-pq65-f1-review/)"
+
+[tv.range]
+control = "Input Picture Settings > Color Space Range (same manual); option names UNVERIFIED"

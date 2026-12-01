@@ -1,0 +1,22 @@
+maker = "Apple-designed (panel fab not published)"
+part_numbers = []
+tech = "mini-LED IPS"
+backlight = "mini-LED"   # blue LEDs + red KSF phosphor film (2021 to 2023 MacBook Pro); spectrally close to Pro Display XDR
+gamut = "~P3 (99 percent)"
+native_contrast = "1,000,000:1 claimed; Notebookcheck 48900:1 (black 0.01 nit)"
+ccss_notes = "KSF mini-LED. Exact: DisplayCAL DB display 'Apple MacBook Pro 14 inch M1' -> 'CCSS MacBook Pro 14 inch M1 2021 - Mini Led' 3.3nm 380-730nm (2025-08-11), instrument 'i1 DisplayPro, ColorMunki Display, Spyder4'; also kolerby series 'CCSS MacBook Pro M1 14-2021 / M3 14-2023 (ColorMunki Photo)'. URL https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*"
+traps = [
+  "M4 and later switched to a quantum-dot film: do not reuse this CCSS there",
+  "Peak brightness can read ~15 percent low on an aged panel (Greg Benz, 835 vs 1000 nits)",
+  "Reference modes lock brightness at the standard's level",
+]
+used_in = ["Apple MacBook Pro 14/16 Liquid Retina XDR (2021-2023, KSF mini-LED)"]
+sources = [
+  "https://gregbenzphotography.com/hdr-photos/apple-xdr-monitor-calibration-accuracy/",
+  "https://www.notebookcheck.net/The-new-MacBook-Pro-14-only-manages-500-nits-with-SDR-contents.575327.0.html",
+]
+ccss = "PFS_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Apple XDR (i1 Pro)'."
+ccss_family = "PFS_Phosphor"
+ccss_files = ["ccss/apple-xdr-i1pro.ccss"]
+ccss_sources = ["apple-xdr-i1pro: https://colorimetercorrections.displaycal.net/hash/64a513fd92db63f96209914790e87130/Apple%20XDR%20%28i1%20Pro%29.ccss"]
+models = ["apple/macbook-pro-14-16-m1-m3-xdr"]

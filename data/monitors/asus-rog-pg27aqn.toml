@@ -1,9 +1,11 @@
-# ASUS ROG Swift PG27AQN, 27" 1440p IPS. Findings from reference/pg27aqn/re/control-map.md and the probe runs.
-name = "ASUS ROG PG27AQN"
-vendor = "AUS"
-product = 0x27BC
+# ASUS ROG Swift PG27AQN, 27" 1440p IPS. Findings from reference/pg27aqn/re/control-map.md and the probe runs, laid
+# over the library model of the same name. Anything stated here beats the library.
+library = "asus/pg27aqn"
 panel_tech = "wled-ips"
 colour_space_modes = ["sRGB", "Wide Gamut"]
+# Calibrated in the sRGB colour space (the menu step below), so the correction measured in that mode is used. The
+# research pick for Wide Gamut mode (58f0de51, "ROG PG27AQN WG") is the library's own choice for this model: to use it,
+# delete the `ccss` line and change the menu step to the Wide Gamut mode.
 ccss = "ips-ROG-PG27AQN-srgb.ccss"
 ddc_allowed = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x72]
 osd_steps_by_hand = ["osd_set_srgb_mode", "osd_variable_backlight_off"]

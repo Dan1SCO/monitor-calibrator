@@ -1,0 +1,17 @@
+brand = "BenQ"
+model = "MOBIUZ EX321UZ"
+aliases = ["EX321UZ"]
+panel = "samsung-qdoled-gen3-32-4k-240"   # Samsung Display QD-OLED 4K 32in (listed as 3rd gen); shared panel, merge later   # was samsung-qdoled-32-uhd
+size_in = 31.6
+resolution = "3840x2160"
+max_hz = 240
+year = 2025
+srgb_mode = "unverified: check OSD Display Mode for sRGB clamp"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "OLED care (pixel shift, logo/screen-saver dimming, ABL-like auto dim)", osd_path = "OSD > OLED Care / Pixel Refresh: set Off or note state" },
+  { feature = "HDR", osd_path = "Windows HDR off and OSD HDR off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+sources = ["https://www.displayspecifications.com/en/comparison/95a7342333"]

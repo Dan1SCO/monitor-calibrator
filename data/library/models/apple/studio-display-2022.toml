@@ -1,0 +1,36 @@
+# Apple Studio Display (A2525, 2022; a 2026 refresh with the same panel spec is reported, see notes)
+brand = "Apple"
+model = "Studio Display"
+aliases = ["Studio Display A2525", "Studio Display (nano-texture)", "Studio Display 2026 refresh (same 27in 5K 600 nit IPS spec per Phototrend/RetinaDesk; panel change unverified)"]
+# Apple PnP is APP (vendor id 0x0610). Product code: linux-hardware lists APPAE3A; icon/override folder for this family not confirmed. Treat as unverified.
+edid = [{ pnp = "APP", product = "0xAE3A" }]
+panel = "lgd-lm270qq2-spa1"          # shared with LG UltraFine 5K and iMac 5K; merged later (nano-texture variant LM270QQ29 reported on a forum, unverified)   # was LGD-LM270QQ2
+size_in = 27
+resolution = "5120x2880"
+max_hz = 60
+year = 2022
+srgb_mode = "Reference mode 'Internet and Web (sRGB)' in System Settings > Displays > Preset (brightness locked, no True Tone)"
+modes_locking_colour = [
+  "Every reference preset except 'Apple Display (P3-600 nits)' locks brightness and white point",
+  "HDTV Video (BT.709-BT.1886)", "NTSC Video (BT.601 SMPTE-C)", "PAL and SECAM Video (BT.601 EBU)",
+  "Digital Cinema (P3-DCI)", "Digital Cinema (P3-D65)", "Design and Print (P3-D50)", "Photography (P3-D65)", "Internet and Web (sRGB)",
+]
+measure_off = [
+  { feature = "True Tone", osd_path = "macOS System Settings > Displays > True Tone (off)" },
+  { feature = "Night Shift", osd_path = "macOS System Settings > Displays > Night Shift (schedule off, not 'Manually until tomorrow')" },
+  { feature = "Automatic brightness (ambient light)", osd_path = "macOS System Settings > Displays > Advanced > Automatically adjust brightness (off); not applicable in locked reference presets" },
+  { feature = "Preset", osd_path = "System Settings > Displays > Preset: pick the reference mode matching the target (Internet and Web for sRGB; Photography P3-D65 for a D65 P3 baseline)" },
+]
+ddc = "No OSD and no DDC/CI RGB gains or gamma (Apple controls the panel over its own USB-C/Thunderbolt protocol). Brightness is set from macOS. Fine-Tune Calibration (white point and luminance only, available inside locked presets) is written to the display itself, per DPReview, so it survives a switch to Windows. Windows cannot change it. Argyll: measure with display number from dispcal -?, no hardware LUT."
+factory_calibrated = true
+notes = "Factory calibration is good: LTT Labs (CR-100) 0.60 dE2000 avg in Photography/Digital Cinema/Internet and Web presets, about 1.0 in default Apple Display (P3-600 nits) with a slightly cyan white; Tom's Guide 0.20; DPReview DisplayCAL: default preset white 6700K+ (dE 3.55 from daylight locus), Photography preset 6550K (dE 1.58), 0.15 after Fine-Tune. Phototrend (2026 unit): factory avg dE 0.98, 6810K white, 0.52 after calibration. 8-bit + FRC. Contrast about 1100:1. Best correction: DisplayCAL DB entry 'Apple StudioDisplay'. For validating the clamp, use the Internet and Web (sRGB) preset: LTT measured 99.2% sRGB in that mode. macOS full calibration of the Studio Display needs a supported probe (Photo Research / Colorimetry Research), the i1 Display Pro is for verification and Fine-Tune white point readings only."
+ccss_hint = "DisplayCAL DB: display 'Apple StudioDisplay', instrument 'i1 DisplayPro, ColorMunki Display, Spyder4', 'CCSS Apple StudioDisplay (ColorMunki)' 3.3nm 380-730nm (2025-02-22); also 'CCMX i1 DisplayPro, ColorMunki Display & Apple StudioDisplay (ColorMunki)' (2025-02-22)"
+sources = [
+  "https://www.dpreview.com/news/8597049512/review-apple-studio-display-2022-an-excellent-monitor-at-a-steep-price/",
+  "https://retinadesk.com/monitors/apple-studio-display/",
+  "https://phototrend.fr/2026/11/test-ecran-apple-studio-display-2026/",
+  "https://forums.macrumors.com/threads/cracked-my-studio-display-screen-options.2466526/",
+  "https://forums.macrumors.com/threads/apple-studio-display-v-lg-5k.2337041/page-5",
+  "https://linux-hardware.org/?id=eisa%3Aapple-appae3a",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*",
+]

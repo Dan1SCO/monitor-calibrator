@@ -1,0 +1,23 @@
+brand = "BenQ"
+model = "MOBIUZ EX270QM"
+aliases = ["EX270QM"]
+panel = "generic-ips-wled-wide"   # panel part number not found; 27in QHD 240Hz IPS, W-LED edge, ~98% DCI-P3   # was unidentified
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2022
+srgb_mode = "none confirmed. Tom's Hardware notes gamma cannot be set to a standard curve; no dedicated sRGB clamp verified (check Display Mode list)"
+modes_locking_colour = ["FPS", "RPG", "Racing", "Cinema", "HDRi / Game HDRi / Cinema HDRi"]
+measure_off = [
+  { feature = "HDRi (SDR-to-HDR emulation, front button)", osd_path = "Press HDRi button / Picture > HDRi Off" },
+  { feature = "Local dimming (edge, in HDR)", osd_path = "HDR off in Windows and OSD" },
+  { feature = "Motion Blur Reduction", osd_path = "Gaming > Motion Blur Reduction Off" },
+  { feature = "Brightness Intelligence / Light Tuner", osd_path = "Picture > Brightness Intelligence Off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+notes = "Wide gamut (~95-98% P3). Contrast 1000:1 native, 9000:1+ in HDR via dimming. Use a spectrophotometer-derived ccss or P3-class phosphor correction."
+sources = [
+  "https://www.tomshardware.com/reviews/benq-mobiuz-ex270qm",
+  "https://www.displayspecifications.com/en/comparison/4586306df6",
+]

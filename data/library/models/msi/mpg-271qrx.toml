@@ -1,0 +1,33 @@
+brand = "MSI"
+model = "MPG 271QRX QD-OLED"
+aliases = ["MPG 271QRX", "MPG271QX OLED (EDID name)", "9S6-3CD7xx"]
+# EDID product = MSI model code 3CD7 (decimal 15575). linuxhw/EDID Digital/MSI/MSI3CD7 shows name 'MPG271QX OLED', 48-360 Hz, made 2024 wk3.
+# The MSI user guide for MAG 272UP QD-OLED E16 also prints (3CD7): MSI reuses one code across sibling SKUs, so EDID id alone does not pick the model.
+edid = [{ pnp = "MSI", product = "0x3CD7" }]
+panel = "samsung-qdoled-gen3-27-qhd-360"
+size_in = 26.5
+resolution = "2560x1440"
+max_hz = 360
+year = 2024
+srgb_mode = "OSD > Professional (Pro Mode) > sRGB. Also Adobe RGB and Display P3 in the same list. Out of the box the monitor is in native gamut (Premium Color / User), which is oversaturated for SDR."
+modes_locking_colour = ["sRGB", "Adobe RGB", "Display P3", "Anti-Blue", "Movie", "Office", "Premium Color"]
+measure_off = [
+  { feature = "HDR (greys out sRGB/Adobe/P3 modes, Brightness, Contrast, Colour Temperature, Gamma)", osd_path = "Windows Display settings HDR off; OSD DisplayHDR off" },
+  { feature = "MSI OLED Care > Static Screen Detection (dims on static content)", osd_path = "Settings > MSI OLED Care > Static Screen Detection = OFF" },
+  { feature = "MSI OLED Care > Pixel Shift (moves image; fine for a patch window but turn off for stable meter placement)", osd_path = "Settings > MSI OLED Care > Pixel Shift = OFF" },
+  { feature = "Panel Protect cycle (starts after ~4 h of use, blinks the power LED orange, takes minutes; do not measure during it, do not unplug)", osd_path = "Settings > MSI OLED Care > Panel Protect (let it finish or cancel with the power button)" },
+  { feature = "AI Vision / Night Vision AI (contrast shaping)", osd_path = "G.I. / Gaming > AI Vision = OFF" },
+  { feature = "Low Blue Light / Eye Saver", osd_path = "Professional > Low Blue Light = OFF" },
+  { feature = "Adaptive Sync does not change colour but turn off if flicker shows on patch changes", osd_path = "Gaming > Adaptive-Sync" },
+]
+ddc = "DDC/CI is present (MSI Gaming Intelligence app and msimon-style tools talk to it). Colour-mode presets can be driven from a Gaming Intelligence profile import; RGB gains are only writable in User / Customization colour-temp mode, not in the locked sRGB/P3/Adobe modes. Per-unit gamma code 0x72 and gain write behaviour not verified for this exact model; check with a read-back before relying on it."
+factory_calibrated = true
+notes = "Per-unit Delta E <2 claimed. Brightness cap in SDR is a fixed ~250 nits (ABL is always on in SDR; there is no Uniform Brightness toggle). sRGB mode is accurate but MSI locks white balance in it. Same Samsung 3rd-gen 27 inch panel as Asus PG27AQDM-class models, so share the ICC/ccss with them."
+sources = [
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MPG271QRX_321URX_QD-OLEDv1.1_English.pdf",
+  "https://www.displayspecifications.com/en/model/25a23772",
+  "https://display-corner.epfl.ch/index.php?title=MSI_MPG_271QRX",
+  "https://github.com/linuxhw/EDID/tree/master/Digital/MSI/MSI3CD7",
+  "https://tftcentral.co.uk/articles/gen-4-samsung-qd-oled-2025-panels-and-improvements",
+  "https://displaytech.org/en/data/monitor.oled.panels.htm",
+]

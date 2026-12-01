@@ -1,0 +1,29 @@
+# iMac 24-inch 4.5K Retina (M1 2021, M3 2023, M4 2024)
+brand = "Apple"
+model = "iMac 24-inch 4.5K Retina"
+aliases = ["iMac 24 M1", "iMac 24 M3", "iMac 24 M4", "iMac 24 nano-texture (M4 option)"]
+# iMac override icon folder is DisplayProductID-a032 (one-key-hidpi script); not confirmed for the 24-inch specifically.
+edid = [{ pnp = "APP", product = "0xA032" }]
+panel = "apple-imac-24-4p5k-wled-ips"     # panel maker not found
+size_in = 23.5
+resolution = "4480x2520"
+max_hz = 60
+year = 2024
+srgb_mode = "System Settings > Displays > Preset: 'Internet and Web (sRGB)' or default Apple Display (P3-500 nits)"
+modes_locking_colour = ["Reference presets lock brightness/white"]
+measure_off = [
+  { feature = "True Tone", osd_path = "macOS System Settings > Displays > True Tone off" },
+  { feature = "Night Shift", osd_path = "macOS System Settings > Displays > Night Shift off" },
+  { feature = "Automatic brightness", osd_path = "macOS System Settings > Displays > Advanced > Automatically adjust brightness off (Photography Life: the factory default has it on and too bright for editing)" },
+]
+ddc = "Built-in, no DDC/CI. macOS Fine-Tune Calibration for white point/luminance in reference presets. No LUT, software calibration only."
+factory_calibrated = true
+notes = "Review variance: LaptopMedia M4: 100 percent sRGB/P3, 515 nit, 6830K white. TechnologyInsider (Calman C6): 450 nit, avg dE 4.88 and 94 percent sRGB (outlier unit, treat as unverified). Photography Life: default measured color far from ideal (blues/reds), calibration helps. Use the iMac correction DB entries or the generic WLED P3 PFS family."
+ccss_hint = "DisplayCAL DB, display 'Apple iMac': 'CCMX i1 DisplayPro, ColorMunki Display & iMac (i1 Pro 2)' (2026-05-24) and older iMac CCMX; use an Apple Built-in Retina CCSS from the Air/MBP lists, or generic 'LCD PFS Phosphor WLED IPS, 99% P3 (MacBook Pro Retina 2016)'. Generic family: WLED"
+sources = [
+  "https://laptopmedia.com/review/apple-imac-m4-review-theres-one-hidden-crucial-detail-no-one-talks-about/",
+  "https://www.technologyinsider.nl/index.php/artikelen/hardware/complete-systemen/64665-apple-imac-m4-2024-review-zuinige-prestaties-in-een-kleurrijke-behuizing.html?start=2",
+  "https://photographylife.com/how-to-calibrate-apple-mac-monitor",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*",
+  "https://github.com/xzhih/one-key-hidpi/blob/master/hidpi.sh",
+]

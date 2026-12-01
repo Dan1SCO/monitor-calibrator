@@ -1,0 +1,15 @@
+maker = "CSOT"
+part_numbers = ["SG2451B01-2"]
+tech = "VA"
+backlight = "WLED"
+gamut = "sRGB"
+native_contrast = "3000:1"
+ccss_notes = "WLED (generic white LED)."
+traps = ["Spec sheet claims 120% sRGB; verify measured gamut before assuming a clamp is needed."]
+used_in = ["Philips Evnia 25M2N3200W"]
+sources = ["https://www.displayspecifications.com/en/model/bdbb3340"]
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+models = ["philips/evnia-25m2n3200w"]

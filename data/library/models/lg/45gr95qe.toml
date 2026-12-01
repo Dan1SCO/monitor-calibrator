@@ -1,0 +1,27 @@
+brand = "LG"
+model = "UltraGear 45GR95QE-B"
+aliases = ["45GR95QE", "45GR95", "45GR950B", "45GR950X", "45GR95X"]
+panel = "lgd-lw450cwq-arg1"
+size_in = 44.75
+resolution = "3440x1440"
+max_hz = 240
+year = 2022
+srgb_mode = "Game Mode > sRGB (manual menu item 1-8). Calibration 1/2 appear after LG Calibration Studio hardware calibration."
+modes_locking_colour = ["sRGB (gamma greyed; brightness, contrast, RGB stay editable on the sister 27GR95QE; assumed the same here)"]
+measure_off = [
+  { feature = "Screen Move (pixel shifting)", osd_path = "OLED Care > Screen Move off" },
+  { feature = "Screen Saver", osd_path = "OLED Care > Screen Saver off during measurement" },
+  { feature = "Image Cleaning / Pixel Cleaning (do not start one mid-measurement)", osd_path = "OLED Care > Image Cleaning / Pixel Cleaning" },
+  { feature = "HDR Effect and Windows HDR", osd_path = "Game Mode > HDR Effect off" },
+  { feature = "ABL: use a fixed 10-25 percent window; keep pattern APL constant", osd_path = "not switchable" },
+]
+ddc = "Not verified on hardware. Hardware calibration supported (Calibration Studio only, SDR only). No ASBL on the sister 27GR95QE."
+factory_calibrated = true
+notes = "WOLED RWBG subpixel layout; 800R curve; 98.5% DCI-P3. sRGB mode max brightness limited (160 nits on 27GR95QE)."
+sources = [
+  "https://tftcentral.co.uk/news/lg-ultragear-45gr95qe-with-45-curved-oled-panel-and-240hz-refresh-rate",
+  "https://www.displayspecifications.com/en/model/91c52e1c",
+  "https://gscs-b2c.lge.com/open/downloadFile?fileId=uAVsYZ3g72FdZw5B2T9xmw",
+  "https://tftcentral.co.uk/reviews/lg-27gr95qe-oled",
+  "https://ledstrain.org/d/2681-how-to-buy-an-8bit-panel-monitor",
+]

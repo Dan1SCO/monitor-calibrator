@@ -1,0 +1,42 @@
+# Panasonic OLED Z95B, Z90B (2025, carried into 2026), Z85C/Z86C (2026), Z95C (Japan 2026). See oled-z95a-z90a-z85a for the full menu section.
+brand = "Panasonic"
+model = "OLED Z95B / Z90B / Z85C / Z86C / Z95C"
+aliases = ["TV-55Z95B", "TV-65Z95B", "TV-77Z95B", "TV-42Z90B", "TV-48Z90B", "TV-55Z90B", "TV-65Z90B", "TV-77Z90B", "Z85C", "Z86C", "TV-55Z95C", "TV-65Z95C"]
+panel = "lgd-tv-woled-gen4-primary-rgb-tandem"   # Z95B. Z90B 55-77 inch 'Master OLED Pro', 42/48 inch plain OLED (https://www.panasonic.com/uk/corporate/news/articles/brighter-rooms-bigger-screens-smarter-choice-panasonic-launches-its-2026-european-tv-line-up-led-by-flagship-oled-and-advanced-mini-led.html); Z85C/Z86C OLED SE (lgd-tv-oled-se-2026); Z95C second-gen tandem (Japan catalogue)
+size_in = [42, 48, 55, 65, 77]
+resolution = "3840x2160"
+max_hz = 144   # Z95B and Z90B only (Panasonic Europe footnote); Z85C/Z86C 120
+year = 2025
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Professional1/2 when locked", "Game / True Game"]
+measure_off = [
+  { feature = "Ambient sensor and Intelligent Sensing", osd_path = "Picture Settings > Ambient Sensor Off. In FlatpanelsHD's Z95B review, Filmmaker is the cleanest mode because 'features like the light sensor and IFC system are disabled' (https://www.flatpanelshd.com/review.php?id=1762857320&subaction=showfull); on the Z95A the opposite was reported (TechRadar), so check per firmware" },
+  { feature = "Prime Video Calibrated Mode, Netflix Adaptive Calibrated Mode", osd_path = "uses the light sensors: avoid for measurement (Panasonic Europe page above)" },
+  { feature = "ThermalFlow / ABL", osd_path = "fixed window 10 percent; let the TV warm up (cooling system exists to hold brightness: Panasonic page above)" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = true
+notes = "Calman AutoCal and ISFccc: Z95B and Z90B only in 2026, not Z85C/Z86C (Panasonic Europe footnote 10 above). Portrait lists Z90B and Z95B for AutoCal (https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/). 2024+ models take a 3D LUT. Z85C/Z86C: 55 and 65 inch, new OLED SE panel, 120 Hz, FILMMAKER MODE (https://www.flatpanelshd.com/article.php?id=1784271651&subaction=showfull). Z95C: Japan catalogue lists 55 and 65 inch with next-generation Primary RGB Tandem (https://panasonic.jp/content/dam/panasonic/jp/ja/catalog/pdf/tv.pdf). Whether Panasonic Europe launches a Z95C: unconfirmed there."
+sources = [
+  "https://www.panasonic.com/uk/corporate/news/articles/brighter-rooms-bigger-screens-smarter-choice-panasonic-launches-its-2026-european-tv-line-up-led-by-flagship-oled-and-advanced-mini-led.html",
+  "https://www.flatpanelshd.com/review.php?id=1762857320&subaction=showfull",
+  "https://www.flatpanelshd.com/article.php?id=1784271651&subaction=showfull",
+  "https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/",
+  "https://panasonic.jp/content/dam/panasonic/jp/ja/catalog/pdf/tv.pdf"
+]
+
+[tv]
+class = "tv"
+path_root = "Display & Sounds > Picture Settings; see oled-z95a-z90a-z85a"
+
+[tv.picture_mode]
+best = "Filmmaker Mode (cleanest on Z95B per FlatpanelsHD) or Professional 2 for calibration"
+alternatives = ["Professional 1", "True Cinema"]
+avoid = ["Dynamic", "Auto AI", "Normal", "Sport"]
+
+[tv.hdmi_pc]
+label = "HDMI Settings > HDMI Auto Setting Mode3 for 4:4:4 at 120/144p (same as Z95A; Z95B UNVERIFIED)"
+
+[tv.range]
+control = "HDMI Settings > HDMI RGB Range / YCbCr Range"
+options = "Auto / Full / Normal (Z90 eHELP https://www.richersounds.com/content/product_files/PanasonicZ90series.pdf)"

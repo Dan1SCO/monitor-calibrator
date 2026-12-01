@@ -1,0 +1,45 @@
+# LG OLED C5 and B5 (2025), webOS 25. C5 Alpha 9, B5 Alpha 8 (Calman list). Panel is the evo/EX class with Brightness Booster (C5) or none (B5).
+brand = "LG"
+model = "OLED C5 / B5 (2025)"
+aliases = ["OLED42C5", "OLED48C5", "OLED55C5", "OLED65C5", "OLED77C5", "OLED83C5", "OLED48C5ELB", "OLED55B5", "OLED65B5", "OLED77B5", "OLED83B5", "OLED65C5A", "OLED55B5A"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen2-evo-ex"   # UNVERIFIED that the C5 panel is the same gen-2 family; the DisplayCAL ccmx is labelled 'WOLED C5'
+size_in = [42, 48, 55, 65, 77, 83]
+resolution = "3840x2160"
+max_hz = 144   # UNVERIFIED for 2025; C4 is 144 (https://www.tvfindr.com/lg/)
+year = 2025
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer", "PC icon"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "All Settings > General > Energy Saving > Energy Saving Step = Off (webOS 22 and later: https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "AI Picture Pro, AI Brightness, Auto Dynamic Contrast, Dynamic Tone Mapping, Motion Eye Care, TruMotion", osd_path = "see oled-c4-b4; same names on webOS 25 per https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "AVForums C5: Filmmaker Mode OOTB greyscale DeltaE 0.9, recommended over Expert (https://www.avforums.com/reviews/lg-c5-oled65c5-4k-oled-evo-tv-review.22668/). Calman AutoCal lists B5, B5A (Alpha 8), C5, C5A (Alpha 9); 1D LUT 26 points SDR; HDR 20 points (https://www.portrait.com/resource-center/lg-2025-oled-and-qned-autocal-guide/). Colorimeter correction: DisplayCAL ccmx 'i1 DisplayPro, ColorMunki Display & LG TV SSCR2 WOLED C5' made for this meter family (https://colorimetercorrections.displaycal.net/hash/7ffba2dddec4e212caa1be2d141f2432/i1%20DisplayPro%2C%20ColorMunki%20Display%20%26%20LG%20TV%20SSCR2%20%28i1%20Pro%202%29%20WOLED%20C5.ccmx) and '48C5ELB'. A reviewer found the G5 (not the C5) Filmmaker Mode off, B5 fine (choose.tv)."
+sources = [
+  "https://www.avforums.com/reviews/lg-c5-oled65c5-4k-oled-evo-tv-review.22668/",
+  "https://www.portrait.com/resource-center/lg-2025-oled-and-qned-autocal-guide/",
+  "https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/",
+  "https://www.choose.tv/us/tv/compare/lg-oled-g5-vs-lg-oled-b5_AER-55,AFG-55"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture > Advanced Settings (webOS 25: https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size)"
+
+[tv.picture_mode]
+best = "Filmmaker Mode (AVForums C5)"
+alternatives = ["Expert (Dark Space, Night)", "Expert (Bright Space, Daytime)", "Cinema"]
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.white_balance]
+layout = "Advanced Settings > Color > White Balance; webOS 25 may show 2 Points, 10 Points or 22 Points Signal Level (techstevehd QNED85A page; OLED UNVERIFIED)"
+
+[tv.hdmi_pc]
+label = "Home Hub > Options > Edit Inputs > PC icon; 4:4:4 Pass Through toggle (see oled-c4-b4)"
+
+[tv.range]
+control = "Brightness > Video Range"
+options = "UNCONFIRMED"

@@ -1,0 +1,65 @@
+# Sony QD-OLED BRAVIA: A95K (2022), A95L (2023, 77 inch continues 2025), Bravia 8 II (2025, 55/65 inch)
+brand = "Sony"
+model = "A95K / A95L / Bravia 8 II (QD-OLED)"
+aliases = ["XR-55A95K", "XR-65A95K", "XR-55A95L", "XR-65A95L", "XR-77A95L", "K-55XR80M2", "K-65XR80M2", "K-65XR8M2"]
+# EDID not found. Sony TVs report PnP id SNY; the product code was not looked up.
+panel = "samsung-tv-qdoled-4k-55-65-77"
+size_in = [55, 65, 77]
+resolution = "3840x2160"
+max_hz = 120
+year = 2022
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game (Black adjust and Adv. contrast enhancer are disabled in Game mode on 2023 or later models: https://www.sony.com/electronics/support/articles/00190409)"]
+measure_off = [
+  { feature = "Light sensor", osd_path = "Picture > Light sensor = Off. On models without it under Picture: Quick Settings > Settings > System > Power and Energy > Eco Dashboard > Light sensor (https://www.sony.com/electronics/support/articles/00190409)" },
+  { feature = "Power saving", osd_path = "Settings > System > Power and Energy > Energy Saver > Power Saving = Off (https://www.digitaltrends.com/home-theater/get-the-best-picture-from-your-sony-tv-change-these-settings/). On 2023+ it limits Brightness (https://www.sony.com/electronics/support/articles/00190409)" },
+  { feature = "Auto Picture Mode", osd_path = "Picture > Auto Picture Mode = Off, otherwise the picture mode changes with content (HDMI only) (https://www.sony.com/electronics/support/articles/00190409)" },
+  { feature = "Auto luminance level, Auto tone curve, Auto white balance", osd_path = "Picture > Light sensor sub-settings: Off (same source, Google TV models)" },
+  { feature = "Adv. contrast enhancer, Black adjust, Peak luminance", osd_path = "Picture > Brightness: Off each (same source; Black adjust Off and contrast enhancer Off in https://techstevehd.com/tv-settings/sony-a95l-picture-settings-guide-sdr-hdr-dolby-vision-and-gaming)" },
+  { feature = "Live Color, Reality Creation, noise reduction, Smooth gradation, Motionflow", osd_path = "Picture > Color > Live Color = Off; Picture > Clarity: Reality Creation Off (or Auto on soft streams), Random/Digital/MPEG noise reduction Off, Smooth gradation Off; Motion > Motionflow Off (https://www.elektroda.com/qa,sony-bravia-tv-picture-calibration.html, https://www.avsforum.com/threads/sony-bravia-8-oled-owners-thread.3299219/page-8)" },
+  { feature = "OLED care (screen shift, pixel refresh)", osd_path = "not found in the sources read, UNCONFIRMED" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "A95L: Professional mode is highly accurate after a few changes: Contrast 90, Gamma 0, Black level 50, dynamic contrast off; Expert 1 for SDR white point and Expert 2 for HDR (https://techstevehd.com/tv-settings/sony-a95l-picture-settings-guide-sdr-hdr-dolby-vision-and-gaming). A95L has an adaptive IMAX and Netflix Calibrated Mode (listed as 'Netflix Adaptive Calibrated Mode' for Bravia 8 II in https://www.displayspecifications.com/en/comparison/d66c348b05). Bravia 8 II: AI scene recognition, 25 percent brighter than A95L (https://www.whathifi.com/tv-home-cinema/televisions/sony-bravia-8-ii-vs-a95l-how-does-the-successor-tv-compare). UNCONFIRMED: A95K menu details were not read."
+sources = [
+  "https://techstevehd.com/tv-settings/sony-a95l-picture-settings-guide-sdr-hdr-dolby-vision-and-gaming",
+  "https://www.sony.com/electronics/support/articles/00190409",
+  "https://electronics.sony.com/tv-video/televisions/all-tvs/p/k55xr80m2",
+  "https://www.t3.com/tech/tvs/best-sony-tv-2025-bravia-9-mini-led-to-bravia-8-ii-qd-oled-and-beyond",
+  "https://www.sony.eu/presscentre/sony-introduces-2022-bravia-xr-tv-line-up-featuring-xr-backlight-master-drive-for-mini-led-and-xr-triluminos-max-for-new-oled"
+]
+
+[tv]
+class = "tv"
+path_root = "Quick Settings > Settings > Display & Sound > (Picture & Sound >) Picture (https://www.sony.com/electronics/support/articles/00190409; Bravia 8 II uses Settings > Display & Sound > Picture & Sound > Picture per https://helpguide.sony.net/tv/maep1/v1/en/contents/TP1001675534.html)"
+
+[tv.picture_mode]
+best = "Professional (SDR and HDR). Dark room: Professional; bright room: Cinema; Dolby Vision: Dolby Vision Dark or Bright (https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html, measured on Bravia 8 WOLED, assumed the same menu)"
+alternatives = ["IMAX Enhanced: FlatpanelsHD says Professional and IMAX give about the same out-of-box accuracy and calibrate the same (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull, Bravia 9)", "Custom (Sony's own description: customise picture settings, https://www.sony.com/electronics/support/articles/00190409)", "Graphics (suited to computer monitor use, same source)"]
+avoid = ["Standard (blue-heavy, large error per AV Magazine, see best)", "Vivid", "Calm"]
+baseline = "SDR Professional: Brightness about 13 for 200 nit, Contrast 90, Gamma 0, Black level 50, Black adjust Off, Adv. contrast enhancer Off, Sharpness 50, Color Temperature Expert 1; HDR: Brightness Max, Contrast Max, Expert 2 (RTINGS numbers via https://techstevehd.com/tv-settings/sony-a95l-picture-settings-guide-sdr-hdr-dolby-vision-and-gaming and https://techstevehd.com/tv-settings/sony-bravia-3-settings-for-every-screen-size, which cite 3-series; A95L baseline is Contrast 90, Gamma 0, Black level 50)"
+
+[tv.white_balance]
+layout = "Picture > Color > Adv. colour temperature: Basic (R/G/B-Gain -40 to 0, R/G/B-Bias -20 to +20) and Multi point [10p] (point 1 to 10, R/G/B-Offset -20 to +20) (https://www.sony.com/electronics/support/articles/00190409). Color temperature Expert 1/Expert 2 are two independent starting white points you can tune per SDR and HDR (https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html)."
+points = "A95L and Bravia 8 II: 10 points in the menu; CalMAN unlocks 10 more for 20 total on models that support it (Bravia 9 documented: https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html). UNCONFIRMED per model."
+per_colour = "Picture > Color > Per colour adjustment: Hue, Saturation, Lightness each -20 to +20 for Red, Magenta, Blue, Cyan, Green, Yellow (https://www.sony.com/electronics/support/articles/00190409). Absent on Bravia 8 (https://global.dday.it/2024/09/17/282/sony-bravia-8-tv-review-a-mid-range-oled-with-premium-ambitions)."
+calman = "CalMAN unlocks two extra modes, Custom for Pros 1 and 2, identical to Professional (https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html)."
+persistence = "The SDR white balance carries across picture modes; Dolby Vision has its own settings (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull, Bravia 9)."
+
+[tv.gamma]
+control = "Picture > Brightness > Gamma, -3 to +3 (https://www.sony.com/electronics/support/articles/00190409). Gamma 0 is about BT.1886 in a dark room; calibrate to BT.1886, raise two notches for a bright room (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull)."
+hdr = "HDR gamma and HDR contrast controls exist on Bravia 8; they reduce but cannot remove an S-shaped PQ curve (https://global.dday.it/2024/09/17/282/sony-bravia-8-tv-review-a-mid-range-oled-with-premium-ambitions). HDR tone mapping: Brightness preferred, Gradation preferred or Off (Sony USA, above)."
+
+[tv.colour_space]
+control = "Color space: Auto (https://techstevehd.com/tv-settings/sony-bravia-3-ii-sdr-hdr-and-dolby-vision-settings-for-every-screen-size, a Bravia 3 II table) UNCONFIRMED on A95. 'Wide' colour options labelled Live Color."
+
+[tv.hdmi_pc]
+label = "No PC icon. Set the HDMI input to Enhanced format: Settings > Channels & Inputs > External inputs > HDMI signal format > pick the HDMI input > Enhanced format (https://helpguide.sony.net/tv/gusltnr1/v1/en-us/04-09_02.html; wording differs on newer Google TV: https://techstevehd.com/tv-settings/best-sony-bravia-3-ii-sdr-hdr-and-dolby-vision-settings-for-every-screen-size)."
+enhanced_effect = "Enhanced format covers 4K 60p 4:4:4, 4:2:2 and HDR (https://helpguide.sony.net/tv/gusltnr1/v1/en-us/04-09_02.html). 4K 120 needs it too."
+pc_content = "Choose Graphics picture mode or Game for desktop use (https://www.sony.com/electronics/support/articles/00190409). PC mode named Content type PC exists only on BRAVIA Professional displays (https://pro-bravia.sony.net/setup/device-settings/), not consumer TVs: UNCONFIRMED."
+recommended_for_kit = "Enhanced format on the HDMI input, RGB 4:4:4, 4K at the highest refresh the TV supports (A95L and Bravia 8 II: 120 Hz)."
+
+[tv.range]
+control = "Picture or External inputs > HDMI video range = Auto, Full, Limited (https://techstevehd.com/tv-settings/best-sony-bravia-3-ii-sdr-hdr-and-dolby-vision-settings-for-every-screen-size, https://helpguide.sony.net/gbmig/14HJ1441/v1/uen/c_extinput_visettings.html which calls it Dynamic Range)"
+rule = "Keep Auto; if blacks look gray or crushed make the PC and the TV both Full or both Limited (Tech Steve above)."

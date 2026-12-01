@@ -1,0 +1,12 @@
+{
+  "id": "com.monitorcalibrator.patches",
+  "version": "1.0.0",
+  "vendor": "Monitor Calibrator",
+  "type": "web",
+  "main": "index.html",
+  "title": "Patches",
+  "icon": "icon.png",
+  "largeIcon": "icon.png",
+  "bgColor": "#000000",
+  "disableBackHistoryAPI": true
+}

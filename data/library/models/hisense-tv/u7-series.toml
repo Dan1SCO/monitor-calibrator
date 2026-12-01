@@ -1,0 +1,49 @@
+# Hisense U7 mini-LED ULED: U7K (2023), U7N (2024), U7QG (2025); also U6 uses the same menu (not researched)
+brand = "Hisense"
+model = "U7 series (U7K, U7N, U7QG)"
+aliases = ["U7NQ", "U7QG", "55U78Q"]
+# EDID not found.
+panel = "hisense-tv-minileds-qd-va"
+size_in = [55, 65, 75, 85, 100]
+resolution = "3840x2160"
+max_hz = 144
+year = 2024
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Local Dimming", osd_path = "Same menu as the U8: Brightness > Local Dimming Off, Low, Medium, High (https://www.avpasion.com/guia-configurar-imagen-hisense-u7n-u8n-settings/). U7N 65in has 384 zones (https://www.tomsguide.com/tvs/hisense-u7n-review)" },
+  { feature = "Light sensor, Adaptive Contrast, Dark Detail (Enhanced Shadow Detail), HDR Enhancer", osd_path = "avpasion table: all Off" },
+  { feature = "Motion and noise processing", osd_path = "avpasion table: Noise Reduction Off, Smooth Gradient Low, Super Resolution Off, Ultra Smooth Motion Film, Clear Motion Off" },
+]
+ddc = "Calman Ready claims cover most 2023-2024 Hisense mini-LED premium sets (https://www.portrait.com/hisense-joins-calman-ready-program-with-automated-1d-3d-lut-calibration-capability/). AVForums reported the U7N AutoCal not working properly at review time (https://www.avforums.com/reviews/hisense-u8n-65u8nqtuk-4k-uled-review.21915/). U7QG UNVERIFIED."
+factory_calibrated = false
+notes = "U7N is VA only (dual IPS/VA gone), 1369 nits at 10%, SDR DeltaE 1.67 (Tom's Guide). It has HDR10 tone mapping problems compared with the U8N (AVForums). A Filmmaker mode stutter or flicker was reported in the Tom's Guide U7N review. U7QG claims 3000 nits and 3000 zones per a retailer page, UNVERIFIED (https://mypitshop.com/hisense-u8qg-vs-u7qg/). A 2026 DisplayCAL entry named 55U78Q (JETI spectraval) exists: UNVERIFIED which model."
+unverified = ["max_hz", "size_in (100 in)", "US Google TV menu paths", "U7QG zones and panel", "U6 not covered", "EDID", "2026 U7"]
+sources = [
+  "https://www.tomsguide.com/tvs/hisense-u7n-review",
+  "https://www.avforums.com/reviews/hisense-u8n-65u8nqtuk-4k-uled-review.21915/",
+  "https://www.avpasion.com/guia-configurar-imagen-hisense-u7n-u8n-settings/",
+]
+
+[tv]
+class = "tv"
+path_root = "VIDAA (EU) menu per avpasion: Settings > Picture > Picture Mode Settings > Advanced Settings (https://www.avpasion.com/guia-configurar-imagen-hisense-u7n-u8n-settings/). The US Google TV path is UNVERIFIED"
+
+[tv.picture_mode]
+best = "Filmmaker for SDR and HDR10, Dolby Vision Dark for Dolby Vision (avpasion, AVForums)"
+avoid = ["Vivid", "Standard", "Energy Saving"]
+tip = "Backlight 60 for SDR in a normal room, 100 for HDR (avpasion): the luminance target decides it."
+
+[tv.white_balance]
+layout = "White Balance with 2-point and 20-point, Color Tuner (CMS) (avpasion)"
+warning = "unit-specific"
+
+[tv.gamma]
+options = ["BT.1886", "2.2 locked in HDR"]
+note = "avpasion"
+
+[tv.hdmi_pc]
+label = "UNVERIFIED. Hisense Game mode processes YUV 4:4:4 (manual for a 43A6, https://assets.hisense-usa.com/assets/ProductDownloads/472/049fe3952c/43A6GV-user-manual.pdf)"
+
+[tv.range]
+control = "UNVERIFIED"

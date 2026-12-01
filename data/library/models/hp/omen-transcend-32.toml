@@ -1,0 +1,19 @@
+brand = "HP"
+model = "OMEN Transcend 32"
+aliases = ["OMEN Transcend 32 4K QD-OLED 240Hz"]
+panel = "samsung-qdoled-gen3-32-4k-240"   # Samsung Display 32in 4K QD-OLED; shared panel, merge later   # was samsung-qdoled-32-uhd
+size_in = 32
+resolution = "3840x2160"
+max_hz = 240
+year = 2024
+srgb_mode = "unverified. PCWorld notes the default (Native panel) white is ~6000K and can be corrected in OSD; check Color > Display Mode for an sRGB entry"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "OLED care: pixel shift / panel refresh / static-logo dimming", osd_path = "OSD > OLED care: record state, disable for measurement" },
+  { feature = "ABL (auto brightness limiter, window-size dependent)", osd_path = "cannot be disabled; use small stable window patterns and record APL" },
+  { feature = "HDR", osd_path = "Windows HDR off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = true
+notes = "PCWorld: second-best colour accuracy of any OLED they tested; 100% sRGB, 98% DCI-P3, 94% Adobe RGB measured (native gamut)."
+sources = ["https://www.pcworld.com/article/2558718/hp-omen-transcend-32-review.html"]

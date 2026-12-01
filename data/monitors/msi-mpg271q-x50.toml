@@ -1,10 +1,9 @@
-# MSI MPG 271Q X50, 27" QD-OLED. Findings from reference/ (calibration and probe runs).
-name = "MSI MPG 271Q X50"
-vendor = "MSI"
-product = 0x3CF4
-panel_tech = "qd-oled"
+# MSI MPG 271QR QD-OLED X50, 27" 1440p QD-OLED. What was checked on the owner's unit (reference/ calibration and probe
+# runs), laid over the library model of the same name. Anything stated here beats the library.
+library = "msi/mpg-271qr-x50"
+# The correction comes from the library's pick for this model (82a4bac0, "Microstep MAG 272Q X50 WG", research note
+# "Monitor Panel Reference Measurements"); no `ccss` line here, so that pick is used.
 colour_space_modes = ["sRGB"]
-ccss = "qd-oled-AW2725DF.ccss"
 ddc_allowed = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A]
 osd_steps_by_hand = ["osd_set_srgb_mode", "osd_oled_care_off"]
 

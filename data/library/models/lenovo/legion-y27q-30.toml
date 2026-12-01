@@ -1,0 +1,21 @@
+brand = "Lenovo"
+model = "Legion Y27q-30"
+aliases = ["66F7GAC3", "Y27q-30 180Hz"]
+panel = "LGD-LM270WQA-SSB2"   # displayspecifications; a forum list instead says LM270WQA-SSB1, so the suffix varies by batch
+size_in = 27
+resolution = "2560x1440"
+max_hz = 180
+year = 2022
+srgb_mode = "unverified: Lenovo lists 99% sRGB / 95% DCI-P3; check Display Mode / Color Space for sRGB (not confirmed)"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "Eyesafe / low blue light (hardware)", osd_path = "Display Mode / Eye comfort: Off" },
+  { feature = "Dynamic contrast / HDR", osd_path = "HDR off in Windows; Dynamic Contrast Off" },
+  { feature = "Extreme / MPRT strobe", osd_path = "Gaming > Extreme Mode (MPRT) Off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+sources = [
+  "https://www.displayspecifications.com/en/model/47a72dbf",
+  "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/",
+]

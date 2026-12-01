@@ -1,0 +1,62 @@
+# Philips OLED+910 / OLED950 (2025), Primary RGB Tandem, 9th gen P5 AI processor, Titan OS/Google TV, 4-sided Ambilight. Canonical Philips tv section: other philips-tv files point here.
+brand = "Philips"
+model = "OLED+910 / OLED950 (2025)"
+aliases = ["55OLED910", "65OLED910", "77OLED910", "65OLED950", "OLED+910", "OLED+950"]
+# EDID not found. PnP vendor PHL probable (UNVERIFIED).
+panel = "lgd-tv-woled-gen4-primary-rgb-tandem"   # https://www.avforums.com/reviews/philips-oled-910-65oled910-oled-tv-review.23064/
+size_in = [55, 65, 77]
+resolution = "3840x2160"
+max_hz = 165   # UNVERIFIED for 2025
+year = 2025
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game and Monitor picture styles disable the Motion menu (https://www.documents.philips.com/assets/20230720/9ffe0323e6444994a0b7b045006b3b43.pdf)"]
+measure_off = [
+  { feature = "Ambilight", osd_path = "Press AMBILIGHT or Settings > Display & Sound > Ambilight > Ambilight style > Enable off (Philips manual https://www.documents.philips.com/assets/20230720/9ffe0323e6444994a0b7b045006b3b43.pdf). Turning it off for contact measurement is a recommendation, not sourced; AVForums notes the static Ambilight can be calibrated to D65 as a bias light" },
+  { feature = "Ambient Intelligence: Light level optimisation, Dark detail optimisation, Colour temperature optimisation, HDR optimisation", osd_path = "Picture > Ambient Intelligence, all Off (https://techstevehd.com/tv-settings/philips-oled907-settings-for-every-screen-size; T3 lists the four toggles https://www.t3.com/tech/tvs/philips-oled-910-review)" },
+  { feature = "Perfect Natural Motion / Perfect Clear Motion / Motion styles", osd_path = "Settings > Display & Sound > Picture > Advanced > Motion > Motion styles = Off or Pure Cinema; Personal exposes Perfect Natural Motion and Perfect Clear Motion 0-10, keep at 0 (techstevehd OLED907 page; Philips manual lists styles Off, Pure Cinema, Movie, Standard, Smooth, Personal)" },
+  { feature = "Sharpness enhancement, Ultra Resolution, Texture enhancement, Perfect Natural Reality, dynamic enhancement, colour enhancement, noise/artefact reduction", osd_path = "Picture > Advanced > Sharpness / Contrast / Colour, all Off (techstevehd OLED907 and OLED809 pages)" },
+  { feature = "Light boost (OLED contrast dynamic)", osd_path = "Picture > Contrast > Brightness > Light boost = Off (techstevehd OLED809 page)" },
+  { feature = "Crystal Clear picture style", osd_path = "avoid: applies image smoothing out of the box (AVForums OLED+910)" },
+  { feature = "HDR tone mapping", osd_path = "HDR Static for reference; Off (HGIG) clips; Enhanced is dynamic; AI Adaptive tracks too bright (AVForums OLED+910)" }
+]
+ddc = "UNVERIFIED. Calman connects over IP."
+factory_calibrated = false
+notes = "AVForums OLED+910 Filmmaker Mode OOTB greyscale DeltaE 2.1, red slightly high; Calman AutoCal calibrated to 0.9 (https://www.avforums.com/reviews/philips-oled-910-65oled910-oled-tv-review.23064/). Peak 2063 to 2200 nits, 367 nits full white. Panel is 'META 3.0 Primary RGB Tandem four-stack' per AVForums. OLED950 is the 2025 flagship with the same panel (https://www.whathifi.com/news/philips-unveils-its-2025-ambilight-oled-tvs-with-substantial-brightness-upgrades-and-ai-aplenty). The 2024 OLED909 FMM tracked gamma 2.2 and needed +4 on the gamma slider to reach BT.1886 (AVForums OLED+909)."
+sources = [
+  "https://www.avforums.com/reviews/philips-oled-910-65oled910-oled-tv-review.23064/",
+  "https://www.portrait.com/resource-center/philips-autocal-walkthrough/",
+  "https://www.documents.philips.com/assets/20230720/9ffe0323e6444994a0b7b045006b3b43.pdf",
+  "https://techstevehd.com/tv-settings/philips-oled907-settings-for-every-screen-size",
+  "https://techstevehd.com/tv-settings/philips-oled809-settings-for-every-screen-size",
+  "https://www.t3.com/tech/tvs/philips-oled-910-review"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > Display & Sound > Picture (Philips manual). Picture style: Settings > Display & Sound > Picture > Picture style, also Home > Dashboard > Picture."
+
+[tv.picture_mode]
+best = "Filmmaker Mode for SDR, HDR Filmmaker Mode for HDR (AVForums). For Calman use the 'Calman' picture style (HDR Calman for HDR)."
+alternatives = ["Calman (expert, AutoCal)", "Home Cinema", "Monitor (PC)", "Game"]
+avoid = ["Crystal Clear", "Personal", "ECO", "Dolby Vision Bright"]
+style_list = "Personal, Crystal Clear, Home Cinema, ECO, Movie, Game, Monitor, Calman; HDR variants; Dolby Vision Bright, Dark, Game (Philips 2023 manual). Names on 2025-2026 firmware: Filmmaker Mode, Calman, Monitor per AVForums and Philips product sheet https://www.documents.philips.com/assets/20260710/b60b15b35a584c5d920cb4830112aeed.pdf (lists Auto Film and Filmmaker Mode, Calman, Calman Autocal Ready, Monitor, Game)."
+
+[tv.white_balance]
+layout = "Picture > Advanced > Colour > Colour temperature > Whitepoint (Warm baseline: techstevehd OLED809/907). Calman style exposes the full 2-point and multipoint white balance and CMS (UNVERIFIED path; Portrait guide below)."
+gamma_menu = "Picture > Contrast > Dark details > Gamma (techstevehd OLED809). Numeric scale is not a gamma value."
+
+[tv.calibration]
+autocal = "Calman Studio and Ultimate (no Home), 2025 Philips OLED9x0, OLED8x0, OLED7x0, MiniLED and LCD; direct over IP, grayscale, CMS and gamma (https://www.portrait.com/resource-center/philips-autocal-walkthrough/)."
+connect = "Menu > Frequent Settings > All Settings > Picture > AI Picture > Calman; if locked enter the unlock code printed in the Portrait guide; press green to start; TV shows IP (same page)."
+cms = "Portrait recommends CMS SDR/HDR: saturation set 75 percent only, stimulus 75 percent (same page)."
+lut_upload = "No 3D LUT upload documented for Philips: UNVERIFIED"
+note = "A 2024 OLED809 review found Calman SDR and HDR adjustments can be linked (https://techstevehd.com/tv-settings/philips-oled809-settings-for-every-screen-size, citing av-magazin.de): re-check SDR after HDR."
+
+[tv.hdmi_pc]
+label = "Picture style Monitor, only available when the HDMI source video is PC application (Philips manual). Chroma 4:4:4 label name: UNCONFIRMED."
+hdmi_ultra_hd = "HDMI Ultra HD per port: Settings > General settings > HDMI Ultra HD > port > Standard, Optimal, Optimal (Auto Game) (techstevehd OLED907; older manual path DEVICES > HDMI > HDMI Ultra HD https://www.documents.philips.com/assets/20230620/8f5f7ab41a014495aac4b02700627a33.pdf). Switch to that HDMI source first."
+game_mode = "Game picture style or Dolby Vision Game; motion processing unavailable in Game and Monitor."
+
+[tv.range]
+control = "Picture > Contrast > Brightness > Video level and Dark details > Black level (techstevehd OLED809: Video level 100, Black level 50). A separate HDMI limited/full range option was not found: UNCONFIRMED."
+options = "UNCONFIRMED"

@@ -1,0 +1,55 @@
+# Hisense U8 mini-LED ULED: U8K (2023), U8N (2024), U8QG (2025). Laser TVs L5/L9 are not covered here.
+brand = "Hisense"
+model = "U8 series (U8K, U8N, U8QG)"
+aliases = ["55U8KQ", "65U8NQTUK", "U8NQ", "55U8QG", "65U8QG", "100U8QG"]
+# EDID not found.
+panel = "hisense-tv-minileds-qd-va"
+size_in = [55, 65, 75, 85, 100]
+resolution = "3840x2160"
+max_hz = 144 # UNVERIFIED, see unverified list
+year = 2023
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Local Dimming", osd_path = "Settings > Picture > Picture Mode Settings > Advanced Settings > Brightness > Local Dimming: Off, Low, Medium, High (https://www.avpasion.com/guia-configurar-imagen-hisense-u7n-u8n-settings/). AVForums measured contrast 6825:1 High and 5231:1 Off on the U8N, so Off is a valid flat-backlight state." },
+  { feature = "Light Sensor Settings (ambient light)", osd_path = "Picture > Advanced Settings > Brightness > Light Sensor Setting = Off (avpasion)" },
+  { feature = "Adaptive Contrast, Enhanced Shadow Detail (Dark Detail), HDR Enhancer, Dynamic Tone Mapping (HDR)", osd_path = "Same Advanced Settings list, all Off for measuring (avpasion, https://www.tomsguide.com/tvs/hisense-u8n-settings-heres-what-to-change-if-you-just-bought-this-new-mini-led-tv)" },
+  { feature = "Blue Light Filter, Noise Reduction, Digital NR, Super Resolution, Ultra Smooth Motion, Clear Motion (Motion Clearness)", osd_path = "Advanced Settings > Color and Clarity and Motion: all Off or Film as per avpasion" },
+]
+ddc = "Calman Ready: Hisense announced AutoCal 1D/3D LUT in June 2024 for select U-series (Android TV in North America, VIDAA in Europe), covering most 2023-2024 mini-LED and OLED premium sets (https://www.portrait.com/hisense-joins-calman-ready-program-with-automated-1d-3d-lut-calibration-capability/, https://www.hisense-usa.com/post/hisense-joins-calman-ready-program-with-fully-automated-1d-3d-lut-calibration-capability). AVForums found the U8N Autocal not working as intended at review time and calibrated manually (https://www.avforums.com/reviews/hisense-u8n-65u8nqtuk-4k-uled-review.21915/). 2025 U8QG Calman status: UNVERIFIED."
+factory_calibrated = false
+notes = "Filmmaker Mode was the most accurate preset on the U8N (DeltaE under 1.5 out of the box, AVForums) and on the U8K (DeltaE under 1 with Warm 1, Digital Trends). U8QG Filmmaker: grayscale DeltaE 4.3 (warm/red bias), colour 1.8 and SDR luminance unusually low in Filmmaker, so Standard or Theater Day/Night may suit SDR (TechRadar). Preset list on the U8N: Filmmaker, Theater Day, Theater Night, Dolby Vision Dark, IMAX Enhanced, Game. Tom's Guide U8N: Brightness about 80 SDR / 100 HDR, Local Dimming High, Dark Detail off, Black Level -1, gamma BT.1886. A DisplayCAL ccss exists for the 55U8KQ Native and Film modes."
+unverified = ["max_hz", "U8QG white balance and Calman status", "EDID", "U8QG panel maker", "range control"]
+sources = [
+  "https://www.avforums.com/reviews/hisense-u8n-65u8nqtuk-4k-uled-review.21915/",
+  "https://www.techradar.com/televisions/hisense-u8qg-review",
+  "https://www.digitaltrends.com/home-theater/hisense-u8k-uled-tv-review/",
+  "https://www.tomsguide.com/tvs/hisense-u8n-settings-heres-what-to-change-if-you-just-bought-this-new-mini-led-tv",
+  "https://www.avpasion.com/guia-configurar-imagen-hisense-u7n-u8n-settings/",
+  "https://www.portrait.com/hisense-joins-calman-ready-program-with-automated-1d-3d-lut-calibration-capability/",
+]
+
+[tv]
+class = "tv"
+path_root = "VIDAA (EU) menu per avpasion's U6/U7/U8 guide: Settings > Picture > Picture Mode Settings > Advanced Settings (https://www.avpasion.com/guia-configurar-imagen-hisense-u7n-u8n-settings/); Expert Settings path from a 43A6 manual (https://assets.hisense-usa.com/assets/ProductDownloads/472/049fe3952c/43A6GV-user-manual.pdf). The US Google TV path for the U8 is UNVERIFIED"
+
+[tv.picture_mode]
+best = "Filmmaker Mode for SDR and HDR10; Dolby Vision Dark for Dolby Vision (AVForums, avpasion). On the U8QG use Theater Day/Night or Standard for SDR if Filmmaker is too dim (TechRadar)"
+avoid = ["Vivid", "Standard (for accuracy)", "Energy Saving", "Sports"]
+tip = "Hisense setting 'Apply Picture Settings' can apply to all sources (avpasion): use All Sources."
+
+[tv.white_balance]
+layout = "Advanced Settings > Color > White Balance (2-point R/G/B plus 20-point) and Color Tuner (CMS) (avpasion)"
+warning = "Colour Temperature: Warm 1 (default in Filmmaker, DT and avpasion) or Warm 2: measure, the best option differs by set"
+colour_management = "Color Gamut: Auto or fixed (avpasion); Color Tuner is the CMS"
+
+[tv.gamma]
+options = ["BT.1886", "2.2 (locked in HDR)"]
+note = "avpasion: SDR gamma BT.1886; HDR gamma 2.2 locked. Menu name: Gamma Adjustment (avpasion table)."
+
+[tv.hdmi_pc]
+label = "UNVERIFIED rename step for U8. Manual: Game mode processes YUV 4:4:4 precisely and lowers lag (Settings > Picture > Picture Mode > Game, https://assets.hisense-usa.com/assets/ProductDownloads/472/049fe3952c/43A6GV-user-manual.pdf, a 43A6 manual, not the U8). Input names can be edited in Settings > System > Advanced Settings > Input Names (same manual)."
+game_mode = "Instant Game Response: Settings > Picture > Instant Game Response (manual)"
+
+[tv.range]
+control = "UNVERIFIED: no limited/full range control was found for the U8"

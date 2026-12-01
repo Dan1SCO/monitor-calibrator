@@ -1,0 +1,25 @@
+brand = "ASUS"
+model = "ASUS ZenScreen MB16AC"
+aliases = ["MB16AC", "ZenScreen USB-C", "MB16A"]
+# edid: PnP "AUS" expected; product code not found. Unverified.
+panel = "generic-wled-ips-small"
+size_in = 15.6
+resolution = "1920x1080"
+max_hz = 60
+year = 2017
+srgb_mode = "OSD > Splendid > sRGB Mode (locks Saturation, Color Temp, SkinTone, Sharpness, Brightness, Contrast, ASCR)"
+modes_locking_colour = ["sRGB Mode", "Reading Mode"]
+measure_off = [
+  { feature = "ASCR dynamic contrast", osd_path = "OSD > Image > ASCR = OFF" },
+  { feature = "Blue Light Filter", osd_path = "OSD > Blue Light Filter = Level 0" },
+  { feature = "Splendid mode", osd_path = "Use Standard Mode, then Color > Color Temp > User Mode" },
+  { feature = "Trace Free / VividPixel", osd_path = "OSD > Image (set 0 / default)" },
+]
+ddc = "OSD has a DDC/CI switch: OSD > System Setup > OSD Setup > DDC/CI (ASUS user guide, https://www.bhphotovideo.com/lit_files/349645.pdf). Gains: Color > Color Temp > User Mode has R/G/B 0-100 in the OSD. Reachability of gains over DDC/CI is UNCONFIRMED."
+factory_calibrated = false
+notes = "Old (2017) model: notebookcheck measured only 64% sRGB, 41% AdobeRGB, 174 cd/m2, contrast 8300:1, gamma 2.38, CCT 6346 K in sRGB menu setting; Windows Central says about 74% sRGB. A narrow gamut, so a matrix or 1D curve cannot make it sRGB. ASUS DisplayWidget app exposes the OSD settings from the PC. USB (DisplayLink-style hybrid) and USB-C signal paths: a USB-only connection is not a normal GPU output and has no usable DDC/CI."
+sources = [
+  "https://www.notebookcheck.net/Asus-ZenScreen-MB16AC-15-6-FHD-IPS-Monitor-Review.255412.0.html",
+  "https://www.windowscentral.com/review-asus-zenscreen-mb16ac",
+  "https://www.bhphotovideo.com/lit_files/349645.pdf",
+]

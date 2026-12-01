@@ -1,0 +1,15 @@
+# 26.5 inch QHD 480 Hz WOLED with MLA+ (Sony INZONE M10S, ASUS ROG PG27AQDP)
+maker = "LG Display"
+part_numbers = ["part not found"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3 (about 98% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'ASUSTek COMPUTER INC PG27AQDP (i1 Pro 2)'."
+ccss_family = "WOLED"
+ccss_files = ["ccss/asus-pg27aqdp.ccss"]
+ccss_sources = ["asus-pg27aqdp: https://colorimetercorrections.displaycal.net/hash/652472a432fadbae858e6e07ae6cb9bd/ASUSTek%20COMPUTER%20INC%20PG27AQDP%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: use fixed small patches", "MLA models are brighter, check the white patch against the panel peak setting", "OLED care features off"]
+used_in = ["Sony INZONE M10S"]
+models = ["sony/inzone-m10s"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

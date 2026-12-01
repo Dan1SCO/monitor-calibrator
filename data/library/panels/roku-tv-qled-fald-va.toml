@@ -1,0 +1,19 @@
+# Roku-branded TV panels: Select Series (QLED), Plus Series (QLED full array), Pro Series (mini-LED). Roku sells the TVs, TCL builds them (UNVERIFIED: not stated in the pages read).
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "QLED LCD (quantum dot). Roku's list: Select 50/55/65/75/85in QLED, Plus 55/65/75in QLED with full-array local dimming, Pro 55/65/75in mini-LED (https://thedroidguy.com/which-roku-tv-select-plus-pro-1302902). VA vs IPS not stated."
+backlight = "Plus: full-array local dimming. Pro: mini-LED. Select: no local dimming (Roku says only Plus and Pro have it, https://support.roku.com/article/improve-contrast-with-local-dimming). Zone counts not read."
+gamut = "Plus 65in 95.8% P3 and 81.3% BT.2020 (https://www.techradar.com/reviews/roku-plus-series-review); Pro 2025 96.9% P3 and 80.6% BT.2020 (https://www.techradar.com/televisions/roku-pro-series-2025-review)"
+native_contrast = "Plus measured max 20500:1 (TechRadar, same page)"
+ccss = "QD-LED, UNVERIFIED. No Roku spectrum in the DisplayCAL index. Roku Plus and Pro are QLED so QD-LED is the starting point; the Select QLED is also unverified. Spectrometer check recommended."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+traps = [
+  "Pro Series: with local dimming on, SDR and grayscale readings read badly (overbrightened); with it Off all measurements snapped into focus (https://www.digitaltrends.com/home-theater/roku-pro-series-tv-review/). Measure with local dimming Off for profiling, then decide.",
+  "Roku's Darker/Dark/Normal/Bright/Brighter picture-brightness shortcut changes luminance without touching the Backlight slider (https://www.digitaltrends.com/home-theater/roku-pro-series-tv-review/): set it to a fixed value before measuring.",
+  "Plus Series: Medium local dimming gave higher peaks than High in one test (https://www.digitaltrends.com/home-theater/roku-plus-series-tv-review/).",
+]
+used_in = ["Roku Select Series", "Roku Plus Series", "Roku Pro Series (2024, 2025)"]
+models = ["other-tv/roku-select-plus-pro"]
+sources = ["https://thedroidguy.com/which-roku-tv-select-plus-pro-1302902", "https://support.roku.com/article/improve-contrast-with-local-dimming", "https://www.digitaltrends.com/home-theater/roku-pro-series-tv-review/"]

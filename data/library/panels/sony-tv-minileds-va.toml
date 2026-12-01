@@ -1,0 +1,26 @@
+# Sony mini-LED BRAVIA panels: X95K, X95L, Bravia 9 (XR90), Bravia 7, Bravia 5
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "mini-LED VA (Bravia 9 listed as VA); Bravia 7 and Bravia 5 panel type not confirmed"
+backlight = "mini-LED with XR Backlight Master Drive; Bravia 9 about 2000 zones at 75 inch and just under 3000 at 85 inch, X95L just over 700 zones"
+gamut = "wide, XR Triluminos Pro (listed with 'Quantum Dot Color technology')"
+native_contrast = "Bravia 9 listed at 4000:1 static (https://www.displayspecifications.com/en/comparison/d66c348b05)"
+ccss = "QD-LED, UNCONFIRMED. displayspecifications.com lists Quantum Dot Color technology for Bravia 9 (https://www.displayspecifications.com/en/comparison/d66c348b05), but no Sony TV spectrum or DisplayCAL entry was found. Fall back to the QD-LED family and verify with the peak check in README.md (two narrow peaks green about 530 and red about 630 means QD-LED; a narrow red with broad green means PFS_Phosphor)."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+ccss_notes = "Sony says X95K uses XR Triluminos Pro, X-Wide Angle and XR Contrast Booster 15 (https://www.sony.eu/presscentre/sony-introduces-2022-bravia-xr-tv-line-up-featuring-xr-backlight-master-drive-for-mini-led-and-xr-triluminos-max-for-new-oled). Bravia 7 replaces X90L and moves from full array to mini-LED (https://www.t3.com/tech/tvs/best-sony-tv-2025-bravia-9-mini-led-to-bravia-8-ii-qd-oled-and-beyond). Bravia 9 zone counts and peak 2400 nit at 10 percent window: https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull. Bravia 9 75 inch and 65 inch share a panel, the 85 inch differs (https://www.avsforum.com/threads/sony-bravia-9-mini-led-discussion-thread.3299218/page-1095)."
+traps = [
+  "Auto local dimming changes the measured white and black: calibrators use High or Medium, so measure with large patches and a grey surround in the setting you will watch in (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull)",
+  "Peak Luminance and Adv. contrast enhancer move white level with patch size: set Off before measuring (https://www.sony.com/electronics/support/articles/00190409)",
+  "Bravia 9 needs the backlight almost fully down to reach 100 nit, so a 100 nit target may be unreachable (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull)",
+  "Bravia 9 85 inch uses a different panel from the 65/75 inch (https://www.avsforum.com/threads/sony-bravia-9-mini-led-discussion-thread.3299218/page-1095)"
+]
+used_in = ["Sony X95K, X95L", "Sony Bravia 9 (XR90)", "Sony Bravia 7", "Sony Bravia 5"]
+models = ["sony-tv/bravia-7-9-x95-minileds"]
+sources = [
+  "https://www.displayspecifications.com/en/comparison/d66c348b05",
+  "https://www.sony.eu/presscentre/sony-introduces-2022-bravia-xr-tv-line-up-featuring-xr-backlight-master-drive-for-mini-led-and-xr-triluminos-max-for-new-oled",
+  "https://www.t3.com/tech/tvs/best-sony-tv-2025-bravia-9-mini-led-to-bravia-8-ii-qd-oled-and-beyond",
+  "https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull"
+]

@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LM270WQA-SSA2"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (BenQ EX2710Q measured 95.9% DCI-P3 on the Innolux variant; LGD variant not measured)"
+native_contrast = "~1000:1 (830:1 measured on the Innolux unit)"
+ccss_notes = "WLED family unless a spectrometer shows a phosphor/QD peak; no exact DisplayCAL database entry verified"
+traps = ["EX2710Q ships with two different panels (LGD and Innolux): confirm which before applying a ccss", "10-bit is 8-bit + FRC"]
+used_in = ["BenQ MOBIUZ EX2710Q"]
+sources = ["https://www.displayspecifications.com/en/model/9edb276b", "https://monitorgarage.com/en/monitor/benq-mobiuz-ex2710q/"]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'BenQ EX2710Q (i1 Pro 2)'; '27GN880 - LG ULTRAGEAR (i1 Pro)'; 'Samsung Odyssey G50A (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/benq-ex2710q.ccss", "ccss/lg-27gn880.ccss", "ccss/samsung-odyssey-g50a.ccss"]
+ccss_sources = ["benq-ex2710q: https://colorimetercorrections.displaycal.net/hash/1aa1f5e0ad7308f0db2810d36dd6a811/BenQ%20EX2710Q%20%28i1%20Pro%202%29.ccss", "lg-27gn880: https://colorimetercorrections.displaycal.net/hash/fc06f72c2eb6404dddfe6690192321d3/27GN880%20-%20LG%20ULTRAGEAR%20%28i1%20Pro%29.ccss", "samsung-odyssey-g50a: https://colorimetercorrections.displaycal.net/hash/04f545fed074547e2e049b70a501d76c/Samsung%20Odyssey%20G50A%20%28i1%20Pro%202%29.ccss"]
+models = ["benq/mobiuz-ex2710q", "lg/27gn880", "samsung/odyssey-g5-g50a-27"]

@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LM270QQ2-SPA1"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3"
+native_contrast = "1200:1"
+ccss_notes = "WLED (Apple-style P3 white LED): Argyll/DisplayCAL generic WLED. No exact entry verified."
+traps = ["Glossy coating", "macOS controls brightness"]
+used_in = ["LG UltraFine 5K 27MD5KL"]
+sources = ["https://www.displayspecifications.com/en/comparison/3e70307d2d"]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'LG ULTRAFINE (i1 Pro 2)'; 'Apple StudioDisplay (ColorMunki)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/lg-ultrafine-5k.ccss", "ccss/apple-studio-display.ccss"]
+ccss_sources = ["lg-ultrafine-5k: https://colorimetercorrections.displaycal.net/hash/640d1a79048cc571f7b4ec32e02bef30/LG%20ULTRAFINE%20%28i1%20Pro%202%29.ccss", "apple-studio-display: https://colorimetercorrections.displaycal.net/hash/f363288c6f74805dd21e23da2d42af9f/Apple%20StudioDisplay%20%28ColorMunki%29.ccss"]
+models = ["apple/studio-display-2022", "lg/27md5kl"]

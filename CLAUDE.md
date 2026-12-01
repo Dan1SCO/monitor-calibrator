@@ -8,10 +8,14 @@ with no command. Design: `docs/architecture.md`.
 ## Commands
 
 - Run the window: `cargo run` (or `cargo run -- gui`). Check one screen without clicking:
-  `cargo run -- gui --shot <step> <png>` (add `--size 360x640` for a phone). A shot run never measures. Do not use a
+  `cargo run -- gui --shot <step> <png>` (add `--size 360x640` for a phone; besides the steps, `changes_card`,
+  `undo_sheet` and `wrong_list` draw the three change windows with made-up rows). A shot run never measures. Do not use a
   step that measures on the owner's PC unless the run is the shot mode: the `brightness` and `white` screens read the
   colorimeter by themselves outside it.
-- Commands: `cargo run -- <detect|ddc-read|ddc-write|ddc-check|argyll-list|prepare-stick|analyse|solve|report|loader-state|flow-check|progress-replay|enable-loader>`
+- Commands: `cargo run -- <detect|ddc-read|ddc-write|ddc-check|argyll-list|prepare-stick|analyse|solve|report|loader-state|flow-check|progress-replay|enable-loader|library|changes|profile-title|observers|references|validate|evenness|reminders|meter-check|fine-tune|ambient|check-setup|gamut|apple-fine-tune|day-night|switch-profile|lut-options|lut|hdr-info|hdr-plan|hdr-analyse|hdr-profile|hdr-window|tv-guide|tv-patterns|tv-wb|tv-range|tv-plan|tv-guard|tv-cleanup|small-check|signal-devices|signal-wedge|signal-analyse|signal-capture>`
+  (`library`, `changes` and the extras' commands from `observers` on only read or compute from numbers;
+  `profile-title` edits the one profile file named; `switch-profile` changes a screen and only says what it would do
+  without `--apply`)
 - Format and fix: `cargo fmt`
 - Lint and types: `cargo clippy --all-targets -- -D warnings`
 - Mac type check from Windows: `cargo check --all-targets --target aarch64-apple-darwin`
@@ -23,16 +27,30 @@ with no command. Design: `docs/architecture.md`.
 
 - Never write to a monitor, install a profile or run dispcal/dispread while testing on the owner's PC; smoke tests are
   read-only (`detect`, `ddc-read`, `ddc-check`, `argyll-list`, `analyse`, `solve`, `report`, `flow-check`,
-  `progress-replay`, `gui --shot`). `enable-loader` changes Windows and is what the shield button runs.
+  `progress-replay`, `library`, `changes`, `gui --shot`). `enable-loader` changes Windows and is what the shield button runs.
 - The step order is `data/flow.toml`, the run settings and progress stages `data/pipeline.toml`, trusted-screen kinds
   `data/reference-kinds.toml`, patch sets `data/patches/*.ti1`. Screens are in `src/app/screens.rs`, one method per
   step id, the bottom bar in `App::bar`. Long jobs are in `src/jobs.rs` (worker threads, one at a time: one
   colorimeter). The egui here is 0.37 (`App::ui`, `Panel`, `ctx.request_screenshot`); icons are drawn, the built-in
   fonts lack the tick and warning glyphs.
-- DDC writes go only through `Ddc::write_checked` (standard codes the monitor lists, never 0xE0-0xFF). Do not add a
-  second write path.
-- Data (monitors, targets, panel types, UI text) lives in `data/` and is read by generic code: add a monitor by adding
-  `data/monitors/<model>.toml`, no rebuild. UI text is `data/ui/en.toml`.
+- Every change to a device (monitor DDC, colour profile, Windows loader, refresh rate) goes through the safe-change
+  engine (`src/changes.rs`, writers in `src/writers.rs`, rules in `data/safe-change.toml`): snapshot, plan against the
+  class allow-list, one Changes card, apply one at a time with a read-back, log in `Displays/<Name>/Backups/change
+  log.json`. Undo (`src/undo.rs`) reads that log. `Ddc::write_checked` is the only raw DDC write and only
+  `writers::DdcWriter` calls it (standard codes the monitor lists, never 0xE0-0xFF). Do not add a second write path.
+  `Plan::confirm` needs the proof `Card::confirmed()` makes (bound to what the card showed); a job gets its card shown
+  through `jobs::Gate` (the window's `changes_ui.rs`, or the command line's printed card), and the plan is built again
+  after the answer and must still match. A put-back asks for the sheet's button held (`undo::Deliberate`, measured in
+  the window). The loader pause and the before/after toggle write their log row first and change nothing without it.
+- A screen's key (names, folders, logs) is its monitor id, plus its connection when the serial is a placeholder
+  (`Naming::screen_key`, `placeholder_serials` in `naming.toml`: the two MSI X50s share one id). `Displays/names.json`
+  keeps the name given to each key the first time it is seen (`naming::assign_names`, also used by the command line).
+  The tone curve is decided per screen (`[[tone]]` in `data/ambient.toml`: a MacBook Air is always 2.2, a MacBook Pro's
+  2.4 goes through its preset or Fine-Tune and the profile keeps 2.2).
+- Data lives in `data/` and is read by generic code, no rebuild. The monitor library is `data/library/` (models by EDID
+  or name, panels, correction files, `rules.toml`, `picks.toml`; schema in its README); `data/monitors/<model>.toml` is
+  the kit's own hardware findings laid over a library model (`library = "<brand>/<model>"`). Names and patterns are
+  `data/naming.toml`; UI text is `data/ui/en.toml`. `cargo run -- library` checks the library.
 - `reference/` is the copied seed knowledge from the owner's `msi-monitor-tools` (scripts, correction files,
   measurements). Read it before changing the solve or analysis; `reference/calibration/cal-lib.ps1` is the solve's
   original (`solve.rs` matches it; the saved `round-*.txt` came from an older version).
@@ -41,7 +59,50 @@ with no command. Design: `docs/architecture.md`.
   (`colorsync.rs`) are built but never run against an external monitor; Intel Macs get guided menu steps. Argyll comes
   only from `tools/<platform>/bin` (or `MONITOR_CALIBRATOR_ARGYLL`): a smoke test on a PC without the tools folder
   sets that variable.
-- Every installed profile is named `<monitor-id>_<run folder name>.icm` and never overwrites a file; the person's own
-  profile is saved in `backup.json` and put back by undo.
+- Names people see come from `data/naming.toml` and `src/naming.rs`: a friendly screen name (library, renamable once,
+  kept in `Displays/names.json`), profile title `<Name> · <Target> · <D Mon YYYY>`, profile file `<Name> · <Target> ·
+  <YYYY-MM-DD>.icm` (" 2" when taken, on the stick or in the system folder), backups `<date time> before <action>.json`,
+  reports `<date> <Target>.html`. No ids or hashes are shown. The colour tools get only the ASCII title (they turn the
+  middle dot into `?`); the program writes the full title into the finished profile (`profile::set_description`). The
+  person's own earlier profile is never overwritten and is put back by undo.
+- The extras (`src/app/extras.rs`, numbers in `data/{observers,references,validation,uniformity,finetune,reminders,matching}.toml`):
+  saved references (kit's in `references.toml`, the person's in `Displays/References/`), observer (`-Q`, CCSS only,
+  never compared across observers), PASS or FAIL (tone judged against the target's own curve in L*, never one gamma),
+  evenness grid, by-eye fine-tune (stored per observer + correction + pair in `Displays/<Name>/Targets.json`),
+  history and reminders (`Displays/<Name>/History.json`, read when the kit opens, no service), colorimeter self-check.
+  Each is one optional step in `data/flow.toml`, gated by a `when` condition.
+- The comfort extras (`src/app/comfort.rs`, `data/{ambient,gamut,setup-check,apple,daynight,compare,batch}.toml`): room
+  light with the diffuser (`spotread -a`, only a colorimeter on the allow-list, only a reading with a lux figure counts),
+  batch mode (`prepare` and `skip_in_batch` in `flow.toml`; the loops start and advance by themselves), "Check my setup"
+  (`dispwin -d N -V -L` read-back, `-V` is fixed in `setup_check::verify_args`), day and night profiles (`ProfileWriter`
+  keys `profile_switch` and `curves`), before and after (`compare::Preview`, a logged temporary change always put back),
+  the gamut chart in the report (u'v', CIE 1931 only), Mac pre-checks and Apple's Fine-Tune numbers. On the Apple
+  Silicon chips of `setup-check.toml` `no_op_bug` a "loaded" read-back is no proof.
+- The HDR and 3D LUT extras (`src/app/output.rs`, `data/{hdr,lut}.toml`): `lut` runs Argyll's `collink` (all choices and
+  flags in `lut.toml`, checked with `fakeread -p`); `hdr` shows PQ patches in the program's own window
+  (`hdr_window.rs`, never opened outside a measurement or `hdr-window`) and reads them with `spotread`; the Windows HDR
+  profile (`mhc2.rs`) is installed only through the engine key `hdr_profile`, extended list only. With HDR on, no monitor
+  writer is handed out. Smoke runs: `lut`, `lut-options`, `hdr-info`, `hdr-plan`, `hdr-analyse`, `hdr-profile` (writes
+  one new file, installs nothing), `hdr-window` (a small dim window for a moment).
+- Television mode (`src/tv/`, `src/app/tvmode.rs`, `data/{tv,patterns}.toml`, goal "Set up a television" in `flow.toml`): the
+  patch is a window of 10% of the screen area on black (`dispread -P`, scale in `patterns.toml`), the pattern pack is
+  PNG stills and a Rec. 709 video (ffmpeg, colour decoded back and checked), the live meter turns a reading into arrows
+  per grey step, and library `[tv]` notes become the guidance. Network control (LG ssap, Sony REST and ADB, Samsung
+  IP Control) is built behind the one `tv::link::Link`: every request passes the guard (fixed deny list per brand, the
+  brand's own list in `tv.toml`, default no) and goes to a transport; **this build can only make the dry-run transport**
+  (`Live` exists, nothing builds it). TV settings go through the engine as classes `tv_api` and `key_press`
+  (`TvWriter`, `KeyWriter`). `tv-plan` runs a whole session against a model TV; `tv-guard` shows what is refused. Never
+  connect to or send anything to a TV or any network device while testing.
+- Easy main path: the welcome screen has `Calibrate` (the main path) and `Extras`. Every optional thing is one row of
+  `data/extras.toml` (scope `start` = the Extras screen, scope `screen` = the card on a finished screen), drawn by
+  `src/app/extras_screen.rs`; add an extra there, not as a new button. A screenshot run starts nothing that reaches a
+  device (`App::spawn` lets only `Detect` and `Instruments` through); all screens' pictures are in `docs/screens/`
+  (`gui --shot <step> <png>`, add `--size 360x640` for the phone ones; set `MONITOR_CALIBRATOR_ARGYLL` to a prepared
+  `tools/win/bin` so the welcome screen has no missing-tools box).
+- The signal check (`src/signal.rs`, `data/signal.toml`, commands `signal-*`): a USB capture device reads a 16-step grey
+  wedge through ffmpeg, in the device's own format, and the verdict is video range, full range, mixed or not the wedge,
+  with crushed blacks and clipped whites told apart. `signal-devices` only lists; `signal-capture NAME` is the only
+  command that opens a device, so test with `signal-analyse --synthetic` or `--raw` on frames made by ffmpeg.
+  `prepare-stick` pins ffmpeg for Windows (`[ffmpeg]` in `data/tools.toml`) and writes `Signal check/`.
 - The calibrate, verify, install, brightness and white jobs have never been run against a real monitor (by instruction
   on the owner's PC): the first run on a monitor with the colorimeter is their test.

@@ -1,0 +1,30 @@
+# Samsung Odyssey OLED G8 (G80SD), 32" 4K QD-OLED 240 Hz, matte, Smart TV (2024)
+brand = "Samsung"
+model = "Odyssey OLED G8 G80SD"
+aliases = ["S32DG80", "LS32DG800SNXZA", "LS32DG800SUXEN", "LS32DG802SUXEN", "G80SH and G80HS (regional/later variants, DisplayCAL lists them separately)"]
+panel = "samsung-qdoled-gen3-32-4k-240"
+size_in = 32
+resolution = "3840x2160"
+max_hz = 240
+year = 2024
+srgb_mode = "Settings > Picture > Expert Settings > Color Space = Auto (sRGB emulation from Windows). TFTCentral: over-clamped, 90.8 percent absolute sRGB, gamma 2.13, average dE 1.6. Normal and Custom (locked to BT.709) clamp to about 81.5 percent: avoid. Native = full gamut (137.5 percent of sRGB relative, 99 percent DCI-P3 class)."
+modes_locking_colour = []   # Color Space does not lock brightness, colour temp, gamma.
+measure_off = [
+  { feature = "Game mode vs Graphic preset", osd_path = "Game mode must be ON to get more than 120 Hz; the factory-calibrated Graphic preset is only reachable with Game mode OFF (120 Hz cap). Use ECO preset via the Game Mode quick launch bar; it is one of two presets (ECO, Standard) that remember separate SDR and HDR settings." },
+  { feature = "Eye Saver mode", osd_path = "Picture > Eye Saver Mode (own DisplayCAL spectra exist)" },
+  { feature = "Logo dimming", osd_path = "OLED Care > logo dimming off while measuring (TFTCentral says it can be switched off)" },
+  { feature = "Pixel Refresh", osd_path = "OLED Care > Pixel Refresh: runs by itself in standby; do not start during a measurement run" },
+  { feature = "HDR", osd_path = "off for SDR" },
+  { feature = "Adaptive sync brightness limit on AMD", osd_path = "DisplayNinja: OLED G8 limited to about 450 nit with AMD GPUs unless FreeSync Premium Pro is off (unverified here)" }
+]
+ddc = "UNVERIFIED. TFTCentral: no hardware calibration support. Firmware updatable from the monitor itself (V1003.3 July 2024 tested). Smart-TV style OSD, controllable by remote or joystick; settings are buried 8 presses deep in Expert Settings."
+factory_calibrated = true
+notes = "Factory report in OSD applies to the Graphic preset only. Default ECO: gamma 2.22, white point 6722 K (red low). Shadow detail slider 3 to 5 helps raised near-black gamma. 2x10 W speakers, ring light, heat pipe cooling. DisplayCAL has many i1 Pro 2 spectra: 'Samsung Odyssey G80SD Auto sRGB', 'Graphics WG', 'EyeSaver', 'HDR'."
+edid_note = "EDID product code not found in linuxhw / linux-hardware search for LS32DG80x."
+sources = [
+  "https://tftcentral.co.uk/reviews/samsung-odyssey-g80sd",
+  "https://www.t3.com/reviews/samsung-odyssey-oled-g8-g80sd-review",
+  "https://arkivo.dev/monitors/samsung-odyssey-oled-g8-g80sd",
+  "https://www.youtube.com/watch?v=Evw-7nZeuWY",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"
+]

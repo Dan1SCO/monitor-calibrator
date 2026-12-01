@@ -1,0 +1,142 @@
+# Colorimeter-correction picks, one per library model, from the research note "Monitor Panel Reference Measurements"
+# (Notes/Research/PC and tools, 1 Dec 2026). A pick beats the panel file's own list. `file` is in data/library/ccss/;
+# `hash` is the first 8 characters of the DisplayCAL database entry (https://colorimetercorrections.displaycal.net/).
+# Every pick is one contributor's sample of one panel and none is checked on the owner's units: measure white, red,
+# green and blue after loading it. `sibling = true` means the file is from a sister model, not this one.
+# `mode` is the colour mode the file was measured in; calibrate in that mode.
+
+[[pick]]
+model = "msi/mpg-271qr-x50"
+hash = "82a4bac0"
+file = "msi-mag-272q-x50-wg.ccss"
+mode = "native / wide gamut"
+confidence = "high"
+alternatives = ["qd-oled-AW2725DF.ccss", "8aa9877f588f16e674cc320f39e421b5_ASUS_XG27AQDPG_RacingWG_i1Pro2.ccss"]
+note = "Microstep MAG 272Q X50 WG (i1 Pro 2). The MSI and Dell QD-OLED files agreed on one unit: white 0.3123,0.3288 against 0.3125,0.3288, luminance 126.8 against 128.2 cd/m2."
+
+[[pick]]
+model = "asus/pg27aqn"
+hash = "58f0de51"
+file = "asus-pg27aqn-wg.ccss"
+mode = "Wide Gamut"
+confidence = "medium"
+note = "ROG PG27AQN WG (i1 Pro 2). One contributor; the i1 Pro 2 blurs the 631 nm red line, so the file is softer than the true spectrum."
+
+[[pick]]
+model = "apple/macbook-air-13-15-m2-m5"
+hash = "ca9d4788"
+file = "ca9d4788bc5df3977cd0bb4d5bf9f042_Apple_MBA_M5_ColorMunki_kolerby.ccss"
+mode = "default Apple Display"
+confidence = "medium"
+alternatives = ["04511a5a0e92396f26789aa58df210ea_Apple_MBA_M4_ColorMunki_kolerby.ccss"]
+note = "MacBook Air M5 (ColorMunki Photo, contributor kolerby). Named 14-2026 although the Air is 13 or 15 inch. The M4 file has the same shape and Apple did not change the Air panel."
+
+[[pick]]
+model = "apple/macbook-pro-14-16-m1-m3-xdr"
+hash = "c1a9e15b"
+file = "c1a9e15b69ec1b3446368b41aa4e9ffc_Apple_MBP16_M2Max_XDR_i1Pro2.ccss"
+mode = "default Apple XDR Display"
+confidence = "medium"
+alternatives = ["50ec201cdb2d0113b7c16da713005eca_Apple_MBP14_M3_ColorMunki_kolerby.ccss"]
+note = "MacBook Pro 16 M2 Max (i1 Pro 2). The 2021 to 2023 Pro uses the KSF red film. Which chip the 2023 MacBook Pro has is still to be read."
+
+[[pick]]
+model = "apple/macbook-pro-14-16-m4-m5-xdr"
+hash = "c3281fad"
+file = "apple-macbook-pro-14-m4-nano.ccss"
+mode = "default Apple XDR Display"
+confidence = "medium"
+alternatives = ["709d97623179ed456eff8bedd50a980e_Apple_MBP16_M4_i1Pro2.ccss"]
+note = "MacBook Pro 14 M4 (i1 Pro 3). From the M4 on the Pro uses a quantum-dot film instead of the KSF one."
+
+[[pick]]
+model = "lg/27gn950"
+hash = "7495378c"
+file = "lg-27gn950.ccss"
+mode = "default"
+confidence = "medium-high"
+note = "LG 27GN950 (i1 Pro 2). Four files from two contributors agree to 2.9% RMS."
+
+[[pick]]
+model = "lg/45gr95qe"
+hash = "dd756ecb"
+file = "dd756ecb51e89d2f66c10bdab932ac1e_LG_49GR95QE_i1Pro2.ccss"
+mode = "default"
+confidence = "medium-low"
+sibling = true
+note = "49GR95QE, same year and generation as the 45GR95QE. WOLED files differ between generations, so use it only for this one."
+
+[[pick]]
+model = "lg/45gs95qe"
+hash = "b71e7d1f"
+file = "lg-39gs95qe.ccss"
+mode = "Reader"
+confidence = "medium-low"
+sibling = true
+note = "39GS95QE, a mode-specific entry (Reader). Same MLA generation as the 45GS95QE."
+
+[[pick]]
+model = "lg/27gr95qe"
+hash = "316bebea"
+file = "lg-27gr95qe.ccss"
+mode = "default"
+confidence = "medium"
+note = "LG 27GR95QE (i1 Pro 2)."
+
+[[pick]]
+model = "samsung/odyssey-oled-g8-g80sd"
+hash = "7df24535"
+file = "7df24535fb821eaf38b71e3986b4cffd_Samsung_G80SD_i1Pro2.ccss"
+mode = "default"
+confidence = "medium-high"
+note = "Samsung G80SD (QD-OLED by its spectrum). Avoid the 10 nm entry a4fba6d3."
+
+[[pick]]
+model = "samsung/odyssey-oled-g8-g85sc-34"
+hash = "7df24535"
+file = "7df24535fb821eaf38b71e3986b4cffd_Samsung_G80SD_i1Pro2.ccss"
+mode = "default"
+confidence = "medium"
+sibling = true
+note = "G80SD file for the other QD-OLED Odyssey."
+
+[[pick]]
+model = "samsung/odyssey-oled-g9-g95sc"
+hash = "5434871e"
+file = "5434871e52518cdc0ce0fd0c156d3606_Samsung_G93SC_WG_i1Pro2.ccss"
+mode = "wide gamut"
+confidence = "medium-high"
+sibling = true
+note = "Samsung G93SC WG (QD-OLED by its spectrum)."
+
+[[pick]]
+model = "samsung/odyssey-neo-g7-g70nc-43"
+hash = "8975e0d4"
+file = "samsung-odyssey-g7-neo-wg.ccss"
+mode = "wide gamut"
+confidence = "medium"
+note = "Neo G7 (quantum-dot film LCD spectrum)."
+
+[[pick]]
+model = "samsung/odyssey-neo-g7-g75nb-32"
+hash = "8975e0d4"
+file = "samsung-odyssey-g7-neo-wg.ccss"
+mode = "wide gamut"
+confidence = "medium"
+note = "Neo G7 (quantum-dot film LCD spectrum)."
+
+[[pick]]
+model = "samsung/odyssey-neo-g8-g85nb"
+hash = "964a6658"
+file = "samsung-odyssey-g8.ccss"
+mode = "default"
+confidence = "medium"
+note = "Neo G8 (quantum-dot film LCD spectrum). Its local dimming cannot be fully switched off, even in SDR."
+
+[[pick]]
+model = "samsung/odyssey-neo-g9-g95nc-57"
+hash = "f6e4111a"
+file = "f6e4111a2b29e5cb0f856c20bc14a5f5_Samsung_G95NC_i1Pro2.ccss"
+mode = "default"
+confidence = "medium"
+note = "Neo G9 G95NC (i1 Pro 2)."

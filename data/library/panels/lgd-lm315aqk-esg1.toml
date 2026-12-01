@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LM315AQK-ESG1", "LW315PQ2-HSG1 (TFTCentral DB, dual-mode 240/480Hz, possible sibling)"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3"
+native_contrast = "1500000:1"
+ccss_notes = "WOLED: generic WOLED family; no exact database entry verified."
+traps = ["RGWB subpixel layout (improved text)", "ABL"]
+used_in = ["LG 32GS95UE"]
+sources = ["https://tftcentral.co.uk/reviews/lg-32gs95ue", "https://tftcentral.co.uk/monitor_panel_parts"]
+ccss = "WOLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'LG 32GS95UE-B Gamer1 (i1 Pro 2)'."
+ccss_family = "WOLED"
+ccss_files = ["ccss/lg-32gs95ue.ccss"]
+ccss_sources = ["lg-32gs95ue: https://colorimetercorrections.displaycal.net/hash/9b43b37f2d0dac7a2cf6a07b8aadec10/LG%2032GS95UE-B%20Gamer1%20%28i1%20Pro%202%29.ccss"]
+models = ["lg/32gs95ue"]

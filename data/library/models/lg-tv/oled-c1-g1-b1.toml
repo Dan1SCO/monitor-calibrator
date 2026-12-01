@@ -1,0 +1,40 @@
+# LG OLED C1, G1, B1 (2021), webOS 6, Alpha 9 Gen4. G1 is the first "evo" panel; C1 is WBC or WBE depending on build date.
+brand = "LG"
+model = "OLED C1 / G1 / B1 (2021)"
+aliases = ["OLED55C1", "OLED65C1", "OLED48C1", "OLED77C1", "OLED65G1", "OLED55G1", "OLED65B1"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen2-evo-ex"   # G1 = WBE evo; C1 can be WBC (older units) or WBE (later units): see panels/lgd-tv-woled-gen1-wbc.toml
+size_in = [48, 55, 65, 77, 83]
+resolution = "3840x2160"
+max_hz = 120
+year = 2021
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game", "PC icon (UNVERIFIED)"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "webOS 6 (2021): Settings > Support > Energy Saving > Energy Saving Step = Off (https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "Auto Dynamic Contrast, Motion Eye Care, TruMotion", osd_path = "All Settings > Picture > Advanced Settings (https://www.lg.com/us/support/help-library/lg-tv-the-best-picture-settings-for-your-lg-tv--20150577528034 gives the Picture group on webOS 22; the 2021 location: Picture > Picture Mode Settings, UNVERIFIED)" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "G1 was first with the evo panel (https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp). C1 later production got newer panels without the brightness gain (https://www.stereoindex.com/tech/tv/whats-the-difference-between-oled-evo-and-oled-ex/). For colorimeter correction use the DisplayCAL C1 entry 'WBE Evo Panel' if the unit is WBE, the C1 'Full DDC Reset TEST' or the CX file if it is WBC; decide from the spectrum or the service menu (UNVERIFIED which build date flips). PC label: Home Hub/Dashboard > Edit Inputs > PC (same path family as oled-c4-b4). Calman support for 2021: UNVERIFIED."
+sources = [
+  "https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp",
+  "https://www.stereoindex.com/tech/tv/whats-the-difference-between-oled-evo-and-oled-ex/",
+  "https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture; see oled-c4-b4 for the full section"
+
+[tv.picture_mode]
+best = "Filmmaker Mode, or ISF Expert (Dark Room)"
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.hdmi_pc]
+label = "Edit Inputs > PC icon (see oled-c4-b4 for the path)"
+
+[tv.range]
+control = "Picture Options > Black Level (UNVERIFIED for 2021)"
+options = "UNCONFIRMED"

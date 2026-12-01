@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LM270WR8-SSA1"]
+tech = "IPS"
+backlight = "WLED (edge, local dimming)"
+gamut = "~P3 (98% DCI-P3 claimed)"
+native_contrast = "1000:1"
+ccss_notes = "WLED family or PFS_Phosphor if the spectrum shows a narrow red peak; not verified"
+traps = ["Edge local dimming engages in HDR: keep HDR off", "4K 144Hz, 10-bit via 8-bit + FRC"]
+used_in = ["BenQ MOBIUZ EX2710U"]
+sources = ["https://www.displayspecifications.com/en/model/c5e82ac6"]
+ccss = "RG_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'LG 27GN950 (i1 Pro 2)'."
+ccss_family = "RG_Phosphor"
+ccss_files = ["ccss/lg-27gn950.ccss"]
+ccss_sources = ["lg-27gn950: https://colorimetercorrections.displaycal.net/hash/7495378c72b83a54f947953998b2e06e/LG%2027GN950%20%28i1%20Pro%202%29.ccss"]
+models = ["benq/mobiuz-ex2710u", "lg/27gn950", "lg/27gp950"]

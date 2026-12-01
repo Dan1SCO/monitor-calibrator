@@ -1,0 +1,15 @@
+# 27 inch 4K 144 Hz IPS FALD (Sony INZONE M9)
+maker = "various"
+part_numbers = ["part number not found"]
+tech = "mini-LED IPS"
+backlight = "mini-LED"
+gamut = "wide (about P3)"
+native_contrast = "~1000:1 native"
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+traps = ["local dimming zones move with the patch: use large patches", "sRGB mode locks channels"]
+used_in = ["Sony INZONE M9"]
+models = ["sony/inzone-m9"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

@@ -1,0 +1,40 @@
+# Panasonic OLED JZ1000/JZ2000 (2021) and LZ1500/LZ2000 (2022), Master OLED Pro panel, HCX Pro AI. Calman Ready with built-in pattern generator.
+brand = "Panasonic"
+model = "OLED JZ1000 / JZ2000 (2021), LZ1500 / LZ2000 (2022)"
+aliases = ["TX-55JZ2000", "TX-65JZ2000", "TX-55JZ1500", "TX-55LZ2000B", "TX-65LZ2000B", "TX-77LZ2000B", "JZ980", "LZ1500"]
+panel = "lgd-tv-woled-gen2-evo-ex"   # UNVERIFIED generation: Panasonic calls it Master OLED Pro. AVForums says LZ1500 and LZ2000 use the same Master OLED Pro panel (https://www.avforums.com/reviews/panasonic-lz2000-tx-55lz2000b-4k-oled-tv-review.20269/); LG generation (WBC vs WBE) not stated
+size_in = [55, 65, 77]
+resolution = "3840x2160"
+max_hz = 120   # UNVERIFIED
+year = 2021
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Professional1/2 when locked"]
+measure_off = [
+  { feature = "Ambient light sensor: Auto Brightness and Auto White Balance", osd_path = "All presets have the sensor on by default; switch off in the Ambient Sensor menu (https://www.avforums.com/reviews/panasonic-lz2000-tx-55lz2000b-4k-oled-tv-review.20269/, JZ2000 review measured FMM with the sensor off https://www.avforums.com/reviews/panasonic-jz2000-tx-55jz2000-oled-tv-review.19275/)" },
+  { feature = "Netflix Calibrated Mode", osd_path = "not for measurement; avoid (LZ2000 review)" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = true
+notes = "AVForums: Filmmaker Mode is the most accurate preset (JZ2000 greyscale DeltaE about 1, Rec.709 1.4; LZ2000 greyscale 1.2) and both support Calman AutoCal, with a built-in pattern generator for the Calman Ready connection, which needs no external generator. Portrait's guide lists JZ (JZ980, JZ1000, JZ2000) and LZ models with the older CMS-based workflow and 'Professional 1 / Professional 2' ISFCCC network connect (https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/). Two Professional modes day/night: Pro 1 day, Pro 2 night (same page). HDMI PC and range menus: as oled-z95a-z90a-z85a, UNVERIFIED for these years."
+sources = [
+  "https://www.avforums.com/reviews/panasonic-jz2000-tx-55jz2000-oled-tv-review.19275/",
+  "https://www.avforums.com/reviews/panasonic-lz2000-tx-55lz2000b-4k-oled-tv-review.20269/",
+  "https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/"
+]
+
+[tv]
+class = "tv"
+path_root = "Picture > Viewing Mode (2013-2024 models per Portrait); see oled-z95a-z90a-z85a for the remaining menu"
+
+[tv.picture_mode]
+best = "Filmmaker Mode (sensor off); Professional 2 / Professional 1 for calibration (ISFccc)"
+alternatives = ["Professional 1 (bright room)"]
+avoid = ["Dynamic", "Normal", "Sport", "Netflix Calibrated"]
+
+[tv.hdmi_pc]
+label = "UNVERIFIED for 2021-2022; see oled-z95a-z90a-z85a"
+
+[tv.range]
+control = "HDMI RGB Range / YCbCr Range (UNVERIFIED for 2021-2022)"
+options = "UNCONFIRMED"

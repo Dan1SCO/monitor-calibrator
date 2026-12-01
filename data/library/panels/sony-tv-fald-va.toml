@@ -1,0 +1,24 @@
+# Sony full-array LED BRAVIA panels: X90J, X90K, X90L, X95J (VA, XR Triluminos Pro)
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "full array LED VA (X90J and X95J listed as VA); 2022-2023 X90K/X90L panel type not confirmed per size"
+backlight = "full array LED (direct) with local dimming zones"
+gamut = "wide, XR Triluminos Pro"
+native_contrast = "no per-model figure found"
+ccss = "No exact DisplayCAL entry found. Family UNCONFIRMED: Sony markets XR Triluminos Pro but no source in this pass says whether the LED is quantum dot film or phosphor. Start from PFS_Phosphor (README.md rule for wide-gamut LCD without a spectrometer), and switch to QD-LED if a spectrometer shows two narrow peaks (green about 530, red about 630)."
+ccss_family = "PFS_Phosphor"
+ccss_files = []
+ccss_sources = []
+ccss_notes = "X90J listed as VA 50/55/65/75 inch and X95J VA 65/75/85 inch (https://www.tvfindr.com/sony-tv-lineup-2021/). X90K described as Full Array LED with XR Triluminos Pro and XR Contrast Booster 10 (https://www.sony.eu/presscentre/sony-introduces-2022-bravia-xr-tv-line-up-featuring-xr-backlight-master-drive-for-mini-led-and-xr-triluminos-max-for-new-oled). X85/X80 non-array models can be ADS or VA and are not covered."
+traps = [
+  "local dimming zones move with the patch: use large patches and a grey surround",
+  "Light sensor and Power saving limit brightness: both Off before measuring (https://www.sony.com/electronics/support/articles/00190409)",
+  "Adv. contrast enhancer and Black adjust change tone curve by picture content: Off"
+]
+used_in = ["Sony X90J, X90K, X90L", "Sony X95J"]
+models = ["sony-tv/x90-x95j-fald"]
+sources = [
+  "https://www.tvfindr.com/sony-tv-lineup-2021/",
+  "https://www.sony.eu/presscentre/sony-introduces-2022-bravia-xr-tv-line-up-featuring-xr-backlight-master-drive-for-mini-led-and-xr-triluminos-max-for-new-oled",
+  "https://www.sony.com/electronics/support/articles/00190409"
+]

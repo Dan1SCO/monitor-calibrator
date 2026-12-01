@@ -1,0 +1,19 @@
+brand = "LG"
+model = "UltraGear 48GQ900-B"
+aliases = ["48GQ900"]
+panel = "lgd-woled-48-4k-120"   # module not found
+size_in = 47.5
+resolution = "3840x2160"
+max_hz = 120
+year = 2022
+srgb_mode = "Game Mode > sRGB (assumed; unverified)"
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Screen Move / OLED Care", osd_path = "OLED Care menu off" },
+  { feature = "HDR / Windows HDR", osd_path = "Game Mode > HDR Effect off" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" },
+]
+ddc = "Not verified."
+factory_calibrated = true
+notes = "LG JP catalogue: 330 nits SDR at 25% APL, DCI-P3 99%, 0.1ms, 3x HDMI. Low confidence entry."
+sources = ["https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/ultragear202406_products.pdf"]

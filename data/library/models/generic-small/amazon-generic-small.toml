@@ -1,0 +1,21 @@
+brand = "generic"
+model = "Unbranded Amazon 7-10 inch HDMI / USB-C screen (Realtek/other generic scaler board)"
+aliases = ["8 inch mini monitor", "7 inch HDMI monitor", "Raspberry Pi screen", "unknown OEM"]
+# edid: no fixed id. Fallback rule: when the EDID matches none of the models in this library and the display is under 11 inch, the kit selects this entry.
+panel = "generic-wled-ips-small"
+size_in = [7, 8, 9, 10]
+resolution = "1024x600, 1280x800, 1280x720 or 1920x1080 (varies)"
+max_hz = 60
+# year omitted: not found in any source
+srgb_mode = "none"
+modes_locking_colour = []
+measure_off = [
+  { feature = "Eye care / low blue light, dynamic contrast, picture presets", osd_path = "OSD (vendor specific; confirm by reading the white point change)" },
+]
+ddc = "UNCONFIRMED: assume none until a probe answers. Never write gains blindly. The kit should read VCP capabilities (0xF3 capabilities string) and only use codes that are listed."
+factory_calibrated = false
+notes = "Generic fallback policy: measure, then correct with a 1D curve (and optionally 3x3 matrix) applied by the computer; warn that the correction only applies when this computer drives the screen and it is lost on any other source. Entry exists so the kit never reports 'unknown monitor' for tiny displays. See small/notes.md for EDID quirks."
+sources = [
+  "https://www.controlmymonitor.com/blog/what-is-ddc-ci-complete-guide",
+  "https://www.ddcutil.com/faq/",
+]

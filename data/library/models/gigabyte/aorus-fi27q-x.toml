@@ -1,0 +1,17 @@
+brand = "Gigabyte"
+model = "AORUS FI27Q-X"
+aliases = ["FI27Q-X"]
+panel = "sharp-LQ270T1JG04"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2021
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "Black Equalizer / overdrive-type enhancements", osd_path = "OSD > Gaming (unverified)" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "LOW CONFIDENCE panel id: Techolay forum archive lists Sharp LQ270T1JG04 (10-bit). Not confirmed by a second source."
+sources = ["https://techolay.net/sosyal/konu/monitor-panel-arsiv-listesi.164614/"]

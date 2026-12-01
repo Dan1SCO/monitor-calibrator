@@ -1,0 +1,39 @@
+# LG OLED G3 (2023) and M3 (wireless, UNVERIFIED panel). First MLA generation.
+brand = "LG"
+model = "OLED G3 / M3 (2023)"
+aliases = ["OLED55G3", "OLED65G3", "OLED77G3", "OLED83G3", "OLED97G3", "OLED77M3"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen3-mla"   # G3 adds MLA to a WBE panel: https://lightillusion.com/forums/new-software-releases-18/correlation-files-for-calibrite-xrite-colorimeters-1043.html (ConnecTED, post 8). G3 is OLED evo + MLA: https://www.tvfindr.com/lg/
+size_in = [55, 65, 77, 83, 97]
+resolution = "3840x2160"
+max_hz = 120
+year = 2023
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer", "PC icon"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "General > Energy Saving > Energy Saving Step = Off (https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "AI Brightness / AI Picture Pro, Auto Dynamic Contrast, Motion Eye Care, TruMotion", osd_path = "see oled-c4-b4" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "A correlation file measured from a 77G3 with a JETI 1501 exists for ColourSpace (https://lightillusion.com/forums/new-software-releases-18/correlation-files-for-calibrite-xrite-colorimeters-1043.html). DisplayCAL: no G3-specific entry found in the index search; use C3 entries. Brightness Booster Max marks the MLA models (https://www.tvfindr.com/lg/). M3 panel: UNVERIFIED. Rest as oled-c4-b4."
+sources = [
+  "https://lightillusion.com/forums/new-software-releases-18/correlation-files-for-calibrite-xrite-colorimeters-1043.html",
+  "https://www.tvfindr.com/lg/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture; see oled-c4-b4"
+
+[tv.picture_mode]
+best = "Filmmaker Mode or Expert (Dark Space, Night)"
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.hdmi_pc]
+label = "Home Hub > Options > Edit Inputs > PC icon (see oled-c4-b4)"
+
+[tv.range]
+control = "Brightness > Video Range / Black Level"
+options = "UNCONFIRMED"

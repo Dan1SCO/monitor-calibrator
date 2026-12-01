@@ -1,0 +1,41 @@
+# Which colour-matching function ("observer") a reading is worked out with. The colorimeter's own numbers are CIE 1931
+# 2 degrees; Argyll can compute a reading with another observer (`-Q`) only when the colorimeter has a spectral
+# correction (a CCSS file) to work from. A reading made with one observer is never compared with one made with another.
+default = "1931_2"
+
+[[observer]]
+id = "1931_2"
+label = "Standard (CIE 1931, 2 degrees)"
+note = "What every screen, report and reference here is measured with. Use this unless you are experimenting."
+argyll = "1931_2"
+experimental = false
+needs_ccss = false
+# The luminance (cd/m2) of a reading with this observer is a true photometric value.
+photometric = true
+measurable = true
+group = "cie1931"
+
+[[observer]]
+id = "2015_2"
+label = "Newer standard (CIE 2015, 2 degrees), experimental"
+note = "Closer to how some people see narrow-band screens such as OLED. Brightness is not a true photometric value with it, so brightness goals are not checked."
+argyll = "2015_2"
+experimental = true
+needs_ccss = true
+photometric = false
+measurable = true
+group = "cie2015"
+
+[[observer]]
+id = "apple_cmf_2026"
+label = "Apple's 2026 colour matching (Apple's own screens)"
+note = "Only for reading what Apple states about its newest screens. It cannot be measured here and is never compared with the standard."
+experimental = true
+needs_ccss = false
+photometric = false
+measurable = false
+group = "apple2026"
+
+[rules]
+# A correction made as a matrix (CCMX) belongs to one colorimeter and one observer: it is never used for another.
+never_mix_ccmx_across_observers = true

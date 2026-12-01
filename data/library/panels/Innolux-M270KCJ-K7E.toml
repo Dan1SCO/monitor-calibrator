@@ -1,0 +1,15 @@
+maker = "Innolux"
+part_numbers = ["M270KCJ-K7E"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (95.9% DCI-P3 measured in BenQ EX2710Q)"
+native_contrast = "830:1 measured (BenQ EX2710Q, IMartz)"
+ccss_notes = "WLED family; no exact DisplayCAL database entry verified"
+traps = ["Sibling M270KCJ-K7B is in the BenQ EX2780Q: different revision, do not assume identical spectrum"]
+used_in = ["BenQ MOBIUZ EX2710Q"]
+sources = ["https://www.displayspecifications.com/en/comparison/f4df306df4", "https://monitorgarage.com/en/monitor/benq-mobiuz-ex2710q/"]
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+models = []

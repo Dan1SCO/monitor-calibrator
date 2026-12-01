@@ -1,0 +1,15 @@
+# 24 inch 1080p 360/540 Hz esports TN (BenQ Zowie XL2566K, XL2586X)
+maker = "various"
+part_numbers = ["part number not found"]
+tech = "TN"
+backlight = "WLED"
+gamut = "sRGB-ish (BenQ XL2586X has a wide-gamut film layer)"
+native_contrast = "~1000:1"
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'BenQ ZOWIE XL2566K Standard (i1 Pro 2)'; 'BenQ ZOWIE XL2586X (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/benq-zowie-xl2566k.ccss", "ccss/benq-zowie-xl2586x.ccss"]
+ccss_sources = ["benq-zowie-xl2566k: https://colorimetercorrections.displaycal.net/hash/d4cf11420329f26b875af9c70332987c/BenQ%20ZOWIE%20XL2566K%20Standard%20%28i1%20Pro%202%29.ccss", "benq-zowie-xl2586x: https://colorimetercorrections.displaycal.net/hash/5c2e3dfc6c080f282b4cb7aebbae9a4e/BenQ%20ZOWIE%20XL2586X%20%28i1%20Pro%202%29.ccss"]
+traps = ["TN colours and gamma shift strongly with angle: keep the meter normal", "XL2586X Vivid Color Film is a wide-gamut layer that WLED correction does not model"]
+used_in = ["BenQ ZOWIE XL2566K", "BenQ ZOWIE XL2586X"]
+models = ["benq/zowie-xl2566k", "benq/zowie-xl2586x"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

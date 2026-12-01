@@ -1,0 +1,21 @@
+brand = "AOC"
+model = "AGON AG274QZM"
+aliases = ["AG274QZM", "AGON PRO AG274QZM (2023)"]
+panel = "innolux-M270KCJ-Q7E"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "Unknown, no source read. (Sibling AG274QXM locks brightness in its sRGB mode.)"
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "Local dimming (576 zones)", osd_path = "OSD > Picture (unverified)" },
+  { feature = "HDR / DisplayHDR 1000", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "PANEL ID UNVERIFIED: 240Hz AG274QZM is assumed to be the same Innolux IPS cell family as AG274QXM but no source names its part number. AOC spec: 576 zones, 149% sRGB, 97% DCI-P3. Trusted Reviews measured 581 nit SDR peak, dE 1.98."
+sources = [
+  "https://www.aoc.com/us/gaming/monitors/ag274qzm",
+  "https://www.trustedreviews.com/reviews/aoc-agon-ag274qzm-2023",
+]

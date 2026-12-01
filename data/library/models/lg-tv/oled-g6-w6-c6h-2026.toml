@@ -1,0 +1,42 @@
+# LG OLED G6, W6 (wireless wallpaper) and 77/83 inch C6H (2026). Primary RGB Tandem 2.0 ("Hyper Radiant Color"), Alpha 11 Gen3, webOS 26.
+brand = "LG"
+model = "OLED G6 / W6 / C6H (2026)"
+aliases = ["OLED55G6", "OLED65G6", "OLED77G6", "OLED83G6", "OLED97G6", "OLED77W6", "OLED83W6", "OLED77C6H", "OLED83C6H"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen4-primary-rgb-tandem"   # https://www.flatpanelshd.com/article.php?id=1769506995&subaction=showfull ; 97 inch and 48 inch G6 are not tandem (heise page in panel file)
+size_in = [48, 55, 65, 77, 83, 97]
+resolution = "3840x2160"
+max_hz = 165
+year = 2026
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer", "PC icon"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "All Settings > System > Energy Saving > Energy Saving Step = Off (webOS 26: https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "Filmmaker Mode Ambient Light Compensation", osd_path = "off for measurement (advertised: https://www.lg.com/us/press-release/lg-announces-rollout-of-2026-oled-tv-line-up-3-4.pdf); menu path UNVERIFIED" },
+  { feature = "AI Picture Pro, Auto Dynamic Contrast, Dynamic Tone Mapping, Peak Brightness, Motion Eye Care, TruMotion", osd_path = "see oled-c4-b4; webOS 26 names UNVERIFIED" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "G6 55/65/77/83 inch carry Brightness Booster Ultra, 97 inch Brightness Booster Max, 48 inch Pro (LG press release above). The 77/83 inch C6 has the tandem panel (C6H). Calman AutoCal lists G6, M6, C6, C6A (https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/). Correction: use a Primary RGB Tandem file (G5 entries, 'LG C6'), never the C3/C4 files."
+sources = [
+  "https://www.flatpanelshd.com/article.php?id=1769506995&subaction=showfull",
+  "https://www.hdtvtest.co.uk/news/lg-s-2026-oled-t-vs-brighter-ultra-thin-and-a-c6-double-act",
+  "https://www.lg.com/us/press-release/lg-announces-rollout-of-2026-oled-tv-line-up-3-4.pdf",
+  "https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture; see oled-c4-b4"
+
+[tv.picture_mode]
+best = "Filmmaker Mode (compensation off), verify by measurement; Expert (Dark Space, Night) for calibration"
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.hdmi_pc]
+label = "Home Hub > Options > Edit Inputs > PC icon (UNVERIFIED on webOS 26)"
+
+[tv.range]
+control = "Brightness > Video Range"
+options = "UNCONFIRMED"

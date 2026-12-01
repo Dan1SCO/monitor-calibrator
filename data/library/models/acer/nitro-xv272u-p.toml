@@ -1,0 +1,21 @@
+brand = "Acer"
+model = "Nitro XV272U P"
+aliases = ["XV272UPbmiiprzx", "XV272UP"]
+panel = "innolux-M270KCJ-K7B"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 144
+year = 2018
+srgb_mode = "OSD colour space modes include sRGB (clamps ~130% sRGB native gamut to ~100%), plus Rec.709, EBU, DVI, SMPTE-C, Standard."
+modes_locking_colour = ["sRGB and other colour-space modes (lock expected; unverified)"]
+measure_off = [
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+  { feature = "Visual Response Boost / Overdrive extras", osd_path = "OSD > Gaming (unverified)" },
+]
+ddc = "Not verified."
+factory_calibrated = true
+notes = "Factory calibrated dE < 2 per DisplayNinja. Other XV272U variants: V/KV use Innolux M270KCJ-K7E (170Hz), X uses AUO M270DAN08.0 (240/270Hz). Not 2018-2021 window strictly, but widely sold; entry kept for the variant table."
+sources = [
+  "https://www.displayninja.com/acer-xv272u-review/",
+  "https://www.displayspecifications.com/en/comparison/b4e9f363c",
+]

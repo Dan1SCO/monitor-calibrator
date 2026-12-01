@@ -1,0 +1,20 @@
+# CSOT 31.5" 4K VA, 1196-zone Mini QD LED (Samsung Odyssey Neo G7 G75NB / S32BG75)
+maker = "CSOT"
+part_numbers = ["CY-PB315SLHV"]
+tech = "mini-LED VA"
+backlight = "mini-LED"   # 1196 zones, Quantum Dots plus blue LED
+gamut = "~P3"            # 100 percent sRGB, 91 percent DCI-P3, 84 percent AdobeRGB (pcmonitors)
+native_contrast = "1,000,000:1 claimed with local dimming; panel-level not measured here"
+ccss_notes = "QD-LED family (Argyll generic). DisplayCAL database: 'Samsung Odyssey G7 Neo WG (i1 Pro 2)' CCSS and 'Samsung Odyssey G7 Neo by 4KM' CCMX for i1 DisplayPro, ColorMunki Display, https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"
+traps = [
+  "sRGB preset has a cool tint (7309 K) and gamma 2.3 and locks colour channels",
+  "AMD driver sRGB emulation (Custom Color, toggle Color Temperature Control Enabled then Disabled) is a more flexible clamp",
+  "Local dimming cannot be fully disabled"
+]
+used_in = ["Samsung Odyssey Neo G7 G75NB"]
+sources = ["https://pcmonitors.info/reviews/samsung-odyssey-neo-g7-s32bg75/"]
+ccss = "QD-LED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Samsung Odyssey G7 Neo WG (i1 Pro 2)'."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/samsung-odyssey-g7-neo-wg.ccss"]
+ccss_sources = ["samsung-odyssey-g7-neo-wg: https://colorimetercorrections.displaycal.net/hash/8975e0d4c7c0fde7a877db4b8898be21/Samsung%20Odyssey%20G7%20Neo%20WG%20%28i1%20Pro%202%29.ccss"]
+models = ["samsung/odyssey-neo-g7-g75nb-32"]

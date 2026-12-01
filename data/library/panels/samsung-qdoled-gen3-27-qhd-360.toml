@@ -1,0 +1,15 @@
+# 26.5 inch QHD 360 or 240 Hz third generation QD-OLED (MSI MPG 271QRX, Alienware AW2725DF, ASUS XG27ACDNG, Gigabyte FO27Q3, Philips 27M2N8500)
+maker = "Samsung Display"
+part_numbers = ["QMC265FF01-D01 (360 Hz), QMC265FA01-D01 (240 Hz)"]
+tech = "QD-OLED"
+backlight = "OLED"
+gamut = "~P3 (about 99% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "QD-OLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Dell, AW2725DF (i1 Pro 2)'; 'ASUSTek COMPUTER INC XG27ACDNG (i1 Pro 2)'; 'Samsung Odyssey G60SD Graphics WG (i1 Pro 2)'."
+ccss_family = "QD-OLED"
+ccss_files = ["ccss/dell-alienware-aw2725df.ccss", "ccss/asus-xg27acdng.ccss", "ccss/samsung-odyssey-g60sd-wg.ccss"]
+ccss_sources = ["dell-alienware-aw2725df: https://colorimetercorrections.displaycal.net/hash/cbcdb392448de31831437964d2f1aa5b/Dell%2C%20AW2725DF%20%28i1%20Pro%202%29.ccss", "asus-xg27acdng: https://colorimetercorrections.displaycal.net/hash/ae85735bfa67d78c7dbd51e9f50eee07/ASUSTek%20COMPUTER%20INC%20XG27ACDNG%20%28i1%20Pro%202%29.ccss", "samsung-odyssey-g60sd-wg: https://colorimetercorrections.displaycal.net/hash/359c0cf34506cc07d906b6d8e7ee4483/Samsung%20Odyssey%20G60SD%20Graphics%20WG%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: use fixed small patches", "sRGB/clamp presets lock RGB gains", "OLED care/static dimming/auto brightness off while measuring"]
+used_in = ["Dell Alienware AW2725DF", "Gigabyte AORUS FO27Q3", "MSI MAG 271QPX QD-OLED", "MSI MPG 271QRX QD-OLED", "Philips Evnia 27M2N8500", "Samsung Odyssey OLED G6 G60SD"]
+models = ["dell/aw2725df", "gigabyte/aorus-fo27q3", "msi/mag-271qpx", "msi/mpg-271qrx", "philips/evnia-27m2n8500", "samsung/odyssey-oled-g6-g60sd"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

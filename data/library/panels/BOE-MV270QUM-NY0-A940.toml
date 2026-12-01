@@ -1,0 +1,15 @@
+maker = "BOE"
+part_numbers = ["MV270QUM-NY0-A940"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "sRGB (99%)"
+native_contrast = "1500:1"
+ccss_notes = "Argyll/DisplayCAL generic: WLED (LCD White LED family)"
+traps = ["Same 27-inch 4K 120 Hz class as LG LM270WR3 in S2725QS: retail model name does not tell the maker."]
+used_in = ["Dell S2725QC", "LG 27UP85NP (displayspecifications MV270QUM-N51 sibling)"]
+sources = ["https://www.displayspecifications.com/en/comparison/538c304be3", "https://www.displayspecifications.com/en/comparison/5b4e36009f"]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'DELL S2725QC (ColorMunki)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/dell-s2725qc.ccss"]
+ccss_sources = ["dell-s2725qc: https://colorimetercorrections.displaycal.net/hash/bd864eedc9274dd21569cef40d4d4136/DELL%20S2725QC%20%28ColorMunki%29.ccss"]
+models = ["dell/s2725qc"]

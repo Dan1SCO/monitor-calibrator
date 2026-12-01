@@ -1,0 +1,40 @@
+# LG OLED G5 and M5 (2025), Alpha 11. G5 uses Primary RGB Tandem (first LG TV with it). M5 panel UNVERIFIED.
+brand = "LG"
+model = "OLED G5 / M5 (2025)"
+aliases = ["OLED55G5", "OLED65G5", "OLED77G5", "OLED83G5", "OLED97G5", "OLED77G5PCA", "OLED55G5RLA", "OLED65M5", "OLED77M5", "OLED83M5"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen4-primary-rgb-tandem"   # G5: https://www.whathifi.com/news/philips-unveils-its-2025-ambilight-oled-tvs-with-substantial-brightness-upgrades-and-ai-aplenty ("also seen on the LG G5 and Panasonic Z95B")
+size_in = [55, 65, 77, 83, 97]
+resolution = "3840x2160"
+max_hz = 165   # UNVERIFIED for G5 (2026 G6 is 165: https://www.flatpanelshd.com/article.php?id=1769506995&subaction=showfull)
+year = 2025
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer", "PC icon"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "All Settings > General > Energy Saving > Energy Saving Step = Off (https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "AI Picture Pro, AI Brightness, Auto Dynamic Contrast, Dynamic Tone Mapping, Motion Eye Care, TruMotion", osd_path = "see oled-c4-b4" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "G5 and M5 are Alpha 11 models in the Calman list (https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/). Choose.tv found the factory Filmmaker Mode on its G5 unit too blue with HDR luminance mishandled, and used the 3D LUT to fix it (https://www.choose.tv/us/tv/compare/lg-oled-g5-vs-lg-oled-b5_AER-55,AFG-55): one reviewer unit, treat as a warning to measure. DisplayCAL: 'LG OLED77G5PCA (i1 Pro 3)' and 'LG 55G5RLA W-OLED (i1 Pro 2)'. Rest as oled-c4-b4."
+sources = [
+  "https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/",
+  "https://www.choose.tv/us/tv/compare/lg-oled-g5-vs-lg-oled-b5_AER-55,AFG-55",
+  "https://www.whathifi.com/news/philips-unveils-its-2025-ambilight-oled-tvs-with-substantial-brightness-upgrades-and-ai-aplenty"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture; see oled-c4-b4"
+
+[tv.picture_mode]
+best = "Filmmaker Mode as starting point, verify with a measurement; Expert (Dark Space, Night) for calibration"
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.hdmi_pc]
+label = "Home Hub > Options > Edit Inputs > PC icon; 4:4:4 Pass Through toggle (see oled-c4-b4)"
+
+[tv.range]
+control = "Brightness > Video Range"
+options = "UNCONFIRMED"

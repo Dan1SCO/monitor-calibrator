@@ -1,0 +1,37 @@
+# LG Display WOLED TV panel, 2nd generation (WBE / OLED.EX, deuterium blue, extra green emitter). LG G1 (evo), C2, G2, C3, B3, C4, B4, C5, B5, 2026 small C6 and B6 (B6 UNVERIFIED), Philips OLED8xx, Panasonic Z90A/Z90B (UNVERIFIED)
+maker = "LG Display"
+part_numbers = ["module numbers not found"]
+tech = "WOLED (WRGB, WBE/OLED.EX stack: green emitter added between two blue, deuterium blue). No MLA, no 4-layer tandem"
+backlight = "OLED"
+gamut = "about P3"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. Exact entries exist for C1 (WBE), C2, C3, C4 and C5 (the C5 one is a ccmx made for the i1 Display Pro itself); see ccss_sources. None downloaded into ccss/ yet. Prefer the ccmx for i1 DisplayPro when the model is a C5/B5; otherwise the exact-model ccss; otherwise the WOLED family."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = [
+  "C1 evo (WBE): https://colorimetercorrections.displaycal.net/hash/c2b4b98106aaa2347e786468fc252471/LG%20C1%20OLED%20-%20WBE%20Evo%20Panel%20%28LG%20TV%20SSCR2%29%20%28i1%20Pro%202%29%2C%20measured%20with%20Full%20DDC%20Reset%20for%20true%20WRGB%20subpixel%20response.ccss",
+  "LG 55C2 (i1 Pro 2): https://colorimetercorrections.displaycal.net/LG%2055C2%20%28i1%20Pro%202%29.ccss?download=1",
+  "LG C2 (i1 Pro 3) 2026.08.30: https://colorimetercorrections.displaycal.net/hash/32c3dbdbc430e36e45fe453fbcd1bcef/LG%20C2%20%28i1%20Pro%203%29%202026.08.30.ccss",
+  "LG TV 55G2 (i1 Pro 2): https://colorimetercorrections.displaycal.net/LG%20TV%2055G2%20%28i1%20Pro%202%29.ccss?download=1",
+  "LG 55C3 (i1 Pro 2): https://colorimetercorrections.displaycal.net/hash/fcf20d51eb811f2d14ccae7ca28d0a00/LG%2055C3%20%28i1%20Pro%202%29.ccss",
+  "LG 42 C3: https://colorimetercorrections.displaycal.net/LG%2042%20C3.ccss?download=1",
+  "LG TV c4 SSCR2 (i1 Pro 2), 2025-07-18, technology tag 'LED WOLED': https://colorimetercorrections.displaycal.net/hash/14c5a99b573a660f9f796810b0d6e422/LG%20TV%20c4%20SSCR2%20%28i1%20Pro%202%29.ccss",
+  "i1 DisplayPro, ColorMunki Display & LG TV SSCR2 WOLED C5 (ccmx): https://colorimetercorrections.displaycal.net/hash/7ffba2dddec4e212caa1be2d141f2432/i1%20DisplayPro%2C%20ColorMunki%20Display%20%26%20LG%20TV%20SSCR2%20%28i1%20Pro%202%29%20WOLED%20C5.ccmx",
+  "48C5ELB: https://colorimetercorrections.displaycal.net/48C5ELB.ccss?download=1"
+]
+ccss_notes = "LG Display says 2nd generation OLED replaced hydrogen with deuterium for about 30 percent more brightness (https://news.lgdisplay.com/en/2026/01/oled-heritage-self-emissive-evolution2nd-4th-generation-oled/). WBE (evo) debuted in the G1 in 2021 and OLED.EX is the rebranded follow-up with a heat-dissipation layer and larger aperture, all panels made from Q2 2022 are EX (https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp). WBE and EX share the same spectral density and the pink off-axis tint (same page). A ConnecTED/LightIllusion post says C3 and G3 are WBE and the G3 only adds MLA, so the spectrum should be the same between G3 and C3 (https://lightillusion.com/forums/new-software-releases-18/correlation-files-for-calibrite-xrite-colorimeters-1043.html): that supports using one C3 file for G3 as a second choice, but UNVERIFIED by measurement. The LG B-series lacks the evo panel and Brightness Booster of the C-series (https://www.techradar.com/televisions/lg-c4-review): its spectrum is probably the same WBE/EX family, UNVERIFIED. Philips OLED809 uses an OLED EX panel like the C4 (https://www.techradar.com/televisions/philips-oled909-review). LG 2026: smaller C6 sizes and B6 use a 3rd-generation 'OLED EX'-class panel (https://www.heise.de/en/news/LG-OLED-TVs-Bright-rich-colors-and-as-wallpaper-for-the-wall-11129969.html); B6 may use the new OLED SE panel (https://www.displayspecifications.com/en/news/f4f9f81, flagged there as rumour)."
+traps = [
+  "ABL: fixed small window (10 percent) for every reading",
+  "Energy Saving Step, AI Brightness, Motion Eye Care and Auto Dynamic Contrast change luminance between readings: all off (https://tftcentral.co.uk/reviews/lg-oled-42c2)",
+  "Brightness Booster / Peak Brightness and Dynamic Tone Mapping change HDR luminance with window size: lock them for HDR runs (UNVERIFIED which setting names exist per model)",
+  "A 2022 C2 may carry either a WBC or a WBE panel (https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp): check primaries or the service menu before trusting a WBE file"
+]
+used_in = ["LG OLED G1, C2, G2, C3, B3, C4, B4, C5, B5", "LG OLED C6 (42-65 inch), B6 (UNVERIFIED)", "Philips OLED808/809/810/811", "Panasonic Z90A/Z90B (UNVERIFIED)"]
+models = ["lg-tv/oled-c1-g1-b1", "lg-tv/oled-c2-g2-b2", "lg-tv/oled-c3-b3", "lg-tv/oled-c4-b4", "lg-tv/oled-c5-b5", "lg-tv/oled-c6-b6-2026", "philips-tv/oled-809-810-811", "panasonic-tv/oled-jz-lz-2021-2022"]
+sources = [
+  "https://news.lgdisplay.com/en/2026/01/oled-heritage-self-emissive-evolution2nd-4th-generation-oled/",
+  "https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp",
+  "https://lightillusion.com/forums/new-software-releases-18/correlation-files-for-calibrite-xrite-colorimeters-1043.html",
+  "https://www.techradar.com/televisions/lg-c4-review",
+  "https://colorimetercorrections.displaycal.net/"
+]

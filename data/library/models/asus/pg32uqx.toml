@@ -1,0 +1,23 @@
+brand = "ASUS"
+model = "ROG Swift PG32UQX"
+aliases = ["PG32UQX"]
+# edid: not found
+panel = "AUO-M320QAN02.x"
+# panel hint: AUO 31.5" 4K 144Hz IPS with 1152-zone mini-LED + quantum dot film (same family as PA32UCX M320QAN02.5 / PA32UCG M320QAN02.6). Exact PG32UQX suffix not confirmed. ccss family: mini-LED/QD (DisplayCAL has no verified exact entry).
+size_in = 32
+resolution = "3840x2160"
+max_hz = 144
+year = 2021
+srgb_mode = "Unverified; ASUS GameVisual sRGB mode expected."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Local dimming (FALD)", osd_path = "OSD - off/Local Dimming off for SDR flat-field patches; blooming skews small patches" },
+  { feature = "HDR", osd_path = "off for SDR" },
+]
+ddc = "Not verified."
+factory_calibrated = true
+notes = "Spec: DisplayHDR 1400, 1152 zones. Slower response due to zone sync (forum)."
+sources = [
+  "https://www.displaydb.com/compare/asus-rog-strix-xg27aqm/asus-rog-swift-pg32uqx",
+  "https://www.displayspecifications.com/en/comparison/ea8835ab97",
+]

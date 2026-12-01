@@ -1,0 +1,49 @@
+# TCL budget 4K: C655, C655 Pro (2024), C6K / QM6K (2025). Direct LED, no local dimming on the C655.
+brand = "TCL"
+model = "C6 / QM6 series (C655, C655 Pro, QM6K, C6K)"
+aliases = ["C655", "C655 Pro", "QM6K", "C6K"]
+# EDID not found.
+panel = "tcl-tv-direct-led-va"
+size_in = [43, 50, 55, 65, 75, 85]
+resolution = "3840x2160"
+max_hz = 60
+year = 2024
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Adaptive Brightness, Adaptive Content, Adaptive Color Temperature", osd_path = "Settings > Display and Sound > Smart Settings > Intelligent Picture, all Off (https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/; the guide applies to the C655)" },
+  { feature = "Dynamic Contrast, Black Stretch, ECO mode, Microdimming", osd_path = "Picture > Brightness Settings, Off (same page)" },
+  { feature = "Noise reduction, MPEG NR, Gradation Clear, Clear Motion LED", osd_path = "Picture > Clarity and Motion, Off (same page)" },
+]
+ddc = "Not a Calman Ready model in the 2024 list (C65 is listed, not C655: https://www.portrait.com/resource-center/tcl-autocal-guide/). UNVERIFIED."
+factory_calibrated = false
+notes = "C655: VA, direct LED, no local dimming. Filmmaker mode brings grayscale DeltaE to 3.7 and a full calibration gets 0.8 (https://www.stereoindex.com/tech/tv/tcl-c655-review-a-feature-rich-4k-hdr-tv/). avpasion's SDR set uses Cine (Movie), Contrast 90, Black Level 49, Gamma 3, Color Temperature Warm -5, White Balance untouched. The 2024 'C655 Pro' is a model with some local dimming: UNVERIFIED."
+unverified = ["max_hz and size_in (60 Hz stated for the C655 only)", "QM6K panel and dimming", "C655 Pro zones", "EDID", "HDMI PC mode"]
+sources = [
+  "https://www.stereoindex.com/tech/tv/tcl-c655-review-a-feature-rich-4k-hdr-tv/",
+  "https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/",
+  "https://www.portrait.com/resource-center/tcl-autocal-guide/",
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > Display and Sound > Picture (avpasion, TCL guide)"
+
+[tv.picture_mode]
+best = "Filmmaker Mode, then Movie (stereoindex)"
+avoid = ["Standard", "Vivid", "Sports"]
+tip = "Out-of-box colour is poor in other modes (stereoindex measured DeltaE about 10)."
+
+[tv.white_balance]
+layout = "2-point and 20-point White Balance exist per the stereoindex review ('full set of calibration controls'), UNVERIFIED paths"
+warning = "none"
+
+[tv.gamma]
+options = ["index (see c8 file)"]
+note = "avpasion SDR table: Gamma 3 on the C655."
+
+[tv.hdmi_pc]
+label = "UNVERIFIED"
+
+[tv.range]
+control = "UNVERIFIED"

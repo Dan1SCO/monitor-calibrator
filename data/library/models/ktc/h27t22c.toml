@@ -1,0 +1,17 @@
+brand = "KTC"
+model = "H27T22C"
+aliases = ["H27T22C 1440p IPS"]
+panel = "AUO-M270DAN08.B"   # single forum list; confidence medium. Same family as ASUS PG27AQN's AUO M270DAN10.0 (different revision)
+size_in = 27
+resolution = "2560x1440"
+max_hz = 165
+year = 2023
+srgb_mode = "unverified"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "HDR / eye care / dynamic contrast", osd_path = "off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+notes = "max_hz not confirmed; refresh rate left as best guess. KTC H27P22 (4K 144Hz) is listed as AUO M270QAN02.3, H27P22S as AUO M270QAN07.0; H27T22S is CSOT SG2701G03-3; H27T22X is BOE ME270QHB-NF2 (all from the same single forum list)."
+sources = ["https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/"]

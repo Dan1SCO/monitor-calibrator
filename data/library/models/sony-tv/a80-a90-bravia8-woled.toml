@@ -1,0 +1,59 @@
+# Sony WOLED BRAVIA: A80J/A90J (2021), A80K/A90K (2022), A80L (2023), Bravia 8 (2024)
+brand = "Sony"
+model = "A80J / A90J / A80K / A90K / A80L / Bravia 8 (WOLED)"
+aliases = ["XR-55A80J", "XR-65A90J", "XR-65A80L", "XR-65A83L", "K-55XR80", "K-65XR80", "K-77XR80"]
+# EDID not found.
+panel = "lgd-tv-woled-4k"
+size_in = [42, 48, 55, 65, 77, 83]
+resolution = "3840x2160"
+max_hz = 120
+year = 2021
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game (Black adjust and Adv. contrast enhancer off in Game mode on 2023+: https://www.sony.com/electronics/support/articles/00190409)"]
+measure_off = [
+  { feature = "Light sensor", osd_path = "Picture > Light sensor = Off; elsewhere Settings > System > Power and Energy > Eco Dashboard > Light sensor (https://www.sony.com/electronics/support/articles/00190409). FlatpanelsHD deactivated it for calibration (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull)" },
+  { feature = "Power saving", osd_path = "Settings > System > Power and Energy > Energy Saver > Power Saving = Off (https://www.digitaltrends.com/home-theater/get-the-best-picture-from-your-sony-tv-change-these-settings/)" },
+  { feature = "Auto Picture Mode", osd_path = "Picture > Auto Picture Mode = Off (https://www.sony.com/electronics/support/articles/00190409)" },
+  { feature = "Adv. contrast enhancer, Black adjust, Peak luminance", osd_path = "Picture > Brightness: Off (same source)" },
+  { feature = "Reality Creation, noise reduction, Smooth gradation, Live Color, Motionflow", osd_path = "Off or the neutral setting; RTINGS left Sharpness 50, Reality Creation off, Random/Digital NR and Smooth gradation off on Bravia 8 (https://www.avsforum.com/threads/sony-bravia-8-oled-owners-thread.3299219/page-8)" },
+  { feature = "OLED care (screen shift, panel refresh)", osd_path = "not found in the sources read, UNCONFIRMED" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Bravia 8 factory calibration is no better than A80L: cool white point, grayscale dE 4 in Professional (Italian review); Sony removed the 20-point grayscale (10 only) and the CMS on Bravia 8 and the 'Smooth gradation' control (https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html, https://global.dday.it/2024/09/17/282/sony-bravia-8-tv-review-a-mid-range-oled-with-premium-ambitions). AV Magazine used Expert 1 for SDR and Expert 2 for HDR. AutoCal in CalMAN gave worse color than manual (dE 5.55 vs 2.37). Calman AutoCal puts the TV in HLG on connect: switch HDR off before calibrating (same AV Magazine source)."
+sources = [
+  "https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html",
+  "https://global.dday.it/2024/09/17/282/sony-bravia-8-tv-review-a-mid-range-oled-with-premium-ambitions",
+  "https://www.avsforum.com/threads/sony-bravia-8-oled-owners-thread.3299219/page-8",
+  "https://www.sony.com/electronics/support/articles/00190409",
+  "https://www.displayspecifications.com/en/comparison/d66c348b05"
+]
+
+[tv]
+class = "tv"
+path_root = "Quick Settings > Settings > Display & Sound > Picture (& Sound) > Picture (https://www.sony.com/electronics/support/articles/00190409)"
+
+[tv.picture_mode]
+best = "Professional; Cinema in a bright room; Dolby Vision Dark or Bright for Dolby Vision (https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html). Professional is the most precise but still shows dE 4 average in SDR out of the box (same source)."
+avoid = ["Standard (the startup mode, blue-biased)", "Vivid", "Calm"]
+note = "With the ambient light sensor off, Professional tracks about gamma 2.4 (https://global.dday.it/2024/09/17/282/sony-bravia-8-tv-review-a-mid-range-oled-with-premium-ambitions)."
+
+[tv.white_balance]
+layout = "Picture > Color > Adv. colour temperature: Basic (R/G/B-Gain -40 to 0, R/G/B-Bias -20 to +20) and Multi point [10p] (R/G/B-Offset -20 to +20) (https://www.sony.com/electronics/support/articles/00190409)"
+points = "A80L and Bravia 8: Basic plus 10-point (Bravia 8 removed the 20-point) (https://global.dday.it/2024/09/17/282/sony-bravia-8-tv-review-a-mid-range-oled-with-premium-ambitions). A80J/A80K/A90J: UNCONFIRMED."
+per_colour = "Per colour adjustment exists on earlier models (Sony Google TV menu) but is absent on Bravia 8 (D Day, above)."
+color_temperature = "Expert 1 and Expert 2 are two separate white points, one per SDR and HDR (AV Magazine, above)."
+
+[tv.gamma]
+control = "Picture > Brightness > Gamma -3 to +3 (https://www.sony.com/electronics/support/articles/00190409); Bravia 8 also has HDR contrast and HDR gamma, which reduce but do not remove the S-curve (https://global.dday.it/2024/09/17/282/sony-bravia-8-tv-review-a-mid-range-oled-with-premium-ambitions)"
+
+[tv.colour_space]
+control = "Colour space follows the signal: UNCONFIRMED. Bravia 8 lost the primary-colour CMS (D Day, above), so a gamut error in red cannot be corrected on the TV."
+
+[tv.hdmi_pc]
+label = "Settings > Channels & Inputs > External inputs > HDMI signal format > Enhanced format on the input (https://helpguide.sony.net/tv/gusltnr1/v1/en-us/04-09_02.html). Standard format limits 4:4:4 and HDR."
+pc_content = "Use Graphics or Game picture mode for desktop use (https://www.sony.com/electronics/support/articles/00190409)."
+recommended_for_kit = "Enhanced format, RGB 4:4:4, 4K 120 Hz on the 2.1 ports (A80J has only two HDMI 2.1 ports: https://www.tvfindr.com/sony-tv-lineup-2021/)"
+
+[tv.range]
+control = "HDMI video range Auto, Full, Limited (https://helpguide.sony.net/gbmig/14HJ1441/v1/uen/c_extinput_visettings.html, older Sony wording Dynamic Range)"

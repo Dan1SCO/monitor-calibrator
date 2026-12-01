@@ -1,0 +1,24 @@
+# Vizio Quantum / Quantum X full-array LCD TVs: P-Series Quantum (2018+), P-Series Quantum X (2022), M-Series Quantum X (2022)
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "LCD with quantum-dot film and full-array local dimming (Active Full Array). Panel type VA or IPS: UNVERIFIED in the pages read"
+backlight = "full array LED, level set by Active Full Array (Low to High) (https://www.reviewed.com/televisions/content/vizio-m-series-quantum-x-led-tv-review). Zone counts not read."
+gamut = "M-Series Quantum X 91% DCI-P3 (https://www.reviewed.com/televisions/content/vizio-m-series-quantum-x-led-tv-review)"
+native_contrast = "not found"
+ccss = "QD-LED, UNVERIFIED. DisplayCAL entries exist for older Vizio sets: VIZIO P75-C1 (2017), M55Q8-H1 (2020, Quantum), M43Q6-J04, OLED65-H1. Use the nearest in generation; none is a Quantum X."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/vizio-m55q8-h1.ccss", "ccss/vizio-p75-c1.ccss"]
+ccss_sources = [
+  "vizio-m55q8-h1: https://colorimetercorrections.displaycal.net/hash/193d0fbd18fa7cda379e519831e99c87/VIZIO%2C%20M55Q8-H1%20%28i1%20Pro%29.ccss",
+  "vizio-p75-c1: https://colorimetercorrections.displaycal.net/hash/670b1d82b197334bd18a051a442c2801/VIZIO%2C%20P75-C1%20%28i1%20Pro%29.ccss",
+]
+ccss_notes = "M-Series Quantum (M55Q8-H1) is the closest entry to the later Quantum X; the P75-C1 is a 2017 P-Series without quantum dots, kept second only because no other P-Series is in the database. UNVERIFIED match."
+traps = [
+  "Calibrated and Calibrated Dark modes share one Color Tuner (2018 PQ65-F1, Sound and Vision): mode switches may change your white balance; 2019+ behaviour UNVERIFIED (https://www.soundandvision.com/content/vizio-pq65-f1-lcd-ultra-hdtv-review).",
+  "Picture memories are shared across inputs of the same name: a change on HDMI 2 changes HDMI 1 (same source, 2018 set, UNVERIFIED for later years).",
+  "Active Full Array High makes the dimming visible but reduces blooming: reviewers measured with it High (https://www.reviewed.com/televisions/content/vizio-m-series-quantum-x-led-tv-review).",
+  "Out of the box Calibrated Dark was blue/green heavy in grayscale on the 2022 PQX (https://www.reviewed.com/televisions/content/vizio-p-series-quantum-x-2022-led-tv-review).",
+]
+used_in = ["Vizio P-Series Quantum (PQ65-F1, 2018) and Quantum X (2022)", "Vizio M-Series Quantum X (2022)"]
+models = ["other-tv/vizio-quantum-p-m-series"]
+sources = ["https://www.reviewed.com/televisions/content/vizio-m-series-quantum-x-led-tv-review", "https://www.reviewed.com/televisions/content/vizio-p-series-quantum-x-2022-led-tv-review", "https://colorimetercorrections.displaycal.net/"]

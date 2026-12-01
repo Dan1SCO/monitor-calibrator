@@ -1,0 +1,26 @@
+brand = "Dell"
+model = "Dell UltraSharp U2723QE"
+aliases = ["U2723QE", "U2723QX", "UltraSharp 27 4K USB-C Hub Monitor U2723QE", "Dell part 210-BDPF"]
+# edid: PnP "DEL"; product code not found
+panel = "LGD-LM270WR9-SSA1"
+size_in = 27
+resolution = "3840x2160"
+max_hz = 60
+year = 2022
+srgb_mode = "OSD > Color > Preset Mode > sRGB (also Rec.709 and DCI-P3 presets, gammas 2.2 / 2.4 / 2.6; Color Space setting also listed in the user guide). Only brightness and contrast adjustable in these presets (4k-monitors.ru). sRGB preset measured about 96% sRGB coverage, white ~6292K at Tweakers, so it clamps slightly tight."
+modes_locking_colour = ["sRGB", "Rec.709", "DCI-P3 (brightness and contrast only)", "Standard / colour-temperature presets (5000-10000K)"]
+measure_off = [
+  { feature = "ComfortView Plus (blue-light shift, warms the white point)", osd_path = "OSD > Display > ComfortView (path not verified)" },
+  { feature = "Smart HDR / HDR", osd_path = "OSD > Display > Smart HDR off; Windows HDR off" },
+  { feature = "Response Time set to Normal for stable luminance", osd_path = "OSD > Display > Response Time (Normal)" },
+]
+ddc = "DDC/CI toggle in OSD. RGB Gain writable in Custom Color preset (4k-monitors.ru calibrated at Brightness 37, RGB gain 99/97/99). Gamma 0x72 not verified."
+factory_calibrated = true
+notes = "Factory report dE<2 for sRGB, Rec.709 and DCI-P3. Native gamut ~98% DCI-P3 (Custom Color mode is native). Contrast measured 1830-2300:1 depending on unit. Spectral family: W-LED with phosphor (wide gamut LG IPS Black); Argyll WLED/PFS family fits, not verified against a spectro."
+sources = [
+  "https://www.displayninja.com/dell-u2723qe-review/",
+  "https://www.displayspecifications.com/en/model/25df2a36",
+  "https://dl.dell.com/content/manual12109242-dell-u2723qe-monitor-user-s-guide.pdf",
+  "https://tweakers.net/reviews/9992/dell-ultrasharp-u2723qe-en-u3223qe-getest-als-het-echt-zwart-moet-zijn.html",
+  "https://4k-monitors.ru/reviews/obzor_i_testirovanie_dell_u2723qe/",
+]

@@ -1,7 +1,7 @@
 # Checks that run before every commit. Set up once per clone: prek install
 # Run them all by hand: prek run --all-files
 # reference/ and data/ccss/ are copies of measurement data and seed scripts: kept byte for byte
-exclude: ^(reference|data/ccss)/
+exclude: ^(reference|data/ccss|data/library/ccss)/
 repos:
   - repo: builtin
     hooks:

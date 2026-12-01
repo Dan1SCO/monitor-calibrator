@@ -1,0 +1,23 @@
+brand = "AOC"
+model = "Q27G3XMN"
+aliases = ["Q27G3XMN/BK (EU)"]
+panel = "csot-SG2701G02-2"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 180
+year = 2023
+srgb_mode = "sRGB picture mode exists (not on early EU units made Oct 2023 or earlier). It disables ALL colour controls. TFTCentral measured dE 1.9 in sRGB gamut mode vs 4.5 native."
+modes_locking_colour = ["sRGB (disables all colour controls)"]
+measure_off = [
+  { feature = "Local dimming (336-zone mini-LED): off or use full-field patches", osd_path = "OSD > Picture > Local Dimming (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+  { feature = "Dynamic contrast / adaptive brightness", osd_path = "OSD (unverified)" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "VA panel with QD-enhanced mini-LED backlight; DisplayNinja names CSOT SG2701G02-2 (not confirmed by AOC or a teardown). Native gamut ~145% sRGB, 96-98.5% DCI-P3. A reviewer found a red tint in sRGB mode with no way to fix it; novideo_srgb / driver clamp suggested instead."
+sources = [
+  "https://www.displayninja.com/aoc-q27g3xmn-review/",
+  "https://arkivo.dev/monitors/aoc-q27g3xmn",
+  "https://blog.szynalski.com/2024/06/aoc-q27g3xmn-review/",
+]

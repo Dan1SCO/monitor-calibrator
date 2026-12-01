@@ -1,0 +1,23 @@
+brand = "Dell"
+model = "Dell UltraSharp U3225QE"
+aliases = ["U3225QE", "UltraSharp 32 4K Thunderbolt Hub Monitor U3225QE", "mfr part 3PVPJ"]
+# edid: PnP "DEL"; product code not found
+panel = "LGD-LM315WR7-SSA1"
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 120
+year = 2025
+srgb_mode = "Expected OSD > Color > Preset Mode > sRGB (UltraSharp family, 100% sRGB / BT.709 / 99% DCI-P3 / Display P3 presets); not confirmed in sources read."
+modes_locking_colour = ["sRGB / Rec.709 / DCI-P3 / Display P3 presets (assumed: brightness and contrast only, as on U2723QE)"]
+measure_off = [
+  { feature = "Ambient light sensor / auto brightness", osd_path = "OSD > Display > Ambient Light Sensor off (path not verified)" },
+  { feature = "ComfortView Plus", osd_path = "OSD (path not verified)" },
+  { feature = "Local dimming (8 zones, active in HDR) and Smart HDR", osd_path = "Windows HDR off; OSD HDR off" },
+]
+ddc = "DDC/CI toggle in OSD (UltraSharp family). Not verified for gains or gamma 0x72. KVM and Thunderbolt hub: measure over DP directly if DDC misbehaves through the dock."
+factory_calibrated = true
+notes = "Enhanced IPS Black, 3000:1 native, DisplayHDR 600, dE<1.5 factory. Panel LM315WR7-SSA1 from displayspecifications."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/fe4035c266",
+  "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-32-4k-thunderbolt-hub-monitor-u3225qe/u3225qe_monitor/-",
+]

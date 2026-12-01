@@ -1,0 +1,723 @@
+# Televisions: how each brand is read and changed, what it may never be sent, and what is closed at the end.
+# Read by src/tv/*; every change still goes through the safe-change engine (src/changes.rs, rules in safe-change.toml).
+# Nothing here is sent to a TV by this program build: the dry-run link records what it would send. A `recipe` is a pair
+# of templates (read, write); <key>, <value>, <input>, <mode> in them are filled in from the setting and the change.
+#
+# Sources: LG from bscpylgtv (MIT, Karpienski 2017, Bendavid 2019, chros73) webos_client.py, endpoints.py, constants.py,
+# cal_commands.py, manifest.py as read on 2026-12-01. Sony from Sony's BRAVIA REST reference (library/tv/sony-devmode.md).
+# Samsung from the IP Control protocol reference named in library/tv/samsung-devmode.md (measured on a 2024 Frame and a
+# 2026 S95H). A setting marked unverified has never been seen on the owner's TVs: the first real run reads it first.
+
+[session]
+# What a TV session does, in order (the safe order of library/tv/devmode-summary.md).
+order = ["backup", "plan", "apply", "verify", "cleanup"]
+# The backup is parsed again before anything is changed.
+verify_backup = true
+inputs = ["hdmi1", "hdmi2", "hdmi3", "hdmi4"]
+default_input = "hdmi1"
+
+# Remote keys that may be sent to step a menu or a pattern pack. Nothing else is a key press.
+[keys]
+allowed = ["UP", "DOWN", "LEFT", "RIGHT", "ENTER", "BACK", "NEXT", "PREVIOUS"]
+[keys.sony]
+UP = "KEYCODE_DPAD_UP"
+DOWN = "KEYCODE_DPAD_DOWN"
+LEFT = "KEYCODE_DPAD_LEFT"
+RIGHT = "KEYCODE_DPAD_RIGHT"
+ENTER = "KEYCODE_DPAD_CENTER"
+BACK = "KEYCODE_BACK"
+NEXT = "KEYCODE_MEDIA_NEXT"
+PREVIOUS = "KEYCODE_MEDIA_PREVIOUS"
+[keys.samsung]
+UP = "KEY_UP"
+DOWN = "KEY_DOWN"
+LEFT = "KEY_LEFT"
+RIGHT = "KEY_RIGHT"
+ENTER = "KEY_ENTER"
+BACK = "KEY_RETURN"
+NEXT = "KEY_FF"
+PREVIOUS = "KEY_REWIND"
+
+# ----- LG webOS ---------------------------------------------------------------------------------------------------------
+[brand.lg]
+name = "LG"
+library_brand = ["lg"]
+protocol = "ssap"
+# ws on 3000 (no TLS) or wss on 3001 (the TV's own certificate, pinned on first use).
+port_plain = 3000
+port_tls = 3001
+needs = ["tv_lg_needs_mobile", "tv_lg_needs_prompt"]
+# The internal settings route gives no answer, so the read-back waits for the TV to apply the change.
+read_back_delay_ms = 600
+read_back_tries = 6
+manifest = "tv/lg-manifest.json"
+pairing = "PROMPT"
+
+# The calibration endpoint takes the pattern generator (PTN_) and nothing else. The one internal (luna) target is the
+# settings service, in these categories. Nothing else is ever sent.
+[brand.lg.gate]
+calibration_uri = "externalpq/setExternalPqData"
+calibration_allow_prefix = ["PTN_"]
+luna_targets = ["com.webos.settingsservice/setSystemSettings"]
+luna_categories = ["picture", "other", "aiPicture"]
+deny = ["externalpq/getExternalPqData"]
+
+[brand.lg.recipe.picture]
+read = { call = "ssap", uri = "settings/getSystemSettings", payload = '{"category":"picture","keys":["<key>"]}', pick = "settings.<key>" }
+write = { call = "luna", target = "com.webos.settingsservice/setSystemSettings", params = '{"category":"picture$<input>.<mode>.2d.x","settings":{"<key>":<value>}}' }
+[brand.lg.recipe.other]
+read = { call = "ssap", uri = "settings/getSystemSettings", payload = '{"category":"other","keys":["<key>"]}', pick = "settings.<key>" }
+write = { call = "luna", target = "com.webos.settingsservice/setSystemSettings", params = '{"category":"other","settings":{"<key>":<value>}}' }
+# The direct route for the picture mode itself (the TV answers it on webOS 9, 2024, and newer).
+[brand.lg.recipe.mode]
+read = { call = "ssap", uri = "settings/getSystemSettings", payload = '{"category":"picture","keys":["pictureMode"]}', pick = "settings.pictureMode" }
+write = { call = "ssap", uri = "settings/setSystemSettings", payload = '{"category":"picture","settings":{"pictureMode":<value>}}' }
+# The pattern generator in the TV. It keeps no setting: the state is what this program last sent, and the picture is
+# checked with the colorimeter. Colour values are 10 bit: 0 to 1023.
+[brand.lg.recipe.itpg_enable]
+write = { call = "ssap", uri = "externalpq/setExternalPqData", payload = '{"command":"PTN_CTRL","enable":"<text>","numOfBox":2,"ptnType":0,"programID":1}' }
+[brand.lg.recipe.itpg_grey]
+write = { call = "ssap", uri = "externalpq/setExternalPqData", payload = '{"command":"PTN_SINGLE_WINBOX_ATTR","fillR":<value>,"fillG":<value>,"fillB":<value>,"winId":1,"width":<width>,"height":<height>,"startX":<x>,"startY":<y>,"programID":1}' }
+
+[[brand.lg.info]]
+id = "software"
+label = "TV software"
+call = "ssap"
+uri = "com.webos.service.update/getCurrentSWInformation"
+payload = "{}"
+[[brand.lg.info]]
+id = "foreground"
+label = "What the TV shows"
+call = "ssap"
+uri = "com.webos.applicationManager/getForegroundAppInfo"
+payload = "{}"
+
+[[brand.lg.context]]
+id = "input"
+read = { call = "ssap", uri = "com.webos.applicationManager/getForegroundAppInfo", payload = "{}", pick = "appId", strip_prefix = "com.webos.app." }
+[[brand.lg.context]]
+id = "mode"
+read = { call = "ssap", uri = "settings/getSystemSettings", payload = '{"category":"picture","keys":["pictureMode"]}', pick = "settings.pictureMode" }
+
+# Picture settings. Reading is `settings/getSystemSettings`; the internal write route never answers, so each write is
+# read back. The scoped category keeps a write in the picture mode and input that were backed up.
+[[brand.lg.setting]]
+id = "picture.backlight"
+label = "Backlight"
+group = "Brightness"
+kind = "num"
+min = 0
+max = 100
+recipe = "picture"
+key = "backlight"
+[[brand.lg.setting]]
+id = "picture.contrast"
+label = "Contrast"
+group = "Brightness"
+kind = "num"
+min = 0
+max = 100
+recipe = "picture"
+key = "contrast"
+[[brand.lg.setting]]
+id = "picture.brightness"
+label = "Black level (brightness)"
+group = "Brightness"
+kind = "num"
+min = 0
+max = 100
+recipe = "picture"
+key = "brightness"
+[[brand.lg.setting]]
+id = "picture.color"
+label = "Colour"
+group = "Colour"
+kind = "num"
+min = 0
+max = 100
+recipe = "picture"
+key = "color"
+[[brand.lg.setting]]
+id = "picture.tint"
+label = "Tint"
+group = "Colour"
+kind = "num"
+min = -50
+max = 50
+recipe = "picture"
+key = "tint"
+[[brand.lg.setting]]
+id = "picture.sharpness"
+label = "Sharpness"
+group = "Detail"
+kind = "num"
+min = 0
+max = 50
+recipe = "picture"
+key = "sharpness"
+[[brand.lg.setting]]
+id = "picture.pictureMode"
+label = "Picture mode"
+group = "Picture mode"
+kind = "enum"
+values = ["cinema", "expert1", "expert2", "filmMaker", "game", "normal"]
+recipe = "mode"
+key = "pictureMode"
+[[brand.lg.setting]]
+id = "picture.colorGamut"
+label = "Colour range"
+group = "Colour"
+kind = "enum"
+values = ["auto", "extended", "wide", "srgb", "native"]
+recipe = "picture"
+key = "colorGamut"
+[[brand.lg.setting]]
+id = "picture.gamma"
+label = "Gamma"
+group = "Brightness"
+kind = "enum"
+values = ["low", "medium", "high1", "high2"]
+recipe = "picture"
+key = "gamma"
+[[brand.lg.setting]]
+id = "picture.whiteBalanceMethod"
+label = "White balance type"
+group = "White balance"
+kind = "enum"
+values = ["2", "10", "22"]
+recipe = "picture"
+key = "whiteBalanceMethod"
+# The 2-point white balance: what the live meter's arrows say to change. Ranges are the menu's (unverified on the TV).
+[[brand.lg.setting]]
+id = "picture.whiteBalanceRedGain"
+label = "White balance: red, bright end"
+group = "White balance"
+kind = "num"
+min = -50
+max = 50
+unverified = true
+recipe = "picture"
+key = "whiteBalanceRedGain"
+[[brand.lg.setting]]
+id = "picture.whiteBalanceGreenGain"
+label = "White balance: green, bright end"
+group = "White balance"
+kind = "num"
+min = -50
+max = 50
+unverified = true
+recipe = "picture"
+key = "whiteBalanceGreenGain"
+[[brand.lg.setting]]
+id = "picture.whiteBalanceBlueGain"
+label = "White balance: blue, bright end"
+group = "White balance"
+kind = "num"
+min = -50
+max = 50
+unverified = true
+recipe = "picture"
+key = "whiteBalanceBlueGain"
+[[brand.lg.setting]]
+id = "picture.whiteBalanceRedOffset"
+label = "White balance: red, dark end"
+group = "White balance"
+kind = "num"
+min = -50
+max = 50
+unverified = true
+recipe = "picture"
+key = "whiteBalanceRedOffset"
+[[brand.lg.setting]]
+id = "picture.whiteBalanceGreenOffset"
+label = "White balance: green, dark end"
+group = "White balance"
+kind = "num"
+min = -50
+max = 50
+unverified = true
+recipe = "picture"
+key = "whiteBalanceGreenOffset"
+[[brand.lg.setting]]
+id = "picture.whiteBalanceBlueOffset"
+label = "White balance: blue, dark end"
+group = "White balance"
+kind = "num"
+min = -50
+max = 50
+unverified = true
+recipe = "picture"
+key = "whiteBalanceBlueOffset"
+# Processing that must be off while measuring: read for the backup, switched off by the plan.
+[[brand.lg.setting]]
+id = "picture.dynamicContrast"
+label = "Dynamic contrast"
+group = "Processing"
+kind = "enum"
+values = ["off", "low", "medium", "high"]
+recipe = "picture"
+key = "dynamicContrast"
+[[brand.lg.setting]]
+id = "picture.energySaving"
+label = "Energy saving"
+group = "Processing"
+kind = "enum"
+values = ["off", "min", "med", "max", "auto", "screenOff"]
+recipe = "picture"
+key = "energySaving"
+[[brand.lg.setting]]
+id = "picture.ambientLightCompensation"
+label = "Light sensor"
+group = "Processing"
+kind = "enum"
+values = ["off", "on"]
+recipe = "picture"
+key = "ambientLightCompensation"
+[[brand.lg.setting]]
+id = "picture.noiseReduction"
+label = "Noise reduction"
+group = "Processing"
+kind = "enum"
+values = ["off", "low", "medium", "high", "auto"]
+recipe = "picture"
+key = "noiseReduction"
+[[brand.lg.setting]]
+id = "picture.superResolution"
+label = "Sharpness booster"
+group = "Processing"
+kind = "enum"
+values = ["off", "low", "medium", "high"]
+recipe = "picture"
+key = "superResolution"
+# Low-latency keys (category "other"). LG's own page: ALLM must be off while the picture is adjusted.
+[[brand.lg.setting]]
+id = "other.inputOptimization"
+label = "Prevent input delay"
+group = "Game"
+kind = "enum"
+values = ["auto", "on", "standard", "boost"]
+recipe = "other"
+key = "inputOptimization"
+[[brand.lg.setting]]
+id = "other.gameOptimization"
+label = "Game optimiser (variable refresh)"
+group = "Game"
+kind = "enum"
+values = ["off", "on"]
+recipe = "other"
+key = "gameOptimization"
+# Kept in the backup only (no write): the full white-balance lists.
+[[brand.lg.setting]]
+id = "picture.whiteBalanceRed"
+label = "White balance list: red"
+group = "White balance"
+kind = "list"
+recipe = "picture"
+key = "whiteBalanceRed"
+[[brand.lg.setting]]
+id = "picture.whiteBalanceGreen"
+label = "White balance list: green"
+group = "White balance"
+kind = "list"
+recipe = "picture"
+key = "whiteBalanceGreen"
+[[brand.lg.setting]]
+id = "picture.whiteBalanceBlue"
+label = "White balance list: blue"
+group = "White balance"
+kind = "list"
+recipe = "picture"
+key = "whiteBalanceBlue"
+[[brand.lg.setting]]
+id = "itpg.enable"
+label = "Test patterns on the TV"
+group = "Patterns"
+kind = "switch"
+shadow = true
+recipe = "itpg_enable"
+key = "enable"
+[[brand.lg.setting]]
+id = "itpg.grey"
+label = "Pattern grey level"
+group = "Patterns"
+kind = "num"
+min = 0
+max = 1023
+shadow = true
+recipe = "itpg_grey"
+key = "grey"
+
+[[brand.lg.cleanup]]
+id = "lg_patterns_off"
+how = "machine"
+text = "tv_lg_cleanup_patterns"
+set = { key = "lg:itpg.enable", value = "off" }
+only_if = "patterns_used"
+[[brand.lg.cleanup]]
+id = "lg_pairing"
+how = "guided"
+text = "tv_lg_cleanup_pairing"
+check = "tv_lg_cleanup_pairing_check"
+[[brand.lg.cleanup]]
+id = "lg_devmode"
+how = "guided"
+text = "tv_lg_cleanup_devmode"
+check = "tv_lg_cleanup_devmode_check"
+only_if = "devmode_used"
+
+# ----- Sony BRAVIA ------------------------------------------------------------------------------------------------------
+[brand.sony]
+name = "Sony"
+library_brand = ["sony"]
+protocol = "rest"
+port_plain = 80
+base = "/sony/"
+header_psk = "X-Auth-PSK"
+needs = ["tv_sony_needs_psk", "tv_sony_needs_ip"]
+read_back_delay_ms = 300
+read_back_tries = 3
+adb_port = 5555
+
+# The patch app for SDR patterns is installed over ADB for the length of the session and removed at the end. Only this
+# package is ever installed, started, stopped or removed.
+[brand.sony.app]
+package = "com.monitorcalibrator.patches"
+activity = "com.monitorcalibrator.patches/.PatchActivity"
+apk = "tv/apps/sony/patches.apk"
+build = "tv_sony_apk_build"
+
+[brand.sony.recipe.v10]
+read = { call = "rest", service = "video", method = "getPictureQualitySettings", version = "1.0", params = '[{"target":"<key>"}]', pick = "result.0.0.currentValue" }
+write = { call = "rest", service = "video", method = "setPictureQualitySettings", version = "1.0", params = '[{"settings":[{"target":"<key>","value":"<text>"}]}]' }
+# One target per request (Sony: several together can fail under some HDMI signal conditions).
+[brand.sony.recipe.v11]
+read = { call = "rest", service = "video", method = "getPictureQualitySettings", version = "1.1", params = '[{"target":"<key>"}]', pick = "result.0.0.currentValue" }
+write = { call = "rest", service = "video", method = "setPictureQualitySettings", version = "1.1", params = '[{"settings":[{"target":"<key>","value":"<text>"}]}]' }
+# The app on the TV over ADB (this package only). Not readable: the state is what was last sent.
+[brand.sony.recipe.adb_app]
+write = { call = "adb", on = ["install", "-r", "<apk>"], on_then = ["shell", "am", "start", "-n", "<activity>"], off = ["shell", "am", "force-stop", "<package>"], off_then = ["uninstall", "<package>"] }
+
+# The ADB link itself (connect, disconnect). Closing it at the end of a session is a checked change like any other.
+[brand.sony.recipe.adb_link]
+write = { call = "adb", on = ["connect"], off = ["disconnect"] }
+
+[[brand.sony.info]]
+id = "system"
+label = "TV and software"
+call = "rest"
+service = "system"
+method = "getSystemInformation"
+version = "1.0"
+params = "[]"
+[[brand.sony.info]]
+id = "api"
+label = "What the TV supports"
+call = "rest"
+service = "guide"
+method = "getSupportedApiInfo"
+version = "1.0"
+params = '[{"services":["video","system","avContent"]}]'
+[[brand.sony.info]]
+id = "inputs"
+label = "Inputs and signals"
+call = "rest"
+service = "avContent"
+method = "getCurrentExternalInputsStatus"
+version = "1.1"
+params = "[]"
+[[brand.sony.info]]
+id = "picture_all"
+label = "All picture settings"
+call = "rest"
+service = "video"
+method = "getPictureQualitySettings"
+version = "1.0"
+params = '[{"target":""}]'
+
+[[brand.sony.context]]
+id = "mode"
+read = { call = "rest", service = "video", method = "getPictureQualitySettings", version = "1.0", params = '[{"target":"pictureMode"}]', pick = "result.0.0.currentValue" }
+
+[[brand.sony.setting]]
+id = "video.pictureMode"
+label = "Picture mode"
+group = "Picture mode"
+kind = "enum"
+values = ["cinema", "game", "graphics", "customForPro1", "customForPro2", "professional", "imax"]
+unverified = true
+recipe = "v10"
+key = "pictureMode"
+[[brand.sony.setting]]
+id = "video.brightness"
+label = "Black level (brightness)"
+group = "Brightness"
+kind = "num"
+min = 0
+max = 50
+string = true
+recipe = "v10"
+key = "brightness"
+[[brand.sony.setting]]
+id = "video.contrast"
+label = "Contrast"
+group = "Brightness"
+kind = "num"
+min = 0
+max = 100
+string = true
+recipe = "v10"
+key = "contrast"
+[[brand.sony.setting]]
+id = "video.color"
+label = "Colour"
+group = "Colour"
+kind = "num"
+min = 0
+max = 100
+string = true
+recipe = "v10"
+key = "color"
+[[brand.sony.setting]]
+id = "video.sharpness"
+label = "Sharpness"
+group = "Detail"
+kind = "num"
+min = 0
+max = 100
+string = true
+recipe = "v10"
+key = "sharpness"
+[[brand.sony.setting]]
+id = "video.colorTemperature"
+label = "Colour temperature"
+group = "White balance"
+kind = "enum"
+values = ["warm2", "warm1", "neutral", "cool1", "cool2", "expert1", "expert2"]
+unverified = true
+recipe = "v10"
+key = "colorTemperature"
+[[brand.sony.setting]]
+id = "video.colorSpace"
+label = "Colour range"
+group = "Colour"
+kind = "enum"
+values = ["auto", "bt709", "bt2020", "dcip3", "adobeRGB"]
+unverified = true
+recipe = "v10"
+key = "colorSpace"
+[[brand.sony.setting]]
+id = "video.lightSensor"
+label = "Light sensor"
+group = "Processing"
+kind = "enum"
+values = ["off", "on"]
+recipe = "v10"
+key = "lightSensor"
+[[brand.sony.setting]]
+id = "video.autoPictureMode"
+label = "Automatic picture mode"
+group = "Processing"
+kind = "enum"
+values = ["off", "on"]
+recipe = "v10"
+key = "autoPictureMode"
+# Value lists were not found in Sony's reference: they are read from the TV (candidate) before any write.
+[[brand.sony.setting]]
+id = "video.hdmiSignalFormat"
+label = "HDMI signal format"
+group = "HDMI"
+kind = "enum"
+values = ["standard", "enhanced"]
+unverified = true
+recipe = "v11"
+key = "hdmiSignalFormat"
+[[brand.sony.setting]]
+id = "video.hdmiSignalFormatVrr"
+label = "Variable refresh over HDMI"
+group = "HDMI"
+kind = "enum"
+values = ["off", "on"]
+unverified = true
+recipe = "v11"
+key = "hdmiSignalFormatVrr"
+[[brand.sony.setting]]
+id = "adb.patchapp"
+label = "Pattern app on the TV"
+group = "Patterns"
+kind = "switch"
+shadow = true
+recipe = "adb_app"
+key = "patchapp"
+
+[[brand.sony.setting]]
+id = "adb.link"
+label = "ADB link to the TV"
+group = "Patterns"
+kind = "switch"
+shadow = true
+shadow_on = true
+recipe = "adb_link"
+key = "link"
+
+[[brand.sony.cleanup]]
+id = "sony_patch_app"
+how = "machine"
+text = "tv_sony_cleanup_app"
+set = { key = "sony:adb.patchapp", value = "off" }
+only_if = "app_installed"
+[[brand.sony.cleanup]]
+id = "sony_adb_disconnect"
+how = "machine"
+text = "tv_sony_cleanup_disconnect"
+set = { key = "sony:adb.link", value = "off" }
+only_if = "adb_used"
+[[brand.sony.cleanup]]
+id = "sony_adb_keys"
+how = "guided"
+text = "tv_sony_cleanup_adbkeys"
+check = "tv_sony_cleanup_adbkeys_check"
+only_if = "adb_used"
+[[brand.sony.cleanup]]
+id = "sony_psk"
+how = "guided"
+text = "tv_sony_cleanup_psk"
+check = "tv_sony_cleanup_psk_check"
+[[brand.sony.cleanup]]
+id = "sony_calman_app"
+how = "guided"
+text = "tv_sony_cleanup_calman"
+check = "tv_sony_cleanup_calman_check"
+only_if = "calman_used"
+
+# ----- Samsung Tizen -----------------------------------------------------------------------------------------------------
+[brand.samsung]
+name = "Samsung"
+library_brand = ["samsung"]
+protocol = "rpc"
+# IP Control: HTTPS POST of JSON-RPC 2.0, 1516 on 2020 and newer sets, 1515 on 2019 and older. The TV's own certificate
+# is pinned on first use. The token comes from createAccessToken (an on-screen Allow).
+port_tls = 1516
+port_old = 1515
+needs = ["tv_samsung_needs_remote", "tv_samsung_needs_allow", "tv_samsung_needs_notart"]
+read_back_delay_ms = 300
+read_back_tries = 3
+
+# The signed web app that draws patches. The program only writes its source; signing is done with the owner's Tizen tools.
+[brand.samsung.app]
+folder = "tv/apps/patch-web"
+package = "MCPatches"
+build = "tv_samsung_wgt_build"
+
+# A slider: get with no parameters, set with {"<key>": n}.
+[brand.samsung.recipe.slider]
+read = { call = "rpc", method = "<key>Control", params = "{}", pick = "result.<key>" }
+write = { call = "rpc", method = "<key>Control", params = '{"<key>":<value>}' }
+
+[[brand.samsung.info]]
+id = "states"
+label = "TV state"
+call = "rpc"
+method = "getTVStates"
+params = "{}"
+[[brand.samsung.info]]
+id = "video"
+label = "Picture sliders"
+call = "rpc"
+method = "getVideoStates"
+params = "{}"
+
+[[brand.samsung.context]]
+id = "mode"
+read = { call = "rpc", method = "getTVStates", params = "{}", pick = "result.pictureMode" }
+
+# A write is refused by the TV in Dynamic mode and in Art Mode.
+[[brand.samsung.setting]]
+id = "picture.pictureMode"
+label = "Picture mode"
+group = "Picture mode"
+kind = "enum"
+values = ["Standard", "Movie", "FilmmakerMode", "Eco"]
+recipe = "slider"
+key = "pictureMode"
+[[brand.samsung.setting]]
+id = "picture.contrast"
+label = "Contrast"
+group = "Brightness"
+kind = "num"
+min = 0
+max = 50
+recipe = "slider"
+key = "contrast"
+[[brand.samsung.setting]]
+id = "picture.brightness"
+label = "Black level (brightness)"
+group = "Brightness"
+kind = "num"
+min = -5
+max = 5
+recipe = "slider"
+key = "brightness"
+[[brand.samsung.setting]]
+id = "picture.sharpness"
+label = "Sharpness"
+group = "Detail"
+kind = "num"
+min = 0
+max = 20
+recipe = "slider"
+key = "sharpness"
+[[brand.samsung.setting]]
+id = "picture.color"
+label = "Colour"
+group = "Colour"
+kind = "num"
+min = 0
+max = 50
+recipe = "slider"
+key = "color"
+[[brand.samsung.setting]]
+id = "picture.tint"
+label = "Tint"
+group = "Colour"
+kind = "num"
+min = -15
+max = 15
+recipe = "slider"
+key = "tint"
+
+# White balance, gamma, Game mode and Input Signal Plus have no setter on a consumer set (Method not found on a 2024
+# Frame): they are guided menu steps, never sent, and the backup lists them as "set by the person".
+[[brand.samsung.guided]]
+id = "white_balance"
+label = "White balance (2 and 20 point)"
+text = "tv_samsung_guided_wb"
+[[brand.samsung.guided]]
+id = "gamma"
+label = "Gamma"
+text = "tv_samsung_guided_gamma"
+[[brand.samsung.guided]]
+id = "game_mode"
+label = "Game mode"
+text = "tv_samsung_guided_game"
+[[brand.samsung.guided]]
+id = "input_signal_plus"
+label = "Input Signal Plus"
+text = "tv_samsung_guided_isp"
+
+[[brand.samsung.cleanup]]
+id = "samsung_devmode"
+how = "guided"
+text = "tv_samsung_cleanup_devmode"
+check = "tv_samsung_cleanup_devmode_check"
+only_if = "devmode_used"
+[[brand.samsung.cleanup]]
+id = "samsung_ipremote"
+how = "guided"
+text = "tv_samsung_cleanup_ipremote"
+check = "tv_samsung_cleanup_ipremote_check"
+[[brand.samsung.cleanup]]
+id = "samsung_app"
+how = "guided"
+text = "tv_samsung_cleanup_app"
+check = "tv_samsung_cleanup_app_check"
+only_if = "app_installed"

@@ -1,0 +1,19 @@
+brand = "Dell"
+model = "Dell S2725QS"
+aliases = ["S2725QS", "Dell S 27 4K Monitor"]
+# edid: PnP "DEL"; product code not found
+panel = "LGD-LM270WR3-SSH1"
+size_in = 27
+resolution = "3840x2160"
+max_hz = 120
+year = 2025
+srgb_mode = "Not found; budget S-series, 99% sRGB claimed. Check OSD preset list on hardware."
+modes_locking_colour = []
+measure_off = [
+  { feature = "ComfortView / low blue light", osd_path = "OSD (path not verified)" },
+  { feature = "Response time Extreme", osd_path = "OSD > Display > Response Time" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "LG Display IPS 1500:1 per displayspecifications. Same retail family as S2725QC but a different panel maker: the two are not interchangeable for corrections."
+sources = ["https://www.displayspecifications.com/en/comparison/538c304be3"]

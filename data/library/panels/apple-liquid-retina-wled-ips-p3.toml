@@ -1,0 +1,18 @@
+maker = "not published in sources read"
+part_numbers = []
+tech = "IPS"
+backlight = "WLED"   # PFS-phosphor-type P3 white LED (DisplayCAL 'LCD PFS Phosphor WLED IPS, 99% P3')
+gamut = "~P3 (97.5 to 98.7 percent measured)"
+native_contrast = "about 1200:1 to 1600:1"
+ccss_notes = "WLED (PFS P3). Exact: DisplayCAL DB 'Apple Built-in Retina Display': 'CCSS MacBook Air M5 14-2026 (ColorMunki Photo) kolerby' (2026-09-15), 'CCSS MBA 13\" 2025 M4, Built-in Retina Display (ColorMunki)' (2026-05-18). Generic fallback 'LCD PFS Phosphor WLED IPS, 99% P3 (MacBook Pro Retina 2016)'. URL https://colorimetercorrections.displaycal.net/?display=*&get=1&html=1&technology=LCD&type=ccss"
+traps = ["Factory white reads about 7000K with True Tone off", "Same correction family also fits iMac 24"]
+used_in = ["Apple MacBook Air 13/15 Liquid Retina (M2 to M5)"]
+sources = [
+  "https://www.notebookcheck.net/Apple-MacBook-Air-15-M5-Review-Very-powerful-fanless-and-without-competition.1244905.0.html",
+  "https://photographylife.com/how-to-calibrate-apple-mac-monitor",
+]
+ccss = "PFS_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Apple Built-in Retina Display (i1 Pro 2)'."
+ccss_family = "PFS_Phosphor"
+ccss_files = ["ccss/apple-built-in-retina.ccss"]
+ccss_sources = ["apple-built-in-retina: https://colorimetercorrections.displaycal.net/hash/6c02cc633dbfaa2e827006121b37f518/Apple%20Built-in%20Retina%20Display%20%28i1%20Pro%202%29.ccss"]
+models = ["apple/macbook-air-13-15-m2-m5"]

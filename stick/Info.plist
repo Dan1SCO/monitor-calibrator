@@ -20,6 +20,8 @@
 	<string>11.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Monitor Calibrator reads one picture from a USB capture device when you ask it to check what a console or streamer sends. It never records.</string>
 	<key>NSRemovableVolumesUsageDescription</key>
 	<string>Monitor Calibrator keeps its colour tools and results on the stick.</string>
 </dict>

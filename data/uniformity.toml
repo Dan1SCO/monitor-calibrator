@@ -1,0 +1,30 @@
+# The evenness check: white and 50% grey measured at points of a grid, each compared with the centre. The colorimeter is
+# moved by hand to each point and the program draws the patch under it. Limits follow ISO 12646 style practice: a point is
+# good when its luminance is within 10% of the centre and its colour within 0.004 du'v'.
+levels = [100, 50]
+# Patch size (Argyll -P scale, 1.0 is about a tenth of the screen).
+patch_scale = 1.5
+# How far from the centre the outer points are, as a share of the way to the edge (0.8 keeps clear of the bezel).
+reach = 0.8
+default_grid = "3x3"
+
+[grid."3x3"]
+size = 3
+minutes = 4
+
+[grid."5x5"]
+size = 5
+minutes = 10
+
+[limits]
+good_lum_pct = 10.0
+good_duv = 0.004
+# Beyond these a point is poor; between good and these it is fair.
+fair_lum_pct = 15.0
+fair_duv = 0.008
+
+[score]
+# The evenness score (0 to 1) fed to "best screen wins": 1 - worst error / worst, for luminance and for du'v'; the lower
+# of the two.
+worst_lum_pct = 30.0
+worst_duv = 0.016

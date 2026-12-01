@@ -1,0 +1,84 @@
+# Every extra, in one list. None of them is needed to calibrate a screen: the main path is the welcome screen's
+# "Calibrate" button. Read by src/app/extras_screen.rs, which draws the Extras screen (scope "start") and the card on a
+# finished screen (scope "screen") from it. `label` and `desc` are keys in data/ui/en.toml. `when` is a named condition
+# the program evaluates (default: always): has_screens, has_report, can_compare, apple, hdr_possible, has_profile.
+# The action is named by `id` in the program.
+
+[[extra]]
+id = "check_setup"
+scope = "start"
+label = "btn_check_setup"
+desc = "extra_check_setup_desc"
+when = "has_screens"
+
+[[extra]]
+id = "day_night"
+scope = "start"
+label = "btn_day_night"
+desc = "extra_day_night_desc"
+when = "has_screens"
+
+[[extra]]
+id = "signal_check"
+scope = "start"
+label = "btn_signal_check"
+desc = "extra_signal_check_desc"
+
+[[extra]]
+id = "television"
+scope = "start"
+label = "btn_television"
+desc = "extra_television_desc"
+
+[[extra]]
+id = "past_report"
+scope = "start"
+label = "btn_open_past_report"
+desc = "extra_past_report_desc"
+when = "has_report"
+
+[[extra]]
+id = "fine_tune"
+scope = "screen"
+label = "btn_fine_tune"
+desc = "extra_fine_tune_desc"
+
+[[extra]]
+id = "evenness"
+scope = "screen"
+label = "btn_check_even"
+desc = "extra_evenness_desc"
+
+[[extra]]
+id = "save_reference"
+scope = "screen"
+label = "btn_save_reference"
+desc = "extra_save_reference_desc"
+
+[[extra]]
+id = "compare"
+scope = "screen"
+label = "btn_compare"
+desc = "extra_compare_desc"
+when = "can_compare"
+
+[[extra]]
+id = "apple_fine_tune"
+scope = "screen"
+label = "btn_apple_fine_tune"
+desc = "extra_apple_desc"
+when = "apple"
+
+[[extra]]
+id = "hdr"
+scope = "screen"
+label = "btn_hdr"
+desc = "extra_hdr_desc"
+when = "hdr_possible"
+
+[[extra]]
+id = "lut"
+scope = "screen"
+label = "btn_lut"
+desc = "extra_lut_desc"
+when = "has_profile"

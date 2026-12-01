@@ -1,0 +1,32 @@
+brand = "MSI"
+model = "MPG 341CQPX QD-OLED"
+aliases = ["MPG 341CQPX", "MAG 341CQP QD-OLED (175 Hz predecessor, same code 3DD0)", "MAG 341CQPDE QD-OLED", "MAG 341C OLED (EDID name)"]
+# EDID product = 3DD0 (decimal 15824) from the MPG 341CQPX guide. linuxhw MSI3DD0 sample is named 'MAG 341C OLED', 48-175 Hz, made 2023 wk29: the 175 Hz MAG 341CQP shares this code with the 240 Hz MPG 341CQPX, so a 240 Hz unit is told apart by its mode list, not by id.
+edid = [{ pnp = "MSI", product = "0x3DD0" }]
+panel = "samsung-qdoled-gen2-34-uwqhd-240"
+size_in = 34.18
+resolution = "3440x1440"
+max_hz = 240
+year = 2024
+srgb_mode = "OSD > Professional > Pro Mode > sRGB. Also Adobe RGB and DCI-P3 presets. Default is User with native gamut (oversaturated for SDR)."
+modes_locking_colour = ["sRGB", "Adobe RGB", "DCI-P3", "Anti-Blue", "Movie", "Office", "Eco", "Premium Color"]
+measure_off = [
+  { feature = "HDR (ABL is only active in HDR; greys out colour modes)", osd_path = "Windows HDR off" },
+  { feature = "MSI OLED Care Static Screen Detection", osd_path = "Settings > MSI OLED Care = OFF" },
+  { feature = "MSI OLED Care Pixel Shift", osd_path = "Settings > MSI OLED Care > Pixel Shift = OFF" },
+  { feature = "Panel Protect cycle", osd_path = "Settings > MSI OLED Care > Panel Protect" },
+  { feature = "Night Vision AI / AI Vision", osd_path = "Gaming > AI Vision = OFF" },
+  { feature = "Anti-Blue / Low Blue Light", osd_path = "Professional > Pro Mode: avoid Anti-Blue" },
+]
+ddc = "DDC/CI present; Gaming Intelligence drives presets. In User mode the Customization colour-temp preset starts at R/G/B 50 (about 80 nits), set to 100 for ~255 nits and tune per DisplayNinja (R98 G100 B97 reached 6490 K on their unit). sRGB / P3 / Adobe lock colour temperature. No Uniform Brightness toggle: SDR is simply capped near 255 nits. Gamma is flat 2.2, no gamma menu."
+factory_calibrated = true
+notes = "DisplayNinja measured User mode dE 3.22 avg (native gamut) and sRGB mode dE 0.76 avg, gamma 2.14 avg, 6429 K. Triangular sub-pixel layout (2nd gen). ICC from MSI's product page and from DisplayNinja exist."
+sources = [
+  "https://www.displayninja.com/msi-mpg-341cqpx-review/",
+  "https://www.club386.com/msi-mpg-341cqpx-qd-oled-review/",
+  "https://www.rtings.com/monitor/reviews/msi/mpg-341cqpx-qd-oled",
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MPG_341CQPX_QD-OLEDv1.1_SChinese.pdf",
+  "https://www.manua.ls/msi/mag-341cqpde-qd-oled/manual",
+  "https://github.com/linuxhw/EDID/tree/master/Digital/MSI/MSI3DD0",
+  "https://tftcentral.co.uk/articles/gen-4-samsung-qd-oled-2025-panels-and-improvements",
+]

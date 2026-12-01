@@ -1,0 +1,15 @@
+# Apple's own Fine-Tune Calibration: you type the screen's measured white (x, y and luminance) into System Settings and
+# macOS corrects the screen's preset. No profile is involved. The kit only shows the numbers to type.
+
+# Who has it (Apple: "Pro Display XDR, Studio Display XDR, Studio Display, the 14-inch MacBook Pro (2021 or later) or the
+# 16-inch MacBook Pro (2021 or later)"; a MacBook Air has no preset menu and no Fine-Tune). A built-in screen is told by
+# the computer's name ("MacBook Pro Apple M4 Max"), an external one by its own name.
+# https://support.apple.com/guide/mac-help/fine-tune-calibration-pro-display-calibrator-mchlee9c1884/mac
+[fine_tune]
+models = ["MacBook Pro", "Studio Display", "Pro Display XDR"]
+not_models = ["MacBook Air"]
+# A MacBook Pro older than 2021 is Intel with no Apple chip in its name.
+needs_apple_chip = true
+# Digits shown: x and y to 4 places, luminance to 1.
+xy_places = 4
+nits_places = 1

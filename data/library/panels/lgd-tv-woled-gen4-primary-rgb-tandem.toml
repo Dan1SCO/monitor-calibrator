@@ -1,0 +1,30 @@
+# LG Display WOLED TV panel, 4th generation (Primary RGB Tandem, 4 stacks: 2 blue, 1 red, 1 green) and its 2026 revision (Tandem WOLED 2.0). LG G5, M5 (UNVERIFIED), G6, W6, C6H; Philips OLED910/950/911/951; Panasonic Z95B (Z95C Japan)
+maker = "LG Display"
+part_numbers = ["module numbers not found"]
+tech = "WOLED (WRGB, Primary RGB Tandem four-layer emitter, independent red and green layers replace the yellow-green one)"
+backlight = "OLED"
+gamut = "wider than earlier WOLED: Philips OLED910 measured 98 percent DCI-P3 xy and 79 percent BT.2020 xy (https://www.avforums.com/reviews/philips-oled-910-65oled910-oled-tv-review.23064/)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED, but this is a different emitter spectrum from gens 1-3 (red and green are now independent layers: https://news.lgdisplay.com/en/2025/02/lg-displays-4th-generation-oled-first-display-to-feature-three-primary-colors-of-light-independently/). Use the G5 entries (DisplayCAL has 'LG OLED77G5PCA (i1 Pro 3)' and 'LG 55G5RLA W-OLED (i1 Pro 2)') and for 2026 'LG C6' (instrument and panel not stated). None downloaded. Do not use C3/C4 files on a tandem panel."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = [
+  "LG OLED77G5PCA (i1 Pro 3): https://colorimetercorrections.displaycal.net/LG%20OLED77G5PCA%20%28i1%20Pro%203%29.ccss?download=1",
+  "LG 55G5RLA W-OLED (i1 Pro 2): https://colorimetercorrections.displaycal.net/LG%2055G5RLA%20W-OLED%20%28i1%20Pro%202%29.ccss?download=1",
+  "LG C6 (details unverified; 2026): https://colorimetercorrections.displaycal.net/LG%20C6.ccss?download=1"
+]
+ccss_notes = "LG Display introduced 4th-generation Primary RGB Tandem in 2025: 4000 nit peak, 33 percent over the 3rd generation (https://news.lgdisplay.com/en/2025/02/lg-displays-4th-generation-oled-first-display-to-feature-three-primary-colors-of-light-independently/). CES 2026: Tandem WOLED / Primary RGB Tandem 2.0 (https://news.lgdisplay.com/en/2026/01/oled-heritage-self-emissive-evolution2nd-4th-generation-oled/). LG G6 and W6 use Primary RGB Tandem 2.0; 2026 C6 uses it only in the 77 and 83 inch C6H, smaller C6 sizes use an EX-class panel (https://www.heise.de/en/news/LG-OLED-TVs-Bright-rich-colors-and-as-wallpaper-for-the-wall-11129969.html and https://www.hdtvtest.co.uk/news/lg-s-2026-oled-t-vs-brighter-ultra-thin-and-a-c6-double-act). Philips OLED910 has the first-gen four-stack (https://www.avforums.com/reviews/philips-oled-910-65oled910-oled-tv-review.23064/); OLED911/951 get the 2.0 panel (https://www.hdtvtest.co.uk/news/philips-launches-2026-oled-t-vs-alongside-its-first-rgb-led-model). Panasonic Z95B has the four-layer panel (https://www.panasonic.com/uk/corporate/news/articles/brighter-rooms-bigger-screens-smarter-choice-panasonic-launches-its-2026-european-tv-line-up-led-by-flagship-oled-and-advanced-mini-led.html). Whether LG M5 uses this panel: UNVERIFIED. LG G5 Filmmaker Mode can ship with a blue-cold white balance and wrong HDR luminance in one reviewer unit (https://www.choose.tv/us/tv/compare/lg-oled-g5-vs-lg-oled-b5_AER-55,AFG-55): measure, do not assume factory accuracy."
+traps = [
+  "Highest peak and fullscreen output of any WOLED: ABL curve differs from older panels, fix the window at 10 percent and do not compare with older-gen numbers",
+  "Dynamic Tone Mapping, Peak Brightness and Brightness Booster change HDR luminance by scene: lock them off or fixed for measurement",
+  "Philips and Panasonic add their own processing (Ambient Intelligence, Intelligent Sensing): off before measuring"
+]
+used_in = ["LG OLED G5, M5 (UNVERIFIED), G6, W6, C6H", "Philips OLED910, OLED950, OLED911, OLED951", "Panasonic Z95B, Z95C (Japan)"]
+models = ["lg-tv/oled-g5-m5", "lg-tv/oled-g6-w6-c6h-2026", "philips-tv/oled-910-950", "philips-tv/oled-911-951-811-761-2026", "panasonic-tv/oled-z95b-z90b-z85c"]
+sources = [
+  "https://news.lgdisplay.com/en/2025/02/lg-displays-4th-generation-oled-first-display-to-feature-three-primary-colors-of-light-independently/",
+  "https://news.lgdisplay.com/en/2026/01/oled-heritage-self-emissive-evolution2nd-4th-generation-oled/",
+  "https://www.heise.de/en/news/LG-OLED-TVs-Bright-rich-colors-and-as-wallpaper-for-the-wall-11129969.html",
+  "https://www.avforums.com/reviews/philips-oled-910-65oled910-oled-tv-review.23064/",
+  "https://colorimetercorrections.displaycal.net/"
+]

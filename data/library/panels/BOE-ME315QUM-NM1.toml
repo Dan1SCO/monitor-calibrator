@@ -1,0 +1,15 @@
+maker = "BOE"
+part_numbers = ["ME315QUM-NM1"]
+tech = "mini-LED IPS"
+backlight = "mini-LED (1152 zones, 4608 LEDs, BenQ alpha-MLED)"
+gamut = "~P3 (99% DCI-P3, 99% Adobe RGB claimed)"
+native_contrast = "1000:1"
+ccss_notes = "QD-LED / mini-LED with QD film is the likely family; no exact entry verified"
+traps = ["Local dimming zones affect SDR gamma and black level: turn off for measurement"]
+used_in = ["BenQ MOBIUZ EX321UX"]
+sources = ["https://www.displayspecifications.com/en/comparison/95a7342333"]
+ccss = "QD-LED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'BenQ EX321UX (ColorMunki)'."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/benq-ex321ux.ccss"]
+ccss_sources = ["benq-ex321ux: https://colorimetercorrections.displaycal.net/hash/d4bfccdf755bb7e262e85ef23b0f37ca/BenQ%20EX321UX%20%28ColorMunki%29.ccss"]
+models = ["benq/mobiuz-ex321ux"]

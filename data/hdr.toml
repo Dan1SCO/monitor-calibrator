@@ -1,0 +1,75 @@
+# HDR extra: what is measured, how it is judged, what is written, and the helper for game consoles. Every number is here;
+# the code (hdr.rs, mhc2.rs) only reads it. The patch window draws PQ (SMPTE ST 2084) signal values, so a "code" below is
+# a PQ signal from 0 to 1 and 1.0 is the brightest the signal can ask for (10 000 cd/m2). The screen shows what it can.
+
+[meter]
+# What the colorimeter can read. Above this it clips or reads wrong, so the result carries a warning.
+# Argyll's own notes on the i1 Display Pro give no firm top; the owner's figure of about 1000 cd/m2 is used.
+default_max_nits = 1000
+# The darkest it reads reliably. A black patch below this is "below the colorimeter's limit", not a number.
+min_reliable_nits = 0.2
+# A patch whose short side (mm, from the screen's EDID size) is below this is about the sensor's size and reads low.
+# A first guess for the colorimeter's view; the 1 % window of a 27 inch screen is about 34 mm.
+min_patch_mm = 20
+
+[measure]
+# Window sizes, as the share of the screen's area that is lit (the rest of the screen is black): 1, 2, 10, 25, 50, 100 %.
+sizes_pct = [1, 2, 10, 25, 50, 100]
+# The window whose peak is taken as the screen's peak luminance. VESA DisplayHDR also judges peak on a 10 % window.
+peak_window_pct = 10
+# The window that counts as full frame (the whole screen lit).
+full_frame_pct = 100
+# Milliseconds to wait after a patch appears before reading (the screen's brightness limiter settles), and the black
+# rest between patches (so a bright patch does not heat or dim the next one).
+settle_ms = 1500
+rest_ms = 2500
+# PQ tracking: the window and the signal steps (shares of the PQ signal, 0 to 1).
+tracking_window_pct = 10
+tracking_steps = [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.0]
+# Primaries: red, green and blue at this brightness (cd/m2) on this window, drawn in Rec. 2020 so the screen shows its
+# own primaries (a Rec. 2020 red is outside every screen's range and is shown as the screen's red).
+primary_window_pct = 10
+primary_nits = 100
+# The signal that asks for "as bright as it goes" (peak and full-frame windows).
+peak_code = 1.0
+
+[judge]
+# A step tracks the PQ curve when the screen's reading is within this many percent of the target.
+track_tolerance_pct = 10
+# The curve has clipped once a higher signal gives less than this much more light (percent) than the step before it.
+clip_rise_pct = 3
+# Steps darker than this (cd/m2) are not judged: the colorimeter's own noise is as large as they are.
+track_from_nits = 0.5
+
+[profile]
+# The word in the file and profile name: "<Name> · HDR · <date>".
+target_word = "HDR"
+# The ST.2086 minimum written when the black patch is below the colorimeter's limit (a true-black screen).
+min_nits_when_unreadable = 0.001
+# The profile's description of what the numbers are, written into the profile.
+copyright = "Made by Monitor Calibrator from readings of this screen"
+
+# Game console helper. fields name the measured numbers a console asks for. Nothing is invented: a console that asks
+# for numbers gets them from the readings; one that is set by eye gets the method and the readings to compare with.
+[[console]]
+id = "xbox"
+label_key = "hdr_console_xbox"
+steps_key = "hdr_console_xbox_steps"
+# The Xbox "HDR Game Calibration" app asks for the screen's lowest, highest and full-screen brightness in cd/m2.
+# Source: the app's own screens (from memory of using it; not yet checked against a Microsoft page).
+fields = [
+  { label_key = "hdr_f_min", source = "min_nits", digits = 3 },
+  { label_key = "hdr_f_peak", source = "peak_nits", digits = 0 },
+  { label_key = "hdr_f_full", source = "full_frame_nits", digits = 0 },
+]
+
+[[console]]
+id = "ps5"
+label_key = "hdr_console_ps5"
+steps_key = "hdr_console_ps5_steps"
+# The PS5 "Adjust HDR" screens are set by eye (a slider until a symbol just disappears) and take no numbers. Sony
+# publishes no number for the slider positions, so none is given: the readings are shown to compare with.
+fields = [
+  { label_key = "hdr_f_peak", source = "peak_nits", digits = 0 },
+  { label_key = "hdr_f_full", source = "full_frame_nits", digits = 0 },
+]

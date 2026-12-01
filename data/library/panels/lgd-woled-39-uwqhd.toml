@@ -1,0 +1,15 @@
+# 39 inch 3440x1440 240 Hz WOLED (LG 39GS95QE)
+maker = "LG Display"
+part_numbers = ["part not found"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3 (about 98% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'LG 39GS95QE-B Reader (i1 Pro 2)'."
+ccss_family = "WOLED"
+ccss_files = ["ccss/lg-39gs95qe.ccss"]
+ccss_sources = ["lg-39gs95qe: https://colorimetercorrections.displaycal.net/hash/b71e7d1ff3a8c68f8c9435c810838afe/LG%2039GS95QE-B%20Reader%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: use fixed small patches", "dual-mode 21:9/32:9-style resolution switch resets nothing on colour but re-test after a mode change"]
+used_in = ["LG UltraGear 39GS95QE-B"]
+models = ["lg/39gs95qe"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

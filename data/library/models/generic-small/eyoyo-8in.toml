@@ -1,0 +1,21 @@
+brand = "Eyoyo"
+model = "Eyoyo 7/8 inch mini monitors (EM08S, EM08G, S801H, 7 inch 1280x800)"
+aliases = ["EM08S", "EM08G", "S801H"]
+# edid: not found; multi-input (HDMI/VGA/AV/BNC) boards are CCTV-class scaler boards. Unverified.
+panel = "generic-wled-ips-small"
+size_in = 8
+resolution = "1280x800 (EM08S, 16:10 or 16:9 per listing), 1280x720 (EM08G), 1024x768 (S801H 4:3)"
+max_hz = 60
+# year omitted: not found in any source
+srgb_mode = "none"
+modes_locking_colour = []
+measure_off = [
+  { feature = "Picture presets / dynamic picture, if present", osd_path = "OSD (not verified); remote control included with EM08S" },
+]
+ddc = "UNCONFIRMED and unlikely. CCTV-style boards use an analog-first scaler and remote control OSD; no DDC/CI statement on listings. Probe on hardware."
+factory_calibrated = false
+notes = "Amazon listing (EM08S): IPS, 350 cd/m2 claim, HDMI/VGA/AV/BNC inputs, built-in speakers, remote control. Treat the 350 nits claim as marketing until measured. HDMI is the only input that gives full-range digital RGB; input also may apply overscan on TV-like timings, so use a PC timing at native resolution."
+sources = [
+  "https://www.amazon.com/Eyoyo-1280x720-Resolution-Computer-Raspberry/dp/B08L3HSHQ4",
+  "https://www.eyoyousa.com/c/small-lcd-monitor_0038",
+]

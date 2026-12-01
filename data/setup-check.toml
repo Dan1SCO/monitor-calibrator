@@ -1,0 +1,43 @@
+# "Check my setup": a read-only look, for after the computer was off or woke up, at whether each screen still has its
+# calibration, runs at its best refresh rate and (Windows) has the calibration loader on. Nothing here changes a thing;
+# a fix goes through the safe-change engine on its own button.
+
+# macOS keeps these without a public way to read them, so they stay a reminder with a button to the settings pane.
+mac_reminders = ["true_tone", "night_shift"]
+
+# A Mac's built-in screen is warmed up at least this long before it is measured (Notebookcheck and the DisplayCAL
+# notes: 30 minutes).
+mac_warmup_minutes = 30
+
+# Argyll's `dispwin -d N -V -L` reads the curves now loaded in the screen and compares them with the installed
+# profile's. These are the phrases of its answer (the program reads the text, not the exit code).
+[verify]
+loaded = "IS loaded"
+not_loaded = "NOT loaded"
+# The installed profile has no curves of its own: there is no calibration to be loaded.
+no_curves = "No vcgt tag"
+
+# Apple Silicon chips on which loading a calibration curve (CGSetDisplayTransferByTable, what `dispwin -L` and a
+# profile's vcgt use) reports success and changes nothing. A "loaded" answer from the read-back is then not proof:
+# only a measured grey is. Source: https://developer.apple.com/forums/thread/819331 (macOS 26.3.1 to 27.2.1, still
+# open November 2026). A built-in screen's chip is in the computer's name ("MacBook Pro Apple M5 Max").
+[no_op_bug]
+chips = ["M5 Pro", "M5 Max", "MacBook Neo"]
+source = "https://developer.apple.com/forums/thread/819331"
+
+# macOS only. Read-only commands that tell how the Mac is set up before a measurement. `ok_equals` / `ok_contains` is
+# the good answer; `bad_equals` / `bad_contains` the bad one; anything else is "cannot tell". A command that fails is
+# "cannot tell", never "fine". `missing_means_ok` is for a setting the system only writes once it is changed: no key
+# then means Apple's default (off).
+[[mac_check]]
+id = "power"
+command = ["pmset", "-g", "batt"]
+ok_contains = "AC Power"
+bad_contains = "Battery Power"
+
+[[mac_check]]
+id = "increase_contrast"
+command = ["defaults", "read", "com.apple.universalaccess", "increaseContrast"]
+ok_equals = "0"
+bad_equals = "1"
+missing_means_ok = true

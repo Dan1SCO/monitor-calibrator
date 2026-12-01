@@ -1,0 +1,25 @@
+brand = "MSI"
+model = "MAG 274UPF E2"
+aliases = ["MAG 274UPF", "MAG 274URF-QD", "MAG 274UPDF E16M (AUO M270QAN07.6 per forum list)"]
+# EDID product not found for this SKU; left out.
+panel = "auo-M270QAN07.5"   # was AUO-M270QAN07.x-unverified
+size_in = 27
+resolution = "3840x2160"
+max_hz = 160
+year = 2025
+srgb_mode = "OSD > Professional > Pro Mode > sRGB (MSI standard presets). Not independently measured for this model."
+modes_locking_colour = ["sRGB", "Adobe RGB", "DCI-P3", "Premium Color", "Movie", "Anti-Blue", "Office"]
+measure_off = [
+  { feature = "HDR (DisplayHDR 400, no local dimming)", osd_path = "Windows HDR off" },
+  { feature = "AI Vision / Night Vision", osd_path = "Gaming > AI Vision = OFF" },
+  { feature = "Anti Motion Blur / MPRT strobe", osd_path = "Gaming > Anti Motion Blur = OFF" },
+  { feature = "Low Blue Light", osd_path = "Professional > Low Blue Light = OFF" },
+]
+ddc = "Not verified. Expect standard MSI DDC/CI with gains writable in User mode only. 8-bit + FRC panel."
+factory_calibrated = false
+notes = "Panel guess: a Turkish forum database lists '274URF QD' with AUO M270QAN07.0 (4K 27 inch IPS, labelled 1440p there by mistake), and MAG274UPDF E16M with AUO M270QAN07.6. Treat the exact revision as unconfirmed. Rapid IPS, 133% sRGB / 98% DCI-P3 claimed, 400 nits, 0.5 ms GtG."
+sources = [
+  "https://www.msi.com/Monitor/MAG-274UPF-E2/Specification",
+  "https://storage-asset.msi.com/datasheet/monitor/global/MAG-274UPF-E2.pdf",
+  "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/",
+]

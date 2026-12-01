@@ -1,0 +1,19 @@
+brand = "LG"
+model = "UltraGear 45GX950A-B"
+aliases = ["45GX950A"]
+panel = "lgd-woled-45-5k2k-bendable"   # module not found; TFTCentral panel DB lists 45in 5120x2160 RGWB, 165/240Hz, 2024
+size_in = 45
+resolution = "5120x2160"
+max_hz = 165    # dual-mode lower resolution at higher Hz: not verified
+year = 2025
+srgb_mode = "Game Mode > sRGB (assumed same menu family as other LG OLED UltraGear; unverified)"
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Screen Move", osd_path = "OLED Care > Screen Move off" },
+  { feature = "HDR Effect / Windows HDR", osd_path = "Game Mode > HDR Effect off" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" },
+]
+ddc = "Not verified."
+factory_calibrated = true
+notes = "Low confidence entry: only panel class confirmed (WOLED RGWB 5K2K) via the TFTCentral panel database."
+sources = ["https://tftcentral.co.uk/monitor_panel_parts"]

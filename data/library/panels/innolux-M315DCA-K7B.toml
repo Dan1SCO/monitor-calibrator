@@ -1,0 +1,15 @@
+# 31.5 inch 4K IPS (Gigabyte M32U, AORUS FI32U)
+maker = "Innolux"
+part_numbers = ["M315DCA-K7B"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (about 90% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'GIGA-BYTE TECHNOLOGY CO., LTD. AORUS FI32U WG (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/gigabyte-aorus-fi32u-wg.ccss"]
+ccss_sources = ["gigabyte-aorus-fi32u-wg: https://colorimetercorrections.displaycal.net/hash/240914df02738e10b9ac806a16cbd31f/GIGA-BYTE%20TECHNOLOGY%20CO.%2C%20LTD.%20AORUS%20FI32U%20WG%20%28i1%20Pro%202%29.ccss"]
+traps = ["sRGB mode locks colour channels"]
+used_in = ["Gigabyte AORUS FI32U", "Gigabyte M32U"]
+models = ["gigabyte/aorus-fi32u", "gigabyte/m32u"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

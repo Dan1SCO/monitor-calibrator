@@ -15,9 +15,6 @@ mod win;
 
 /// Standard MCCS codes the program may write: brightness, contrast, colour preset, RGB gains, gamma.
 pub const ALLOWED_WRITES: [u8; 7] = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x72];
-/// The codes the program actually writes (brightness and the three gains): the only ones it saves and puts back.
-/// Colour preset (0x14) is not here: putting it back would reload the preset and undo the values just restored.
-pub const CHANGED_CODES: [u8; 4] = [0x10, 0x16, 0x18, 0x1A];
 /// Codes never written, even when a monitor file or capabilities string lists them: factory restore, geometry
 /// resets, input select, key lock, OSD language and the unlock/overdrive registers of vendor menus.
 pub const DENIED_WRITES: [u8; 11] = [
@@ -104,6 +101,8 @@ pub enum PolicyError {
     NotListed(u8),
     NotInMonitorFile(u8),
     ValueNotListed(u8, u32),
+    /// A monitor setting is a 16-bit number; anything larger is a mistake that must not wrap round to a real value.
+    TooLarge(u8, u32),
 }
 
 impl fmt::Display for PolicyError {
@@ -126,6 +125,11 @@ impl fmt::Display for PolicyError {
             Self::NotInMonitorFile(c) => {
                 write!(f, "the monitor's data file does not allow code 0x{c:02X}")
             }
+            Self::TooLarge(c, v) => write!(
+                f,
+                "value {v} is larger than any monitor setting (code 0x{c:02X} takes 0 to {})",
+                u16::MAX
+            ),
             Self::ValueNotListed(c, v) => write!(
                 f,
                 "value {v} is not one of the values this monitor lists for code 0x{c:02X}"
@@ -152,6 +156,9 @@ pub fn check_write(
     }
     if !ALLOWED_WRITES.contains(&code) {
         return Err(PolicyError::NotStandard(code));
+    }
+    if value > u32::from(u16::MAX) {
+        return Err(PolicyError::TooLarge(code, value));
     }
     let caps = caps.ok_or(PolicyError::NoCapabilities(code))?;
     let listed = caps.vcp.get(&code).ok_or(PolicyError::NotListed(code))?;
@@ -186,14 +193,6 @@ pub struct Ddc {
     pub caps: Option<Caps>,
 }
 
-/// A saved setting, for restore.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
-pub struct Saved {
-    pub code: u8,
-    pub value: u32,
-    pub max: u32,
-}
-
 impl Ddc {
     /// Open the DDC connection of one display. Built-in screens have none.
     pub fn open(display: &Display) -> Result<Ddc> {
@@ -219,35 +218,9 @@ impl Ddc {
         Ok(self.caps.insert(parse_caps(&raw)))
     }
 
-    /// Read the settings the program changes (brightness and the gains) that this monitor lists and its data file
-    /// allows, so they can be put back. Needs the caps loaded.
-    pub fn backup(&mut self, monitor_allowed: Option<&[u8]>) -> Vec<Saved> {
-        let listed: Vec<u8> = self
-            .caps
-            .as_ref()
-            .map(|c| {
-                CHANGED_CODES
-                    .iter()
-                    .copied()
-                    .filter(|k| c.vcp.contains_key(k))
-                    .filter(|k| monitor_allowed.is_none_or(|a| a.contains(k)))
-                    .collect()
-            })
-            .unwrap_or_default();
-        listed
-            .into_iter()
-            .filter_map(|code| {
-                self.port.read(code).ok().map(|v| Saved {
-                    code,
-                    value: v.cur,
-                    max: v.max,
-                })
-            })
-            .collect()
-    }
-
     /// Write one standard setting after the policy check, then read it back. Fails when the read-back differs.
-    pub fn write_checked(
+    /// The only raw write: the safe-change engine's monitor writer (`writers::DdcWriter`) is its only caller.
+    pub(crate) fn write_checked(
         &mut self,
         code: u8,
         value: u32,
@@ -264,24 +237,5 @@ impl Ddc {
             );
         }
         Ok(())
-    }
-
-    /// Put saved settings back: only the codes the program changes, only those whose value differs now, and a code
-    /// that fails does not stop the rest. Returns one plain line for each that failed.
-    pub fn restore(&mut self, saved: &[Saved], monitor_allowed: Option<&[u8]>) -> Vec<String> {
-        let mut failed = Vec::new();
-        for s in saved
-            .iter()
-            .filter(|s| CHANGED_CODES.contains(&s.code))
-            .filter(|s| monitor_allowed.is_none_or(|a| a.contains(&s.code)))
-        {
-            if self.port.read(s.code).is_ok_and(|v| v.cur == s.value) {
-                continue;
-            }
-            if let Err(e) = self.write_checked(s.code, s.value, monitor_allowed) {
-                failed.push(format!("code 0x{:02X}: {e:#}", s.code));
-            }
-        }
-        failed
     }
 }

@@ -1,0 +1,21 @@
+# Samsung Odyssey G5 (G50A), 27" QHD IPS 165 Hz flat (2021)
+brand = "Samsung"
+model = "Odyssey G5 G50A"
+aliases = ["S27AG50", "S27AG500", "LS27AG500PNXZA", "LS27AG500NUXEN", "LS27AG55x", "G27AG50"]
+# EDID: edid.tv lists LS27AG55x; product code not captured.
+panel = "LGD-LM270WQA-SSA2"   # dual-sourced: BOE MV270QHM-NF2 also listed
+size_in = 27
+resolution = "2560x1440"
+max_hz = 165
+year = 2021
+srgb_mode = "99 percent sRGB native, so no emulation mode needed; unverified whether a Picture Mode sRGB exists."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Eye Saver Mode", osd_path = "off" },
+  { feature = "Black Equalizer / Refresh Rate Optimizer", osd_path = "leave defaults" },
+  { feature = "HDR10", osd_path = "off for SDR" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "displayspecifications lists LG Display LM270WQA-SSA2 and BOE MV270QHM-NF2 for this model, so two panel makers ship under one name; ask which one with the EDID or panel label. 350 nit, 1000:1, 10-bit via FRC. RTINGS has a tested review. The 32 inch G50F and G5 (S32AG524PI) use BOE MV315QHM-N50 per a forum list."
+sources = ["https://www.displayspecifications.com/en/model/890026bc", "https://www.rtings.com/monitor/reviews/samsung/odyssey-g5-s27ag50", "https://technopat.net/sosyal/konu/monitor-panel-arsiv-listesi.3972721/", "https://tftcentral.co.uk/news/samsung-announce-new-flat-ips-odyssey-g7-g5-and-g3-gaming-displays"]

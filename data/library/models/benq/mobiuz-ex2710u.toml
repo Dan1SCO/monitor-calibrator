@@ -1,0 +1,18 @@
+brand = "BenQ"
+model = "MOBIUZ EX2710U"
+aliases = ["EX2710U"]
+panel = "LGD-LM270WR8-SSA1"
+size_in = 27
+resolution = "3840x2160"
+max_hz = 144
+year = 2022
+srgb_mode = "none confirmed (98% DCI-P3 wide gamut; check Display Mode > sRGB)"
+modes_locking_colour = ["FPS", "RPG", "Racing", "Cinema", "HDRi modes"]
+measure_off = [
+  { feature = "HDRi", osd_path = "Picture > HDRi Off" },
+  { feature = "Edge local dimming / HDR", osd_path = "HDR off in Windows and OSD" },
+  { feature = "Motion Blur Reduction", osd_path = "Gaming > Motion Blur Reduction Off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+sources = ["https://www.displayspecifications.com/en/model/c5e82ac6"]

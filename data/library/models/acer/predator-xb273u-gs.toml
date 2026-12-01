@@ -1,0 +1,18 @@
+brand = "Acer"
+model = "Predator XB273U GS"
+aliases = ["XB273UGS", "XB273U GSbmiiprzx", "UM.HX0AA.S03"]
+panel = "auo-M270DAN06.6"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 165
+year = 2020
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+  { feature = "Overdrive / VRB", osd_path = "OSD > Gaming (unverified)" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "AUO M270DAN06.6 IPS, 8-bit, 90% DCI-P3 per displayspecifications.com. max_hz 165 not source-confirmed (model is a 165Hz overclock-class screen)."
+sources = ["https://www.displayspecifications.com/en/comparison/ba8616471e"]

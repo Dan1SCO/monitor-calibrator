@@ -1,0 +1,25 @@
+brand = "MSI"
+model = "MEG 342C QD-OLED"
+aliases = ["MEG 342C", "MAG 341CQP QD-OLED (same 1st-gen 175 Hz panel family)"]
+# EDID product not confirmed for the MEG 342C; the MAG 341CQP shares code 3DD0 with the MPG 341CQPX (see that file). Left out here.
+panel = "samsung-qdoled-gen1-34-uwqhd-175"
+size_in = 34
+resolution = "3440x1440"
+max_hz = 175
+year = 2022
+srgb_mode = "Professional > Pro Mode > sRGB (MSI preset)."
+modes_locking_colour = ["sRGB", "Adobe RGB", "DCI-P3", "Premium Color", "Movie", "Anti-Blue", "Office"]
+measure_off = [
+  { feature = "HDR (True Black 400)", osd_path = "Windows HDR off" },
+  { feature = "OLED Care: Static Screen Detection / Pixel Shift / Panel Protect", osd_path = "Settings > MSI OLED Care" },
+  { feature = "AI Vision / Night Vision", osd_path = "Gaming > AI Vision = OFF" },
+  { feature = "Low Blue Light", osd_path = "Professional > Low Blue Light = OFF" },
+]
+ddc = "Not verified. Has a cooling fan on the MEG model. Standard MSI DDC/CI expected."
+factory_calibrated = true
+notes = "Club386: avg dE 1 or less from factory, better than the newer MPG 341CQPX. 1st-gen triangular layout. Samsung part QMB340CD01-C01/C03."
+sources = [
+  "https://www.club386.com/msi-mpg-341cqpx-qd-oled-review/",
+  "https://www.displayspecifications.com/en/news/2686f66",
+  "https://displaytech.org/en/data/monitor.oled.panels.htm?showobsolete=on&showunofficial=on",
+]

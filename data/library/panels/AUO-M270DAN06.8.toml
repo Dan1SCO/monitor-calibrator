@@ -1,0 +1,15 @@
+# 27 inch QHD 170 Hz IPS (ASUS ROG Strix XG27AQ)
+maker = "AUO"
+part_numbers = ["M270DAN06.8, M270DAN08.A"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (about 90% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'ASUSTek COMPUTER INC ROG XG27AQ (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/asus-xg27aq.ccss"]
+ccss_sources = ["asus-xg27aq: https://colorimetercorrections.displaycal.net/hash/d7de6e5adcd341ac7edbf44fd8e84332/ASUSTek%20COMPUTER%20INC%20ROG%20XG27AQ%20%28i1%20Pro%202%29.ccss"]
+traps = ["sRGB mode locks colour channels"]
+used_in = ["ASUS ROG Strix XG27AQ"]
+models = ["asus/xg27aq"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

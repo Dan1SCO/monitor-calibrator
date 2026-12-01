@@ -1,0 +1,47 @@
+# LG OLED C2, G2, B2 (2022), webOS 22, Alpha 9 Gen5. C2 and G2 are marketed evo; G2 adds the heat sink (Brightness Booster).
+brand = "LG"
+model = "OLED C2 / G2 / B2 (2022)"
+aliases = ["OLED42C2", "OLED48C2", "OLED55C2", "OLED65C2", "OLED77C2", "OLED83C2", "OLED55G2", "OLED65G2", "OLED77G2", "OLED97G2", "OLED65B2"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen2-evo-ex"   # some 42 inch C2 shipped with the older WBC panel: https://www.digit.in/features/tvs/oled-ex-vs-oled-wbe-vs-oled-wbc-panel-whats-the-difference-63456.html/amp
+size_in = [42, 48, 55, 65, 77, 83, 97]
+resolution = "3840x2160"
+max_hz = 120
+year = 2022
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer", "PC icon"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "OLED Care > Device self care > Energy Saving > Energy Saving Step = Off (https://tftcentral.co.uk/reviews/lg-oled-42c2); also reachable as All Settings > General > Energy Saving (https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "AI Picture Pro, AI Brightness", osd_path = "General > AI Service: both off (TFTCentral C2 page)" },
+  { feature = "Motion Eye Care", osd_path = "Picture > Advanced Settings > Brightness > Motion Eye Care = Off (TFTCentral)" },
+  { feature = "Care Picture Settings (OLED Care)", osd_path = "OLED Care menu > Care Picture Settings left off (TFTCentral)" },
+  { feature = "Sharpness", osd_path = "Advanced Settings > Clarity > Adjust Sharpness 0 for PC use (TFTCentral)" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Text on this panel: RGBW sub-pixels give some Windows ClearType fringing even with PC icon (TFTCentral). DisplayCAL: 'LG 55C2 (i1 Pro 2)', 'LG42C2 (i1 Pro 2)', 'LG C2 (i1 Pro 3) 2026.08.30', 'LG TV 55G2 (i1 Pro 2)' (see panel file). Calman for 2022: UNVERIFIED in the retrieved text. HDMI PC: Home Dashboard > options > Edit Inputs > PC icon, HDMI deep colour 4K (https://tftcentral.co.uk/reviews/lg-oled-42c2)."
+sources = [
+  "https://tftcentral.co.uk/reviews/lg-oled-42c2",
+  "https://www.stereoindex.com/tech/tv/how-to-set-up-your-lg-oled-2022-tv/",
+  "https://www.stereoindex.com/tech/tv/whats-the-difference-between-oled-evo-and-oled-ex/",
+  "https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture > Advanced Settings (Brightness, Color, Clarity: https://www.stereoindex.com/tech/tv/how-to-set-up-your-lg-oled-2022-tv/)"
+
+[tv.picture_mode]
+best = "Filmmaker Mode or Expert (Dark Room); see oled-c4-b4"
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.white_balance]
+layout = "Advanced Settings > Color > White Balance: colour temperature steps of 1 plus 22 points; Color Gamut Rec.601/709/2020/Auto; Adjust Colour only with a probe (stereoindex 2022 page)"
+
+[tv.hdmi_pc]
+label = "Home Dashboard > top-right options > Edit Inputs > PC (TFTCentral). Full 4:4:4 in PC mode, 4:2:2 in normal HDMI mode."
+
+[tv.range]
+control = "Advanced Settings > Brightness > Video Range / Black Level (UNVERIFIED label for 2022)"
+options = "UNCONFIRMED"

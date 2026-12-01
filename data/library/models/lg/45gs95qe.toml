@@ -1,0 +1,23 @@
+brand = "LG"
+model = "UltraGear 45GS95QE-B"
+aliases = ["45GS95QE", "45GS96QB-B (JP SKU)"]
+panel = "lgd-woled-mla-45-uwqhd"   # MLA generation; module number not found
+size_in = 44.5
+resolution = "3440x1440"
+max_hz = 240
+year = 2024
+srgb_mode = "Game Mode > sRGB (same menu family as 45GR95QE)"
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Screen Move", osd_path = "OLED Care > Screen Move off" },
+  { feature = "Screen Saver", osd_path = "OLED Care > Screen Saver off during measurement" },
+  { feature = "HDR Effect / Windows HDR", osd_path = "Game Mode > HDR Effect off" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" },
+]
+ddc = "Not verified. Hardware calibration (Calibration Studio) supported across LG OLED UltraGear line."
+factory_calibrated = true
+notes = "Micro Lens Array, 275 nits typical, 1300 nits peak at 1.5% APL, DisplayHDR True Black 400."
+sources = [
+  "https://www.lg.com/us/monitors/lg-45gs95qe-b-gaming-monitor",
+  "https://www.lg.com/content/dam/channel/wcms/jp/catalog/pdf/ultragear202406_products.pdf",
+]

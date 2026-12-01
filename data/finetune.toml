@@ -1,0 +1,19 @@
+# Fine-tune by eye: two patches (90% white and 50% grey) side by side on the two screens at the same luminance, and a
+# two-dimensional pad that nudges this screen's white in u'v'. The numbers published for by-eye corrections run from
+# 0.0017 to 0.0080 u'v' and differ from person to person, so a second viewer is suggested.
+[patch]
+white_level = 90
+grey_level = 50
+
+[pad]
+# Half-width of the pad's box; the wider box is one tap away.
+half = 0.008
+extended_half = 0.012
+step = 0.0005
+# A nudge smaller than this is below what one viewer can repeat: nothing is changed.
+ignore_below = 0.002
+
+[apply]
+# Up to this distance the white is moved with the monitor's own gains and re-measured; farther it is a new calibration.
+gains_max_duv = 0.006
+second_viewer = true

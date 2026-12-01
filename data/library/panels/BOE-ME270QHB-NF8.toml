@@ -1,0 +1,15 @@
+# 27 inch QHD 240 Hz IPS (Redmi G27Q 240 Hz, KTC H27E6/H27E7, Lenovo 27Q-11)
+maker = "BOE"
+part_numbers = ["ME270QHB-NF8"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "sRGB to ~P3 (about 100% sRGB)"
+native_contrast = "~1000:1"
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Lenovo 27Q-11 (ColorMunki)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/lenovo-27q-11.ccss"]
+ccss_sources = ["lenovo-27q-11: https://colorimetercorrections.displaycal.net/hash/1517047db72a23a6dc4e7270e8792432/Lenovo%2027Q-11%20%28ColorMunki%29.ccss"]
+traps = ["single forum list, medium confidence"]
+used_in = ["Xiaomi Redmi G27Q 240Hz"]
+models = ["xiaomi/redmi-g27q-240"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

@@ -1,0 +1,24 @@
+brand = "Sony"
+model = "INZONE M10S"
+aliases = ["SDM-F27M10S", "INZONE M10S 480Hz OLED"]
+panel = "lgd-woled-26-5-qhd-480-mla"   # LG Display 26.5in QHD WOLED with MLA+, 480Hz; shared with ASUS ROG PG27AQDP. Shared, merge later
+size_in = 26.5
+resolution = "2560x1440"
+max_hz = 480
+year = 2024
+srgb_mode = "Picture profile sRGB (Digital Trends: clamps gamut to sRGB through a picture profile; Standard shows 100% sRGB / 98% P3 native). Clubic measured sRGB mode white ~5946K (too warm) at dE 1.69; Digital Trends 1.87 pre-cal, 1.18 post-cal"
+modes_locking_colour = ["sRGB profile", "FPS Pro", "FPS Pro+", "HDR profiles (DisplayHDR, Cinema, Game, RPG)"]
+measure_off = [
+  { feature = "OLED care (pixel shift etc.)", osd_path = "OSD > OLED Care: record state" },
+  { feature = "ABL", osd_path = "cannot be disabled; stable window size" },
+  { feature = "HDR", osd_path = "Windows HDR off. Only Game HDR mode reaches peak brightness (others dimmer)" },
+  { feature = "24.5 inch mode (scales picture)", osd_path = "off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = true
+notes = "Default colour temp 7700K (PCWorld), Warm mode 6600K."
+sources = [
+  "https://www.digitaltrends.com/computing/sony-inzone-m10s-review/",
+  "https://www.pcworld.com/article/2521339/sony-inzone-m10s-review.html",
+  "https://www.clubic.com/test-produit-544220-test-sony-inzone-m10s.html",
+]

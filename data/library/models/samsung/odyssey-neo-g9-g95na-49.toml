@@ -1,0 +1,28 @@
+# Samsung Odyssey Neo G9 (G95NA), 49" 32:9 VA mini-LED 240 Hz (2021)
+brand = "Samsung"
+model = "Odyssey Neo G9 G95NA"
+aliases = ["S49AG95NC", "S49AG95", "LS49AG950NNXZA", "LS49AG952NNXZA", "LS49AG95", "G9 Neo"]
+edid = [{ pnp = "SAM", product = "0x71AC" }]   # linux-hardware.org: LS49AG95 SAM71AC
+panel = "CY-PA490QLHV1H"
+size_in = 49
+resolution = "5120x1440"
+max_hz = 240
+year = 2021
+srgb_mode = "Picture Mode = sRGB (emulation, brightness adjustable; most other settings locked, per DisplayNinja and pcmonitors on the Neo G7 OSD family). Accuracy varies by unit."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Local dimming (always on in some form)", osd_path = "Picture > Local Dimming: set Off if offered, else expect zone dimming on test patches; use full-field or large patches and a grey surround" },
+  { feature = "Contrast Enhancer / Dynamic Contrast", osd_path = "Picture Mode 'Dynamic Contrast' and Contrast Enhancer off (Tom's Hardware on the Neo G8)" },
+  { feature = "Eye Saver", osd_path = "Picture > Eye Saver Mode off" },
+  { feature = "Quantum HDR / HDR", osd_path = "HDR off for SDR work" },
+  { feature = "Response time / overdrive", osd_path = "only selectable with Adaptive Sync off; not a colour setting" }
+]
+ddc = "UNVERIFIED. Samsung 'Custom' mode exposes brightness, contrast, gamma (3 modes), colour temp, so OSD-side RGB gain is available outside sRGB mode."
+factory_calibrated = true
+notes = "Panel is CSOT CY-PA490QLHV1H per TFTCentral and displayspecifications (Acer's equivalent uses it too). 1000R curve. Factory report in OSD. DisplayHDR/Quantum HDR 2000 claim. Wide gamut about 125 percent sRGB, 95 percent DCI-P3."
+sources = [
+  "https://tftcentral.co.uk/news/samsung-odyssey-49-g9-s49ag95nc-with-240hz-mini-led-backlight-and-hdr2000",
+  "https://www.displayspecifications.com/en/model/16c32616",
+  "https://www.displayninja.com/samsung-s49ag95-review/",
+  "https://linux-hardware.org/?id=eisa%3Asamsung-sam71ac"
+]

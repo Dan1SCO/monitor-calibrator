@@ -1,0 +1,39 @@
+# Philips OLED809 (2024), OLED810 (2025), OLED811 (2026). OLED EX panel (the C-series class), 3-sided Ambilight.
+brand = "Philips"
+model = "OLED809 / OLED810 / OLED811"
+aliases = ["48OLED809", "55OLED809", "65OLED809", "OLED808", "OLED810", "55OLED810", "OLED811", "55OLED811"]
+panel = "lgd-tv-woled-gen2-evo-ex"   # OLED809: https://www.techradar.com/televisions/philips-oled909-review ("OLED EX models such as the LG C4 and the OLED909's step-down sibling, the OLED809"). OLED810: https://www.whathifi.com/news/philips-unveils-its-2025-ambilight-oled-tvs-with-substantial-brightness-upgrades-and-ai-aplenty . OLED811: https://www.hdtvtest.co.uk/news/philips-launches-2026-oled-t-vs-alongside-its-first-rgb-led-model
+size_in = [42, 48, 55, 65, 77]
+resolution = "3840x2160"
+max_hz = 144   # OLED809 and OLED811 up to 165 per Flatpanels/Yahoo: https://www.flatpanelshd.com/article.php?id=1775813562&subaction=showfull
+year = 2024
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game, Monitor (motion off)"]
+measure_off = [
+  { feature = "Ambient Intelligence, Ambilight, motion, enhancement, Light boost", osd_path = "Picture menu per https://techstevehd.com/tv-settings/philips-oled809-settings-for-every-screen-size ; see oled-910-950" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "OLED809 manual: Philips recommends ECO, HDR ECO or Dolby Vision Filmmaker for normal home viewing and OLED Contrast 50 or below (https://www.documents.philips.com/assets/20240126/1cb6228c0e484231a687b10300604fe9.pdf); for measurement use Filmmaker Mode. 2025 OLED810 peak 1500 nits (55-77 inch), 200 nits over the 809. The 2026 OLED811 peak 2500 nits. 55OLED801/12 datasheet (2026-07) lists Calman Autocal Ready. FlatpanelsHD calibration of a 65 inch OLED809 in SDR Filmmaker: OLED contrast 52 for 120 nits, Video level 100, Gamma 0, Black level 50, Whitepoint Warm (cited in the techstevehd OLED809 page)."
+sources = [
+  "https://techstevehd.com/tv-settings/philips-oled809-settings-for-every-screen-size",
+  "https://www.documents.philips.com/assets/20240126/1cb6228c0e484231a687b10300604fe9.pdf",
+  "https://www.whathifi.com/news/philips-unveils-its-2025-ambilight-oled-tvs-with-substantial-brightness-upgrades-and-ai-aplenty",
+  "https://www.hdtvtest.co.uk/news/philips-launches-2026-oled-t-vs-alongside-its-first-rgb-led-model",
+  "https://www.documents.philips.com/assets/20260710/b60b15b35a584c5d920cb4830112aeed.pdf"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > Display & Sound > Picture; see oled-910-950"
+
+[tv.picture_mode]
+best = "Filmmaker Mode; Calman style for AutoCal"
+avoid = ["Crystal Clear", "ECO", "Personal"]
+
+[tv.hdmi_pc]
+label = "Monitor picture style; HDMI Ultra HD per port (see oled-910-950)"
+
+[tv.range]
+control = "Contrast > Brightness > Video level 100; Dark details > Black level 50 (techstevehd OLED809)"
+options = "UNCONFIRMED"

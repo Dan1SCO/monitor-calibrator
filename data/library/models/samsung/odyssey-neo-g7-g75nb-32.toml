@@ -1,0 +1,21 @@
+# Samsung Odyssey Neo G7 (G75NB / S32BG75), 32" 4K VA mini-LED 165 Hz, 1000R (2022)
+brand = "Samsung"
+model = "Odyssey Neo G7 G75NB"
+aliases = ["S32BG75", "LS32BG750", "LS32BG75", "G75NB"]
+panel = "CY-PB315SLHV"
+size_in = 32
+resolution = "3840x2160"
+max_hz = 165
+year = 2022
+srgb_mode = "Picture Mode = sRGB: gamut about 98 percent sRGB, cool tint (7309 K), gamma 2.3. Brightness, gamma mode and response time (VRR off) stay adjustable; colour channels locked (pcmonitors). Alternative on AMD GPUs: Radeon Software Custom Color with Color Temperature Control toggled Enabled then Disabled gives about 99 percent sRGB emulation."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Local dimming (1196 zones, Mini QD LED)", osd_path = "cannot be fully disabled in practice; use large patches" },
+  { feature = "Dynamic Contrast preset", osd_path = "Picture Mode 'Dynamic Contrast' and Contrast Enhancer off" },
+  { feature = "HDR", osd_path = "off for SDR" },
+  { feature = "Eye Saver", osd_path = "off" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = true
+notes = "pcmonitors measured Custom mode 2.3 gamma, 7174 K white at defaults, OSD calibration report 2.27 gamma. 91 percent DCI-P3, 84 percent AdobeRGB, 100 percent sRGB native. Picture presets: Custom, FPS, RTS, RPG, Sports, sRGB, Cinema, Dynamic Contrast."
+sources = ["https://pcmonitors.info/reviews/samsung-odyssey-neo-g7-s32bg75/"]

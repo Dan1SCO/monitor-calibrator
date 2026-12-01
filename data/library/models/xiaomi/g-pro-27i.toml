@@ -1,0 +1,23 @@
+brand = "Xiaomi"
+model = "Mini LED Gaming Monitor G Pro 27i"
+aliases = ["G Pro 27i", "P27QBA-RGPGL", "Xiaomi G Pro 27i"]
+panel = "generic-ips-minileds-qd-27"   # 27in QHD 180Hz IPS + QD film + 1152-zone mini-LED; the Redmi G Pro 27 is listed as BOE ME270QHB-NM1 in one forum list, not confirmed same   # was unidentified
+size_in = 27
+resolution = "2560x1440"
+max_hz = 180
+year = 2024
+srgb_mode = "Colour Space > sRGB (standard mode). Chimolog measured dE 0.57 with it, versus 3.76 in default DCI-P3. NOTE: in sRGB / DCI-P3 / Adobe RGB the colour temp and gamma are locked; set Colour Space = Native to unlock them"
+modes_locking_colour = ["Colour Space sRGB", "Colour Space DCI-P3", "Colour Space Adobe RGB", "HDR (auto)"]
+measure_off = [
+  { feature = "Local dimming (on by default in default Standard, hurts SDR gamma 2.47)", osd_path = "OSD > Local Dimming Off for SDR" },
+  { feature = "HDR", osd_path = "Windows HDR off; HDR option Auto only for HDR" },
+  { feature = "Power-saving / Reading modes", osd_path = "use Standard picture mode" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = true
+notes = "Factory dE under 2 claimed. Quantum dot IPS, ~99.6% P3 native, 111% P3 volume (Tom's). Use a QD-LED class ccss; panel is not a conventional WLED."
+sources = [
+  "https://www.tomshardware.com/monitors/gaming-monitors/xiaomi-g-pro-27i-27-inch-qhd-180-hz-gaming-monitor-review",
+  "https://chimolog.co/xiaomi-g-pro-27i/",
+  "https://www.tech-critter.com/review-xiaomi-g-pro-27i-mini-led-gaming-monitor/",
+]

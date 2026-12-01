@@ -1,0 +1,51 @@
+# TCL flagship: US QM9K (2025), C9K, 2026 X11L and 85Q9L Pro. 2026 SQD (QM8L) is in the c8 file.
+brand = "TCL"
+model = "QM9K / C9K / X11K / X11L / Q9L Pro"
+aliases = ["65QM9K", "C9K", "X11K", "X11L", "75X11L", "85Q9L Pro", "RM9L"]
+# EDID not found.
+panel = "tcl-tv-qd-minileds-va"
+size_in = [65, 75, 85, 98, 115]
+resolution = "3840x2160"
+max_hz = 144
+year = 2025
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Peak Brightness (Boost) and local dimming", osd_path = "QM9K Peak Brightness set to Boost reached 5844 nits in Filmmaker Mode (https://www.theverge.com/tech/843074/tcl-qm9k-mini-led-tv-review). Choose a fixed setting before measuring: UNVERIFIED menu path" },
+  { feature = "Dolby Vision mode", osd_path = "Light, Dark, IQ: Light was the best balance on the QM9K (https://www.ce-sphere.com/home/tcl-65-inch-qm9k-qd-mini-led-review-44825575)" },
+  { feature = "Brightness, local dimming, tone mapping, colour, clarity, motion", osd_path = "Same menus as the other 2025 sets: Display and Sound > Picture > Brightness / Color / Clarity / Motion (https://www.tcl.com/usca/content/dam/tcl/product/home-theater/user-guides/qmxk/GoogleTV%20User%20Guide_98QM8K%20US_EN.pdf), UNVERIFIED on QM9K itself" },
+]
+ddc = "Calman Ready listed for C9K, X11K (2025) and X11L, RM9L (2026), but 2024-2026 TCL are manual until a firmware update expected in fall 2026 (https://www.portrait.com/resource-center/tcl-autocal-guide/, https://payhip.com/tvcalibrationwithdarko/blog/tv-calibration/tcl-autocal-for-2024-2026-tvs-is-coming-this-fall)"
+factory_calibrated = false
+notes = "QM9K: Filmmaker Mode is the most accurate (Verge), six picture modes SDR and HDR: Movie, Filmmaker Mode, Intelligent, Vivid, Sports, Standard (CE-Sphere). Default gamma 2.2, 2.4 selectable. HDMI 1 and 2 give 4K 144 Hz and 1080p 288 Hz; HDMI 3 and 4 4K 60 Hz. QM9K DeltaE 1.8 in Filmmaker (Tom's Guide). X11L Filmmaker and 85Q9L Pro ccss exist in the DisplayCAL database."
+unverified = ["size_in (115 and 98 not sourced)", "QM9K white balance path (assumed to match the QM8K)", "X11L and 85Q9L Pro menus", "EDID", "chroma 4:4:4 and range controls"]
+sources = [
+  "https://www.theverge.com/tech/843074/tcl-qm9k-mini-led-tv-review",
+  "https://www.ce-sphere.com/home/tcl-65-inch-qm9k-qd-mini-led-review-44825575",
+  "https://www.tomsguide.com/tvs/tcl-qm8l-vs-qm9k-is-the-new-sqd-tv-worth-it",
+  "https://www.portrait.com/resource-center/tcl-autocal-guide/",
+  "https://payhip.com/tvcalibrationwithdarko/blog/tv-calibration/tcl-autocal-for-2024-2026-tvs-is-coming-this-fall",
+]
+
+[tv]
+class = "tv"
+path_root = "Home > Settings > All settings > Display and Sound > Picture (TCL guide)"
+
+[tv.picture_mode]
+best = "Filmmaker Mode (Verge, CE-Sphere); Dolby Vision Light or Dark"
+avoid = ["Vivid", "Standard", "Intelligent", "Sports"]
+tip = "The QM9K Filmmaker white level depends on Peak Brightness: fix it first."
+
+[tv.white_balance]
+layout = "UNVERIFIED for QM9K; same 2-point and 20-point as the QM8K (see c8 file)"
+warning = "unit-specific"
+
+[tv.gamma]
+options = ["2.2 (default)", "2.4"]
+note = "https://www.ce-sphere.com/home/tcl-65-inch-qm9k-qd-mini-led-review-44825575"
+
+[tv.hdmi_pc]
+label = "UNVERIFIED. Ports: HDMI 1 and 2 are 2.1 at 144 Hz (CE-Sphere); the TCL C7K supports 4:4:4"
+
+[tv.range]
+control = "UNVERIFIED"

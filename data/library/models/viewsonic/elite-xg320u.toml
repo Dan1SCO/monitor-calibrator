@@ -1,0 +1,19 @@
+brand = "ViewSonic"
+model = "ELITE XG320U"
+aliases = ["XG320U"]
+panel = "generic-ips-wled-wide"   # 32in 4K 144Hz IPS, edge W-LED, 116% DCI-P3 measured; part number not found   # was unidentified
+size_in = 32
+resolution = "3840x2160"
+max_hz = 144
+year = 2021
+srgb_mode = "unverified; likely the same Elite menu as XG271QG (SDR Colors sRGB toggle, inverted wording). Measure to confirm"
+modes_locking_colour = ["sRGB mode (assumed)", "HDR signal"]
+measure_off = [
+  { feature = "SDR/HDR Variable BL", osd_path = "Display > Variable BL Off" },
+  { feature = "HDR", osd_path = "Windows HDR off" },
+  { feature = "150Hz overclock (needs Adaptive-Sync off)", osd_path = "off for baseline" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+notes = "Tom's Hardware: very wide gamut (116% DCI-P3, 78% Rec.2020) so an sRGB clamp or ICC is essential."
+sources = ["https://www.tomshardware.com/reviews/viewsonic-elite-xg320u-review"]

@@ -1,0 +1,29 @@
+brand = "ASUS"
+model = "ROG Swift PG27AQN"
+aliases = ["PG27AQN", "ROG Swift 360Hz PG27AQN"]
+# EDID read from the owner's unit on 1 Dec 2026: vendor AUS, product 0x27BC, EDID name "ROG PG27AQN", made 50/2022.
+edid = [{ pnp = "AUS", product = "0x27BC" }]
+panel = "AUO-M270DAN10.0"
+# panel hint: AUO Ultra Fast IPS, KSF LED backlight, 8-bit native, G-sync module FRC. ccss family: PFS_Phosphor (KSF/PFS) - no exact DisplayCAL entry verified.
+size_in = 27
+resolution = "2560x1440"
+max_hz = 360
+unverified = ["ddc behaviour beyond the codes the kit's own data file lists"]
+year = 2023
+srgb_mode = "OSD Display Color Space (Color menu) = sRGB; a single switch, all other colour controls stay unlocked. TFTCentral measured it clamping slightly hard (92.6% sRGB coverage, blue under-covered) vs wide gamut mode ~98%."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Variable backlight (local dimming)", osd_path = "OSD, Image/Display menu - turn off (TFTCentral disabled it)" },
+  { feature = "Auto SDR brightness (ambient light sensor)", osd_path = "OSD, turn off (TFTCentral disabled it)" },
+  { feature = "Power saving mode", osd_path = "use 'Standard' so controls and brightness are unrestricted" },
+  { feature = "ULMB 2 / blur reduction", osd_path = "off for measuring (strobing, not flicker-free)" },
+  { feature = "HDR", osd_path = "off for SDR measuring" },
+]
+ddc = "Not verified for this model. Has an NVIDIA G-sync module; module-based OSD, DDC/CI behaviour unverified - test with ddcutil/ControlMyMonitor before trusting writes."
+factory_calibrated = true
+notes = "Ships in sRGB colour space by default with a calibration report in the box (gamma 2.1 avg, 97.7% sRGB, 6500K, dE<0.86 per the report; TFTCentral measured dE 1.8 avg)."
+sources = [
+  "https://tftcentral.co.uk/reviews/asus-rog-swift-pg27aqn",
+  "https://www.displayninja.com/asus-pg27aqn-review/",
+  "https://displaytech.org/en/data/panels.in.monitors.htm",
+]

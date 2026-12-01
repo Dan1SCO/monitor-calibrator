@@ -1,0 +1,15 @@
+# LG Nano IPS ultrawide gaming panels (34GN850, 38GN950). DB has 'LG 34GN850' and 'LG 38GN950' entries.
+maker = "LG Display"
+part_numbers = ["exact module not verified for 34GN850 or 38GN950"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (Nano IPS, about 98% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "RG_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'LG 34GN850 (i1 Pro)'; 'LG 38GN950 by 4KM v2 (i1 Pro 2)'."
+ccss_family = "RG_Phosphor"
+ccss_files = ["ccss/lg-34gn850.ccss", "ccss/lg-38gn950.ccss"]
+ccss_sources = ["lg-34gn850: https://colorimetercorrections.displaycal.net/hash/ad540e532674e0cbd43f0423788a1079/LG%2034GN850%20%28i1%20Pro%29.ccss", "lg-38gn950: https://colorimetercorrections.displaycal.net/hash/e1f83ebc358d79fd6a175e2d78158d19/LG%2038GN950%20by%204KM%20v2%20%28i1%20Pro%202%29.ccss"]
+traps = ["sRGB mode locks colour channels", "Nano IPS panels have a wide gamut so use a spectral correction, a plain WLED matrix reads the green wrongly"]
+used_in = ["LG UltraGear 34GN850-B", "LG UltraGear 38GN950-B"]
+models = ["lg/34gn850", "lg/38gn950"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

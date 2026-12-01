@@ -1,0 +1,31 @@
+brand = "MSI"
+model = "MAG 274QRF-QD E2"
+aliases = ["MAG 274QRF QD E2", "G274QPF-QD (EDID name)"]
+# EDID product = 3CC2 (decimal 15554): MSI guide prints MAG 274QRF-QD-E2 (3CC2). linuxhw MSI3CC2 sample is named 'G274QPF-QD', 48-165 Hz, made 2023 wk26 (an earlier unit under the same code).
+edid = [{ pnp = "MSI", product = "0x3CC2" }]
+panel = "generic-ips-qd-film-27"   # was msi-27-qhd-180-rapid-ips-qd-unverified
+size_in = 27
+resolution = "2560x1440"
+max_hz = 180
+year = 2024
+srgb_mode = "OSD > Professional > Pro Mode > sRGB. Notebookcheck/PC Guide measured it as the best preset (dE 1.55 avg, ~5900 K white, 99% sRGB clamp)."
+modes_locking_colour = ["sRGB", "Adobe RGB", "DCI-P3", "Premium Color", "Movie", "Anti-Blue", "Office", "Eco"]
+measure_off = [
+  { feature = "HDR (DisplayHDR 400, no local dimming)", osd_path = "Windows HDR off" },
+  { feature = "AI Vision / Night Vision (contrast shaping)", osd_path = "Gaming > AI Vision / Night Vision = OFF" },
+  { feature = "Anti Motion Blur / MPRT backlight strobe", osd_path = "Gaming > Anti Motion Blur = OFF" },
+  { feature = "Low Blue Light / Eye Saver", osd_path = "Professional > Low Blue Light = OFF" },
+  { feature = "Adaptive Sync / overdrive extremes", osd_path = "Gaming > Response Time = Normal" },
+]
+ddc = "DDC/CI present. Colour-temperature and RGB gain writable in User / Customization; locked in sRGB/P3/Adobe presets. Notebookcheck got usable results by setting R45 G52 B50 in User mode before ICC. Volume 1000:1 static contrast."
+factory_calibrated = false
+notes = "Default is wide gamut (~150% sRGB claimed, 98% P3) so SDR is oversaturated and white is off-target (7400 K measured by Notebookcheck out of the box, 6792 K by ProfesionalReview, gamma 1.5-2.3 depending on preset). Panel maker for the QD E2 is not confirmed: the older MAG 274QRF-QD used AUO M270DAN08.2, the non-QD E2 (G274QPF E2) reportedly uses BOE ME270QHM-NF0. Uniformity is mediocre (PC Guide: red cells bottom and top left)."
+sources = [
+  "https://www.notebookcheck.net/MSI-MAG-274QRF-QD-E2-Review-Impressive-bang-for-the-buck-QHD-180-Hz-gaming-monitor.924825.0.html",
+  "https://www.pcguide.com/monitor/review/msi-mag-274qrf-qd-e2-monitor/",
+  "https://www.profesionalreview.com/2025/01/07/msi-mag-274qrf-qd-e2-review/",
+  "https://us.msi.com/Monitor/MAG-274QRF-QD-E2/Specification",
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MAG_274QRF-QD-E2v1.1_SChinese.pdf",
+  "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/",
+  "https://github.com/linuxhw/EDID/tree/master/Digital/MSI/MSI3CC2",
+]

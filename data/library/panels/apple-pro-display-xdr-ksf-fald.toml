@@ -1,0 +1,23 @@
+maker = "Apple-designed (panel fab not published)"
+part_numbers = []
+tech = "IPS (oxide TFT), 10-bit"
+backlight = "mini-LED"   # 576-zone FALD, blue LED + red KSF phosphor film per Greg Benz SPD comparison
+gamut = "~P3 (99 percent)"
+native_contrast = "1,000,000:1 with local dimming (Apple claim); panel itself IPS-class"
+ccss_notes = "KSF/PFS-phosphor mini-LED. DisplayCAL DB nearest: 'Apple MacBook Pro 14 inch M1' -> 'CCSS MacBook Pro 14 inch M1 2021 - Mini Led' (i1 DisplayPro, ColorMunki Display, Spyder4), https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*. Apple recommends a spectroradiometer for final calibration."
+traps = [
+  "Colorimeters may lack precision on this panel (Apple white paper)",
+  "Reference modes lock brightness; True Tone and auto brightness only exist in the P3-1600 / P3-500 modes",
+  "Keep room under 25 C or sustained 1000 nit sags (Reference Status Indicator in the menu bar)",
+  "Blooming around small bright patches: use window sizes consistent with the target",
+]
+used_in = ["Apple Pro Display XDR"]
+sources = [
+  "https://www.apple.com/pro-display-xdr/pdf/Pro_Display_White_Paper_Feb_2020.pdf",
+  "https://gregbenzphotography.com/hdr-photos/apple-xdr-monitor-calibration-accuracy/",
+]
+ccss = "PFS_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Apple ProDisplayXDR (ColorMunki)'."
+ccss_family = "PFS_Phosphor"
+ccss_files = ["ccss/apple-pro-display-xdr.ccss"]
+ccss_sources = ["apple-pro-display-xdr: https://colorimetercorrections.displaycal.net/hash/47024640e8086cf31128998b54799ce6/Apple%20ProDisplayXDR%20%28ColorMunki%29.ccss"]
+models = ["apple/pro-display-xdr"]

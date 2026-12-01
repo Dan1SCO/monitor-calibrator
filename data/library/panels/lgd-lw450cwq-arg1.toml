@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LW450CWQ-ARG1"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3"
+native_contrast = "1500000:1"
+ccss_notes = "WOLED: DisplayCAL/Argyll generic WOLED family; no exact database entry verified."
+traps = ["RWBG subpixel layout, text fringing on Windows", "ABL dims large bright windows", "sRGB mode limits max brightness"]
+used_in = ["LG 45GR95QE"]
+sources = ["https://tftcentral.co.uk/monitor_panel_parts", "https://ledstrain.org/d/2681-how-to-buy-an-8bit-panel-monitor"]
+ccss = "WOLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = []
+models = ["lg/45gr95qe"]

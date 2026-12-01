@@ -1,0 +1,15 @@
+# 45 inch 3440x1440 WOLED with MLA (LG 45GS95QE)
+maker = "LG Display"
+part_numbers = ["part not found"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3 (about 98% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = []
+traps = ["ABL: use fixed small patches", "OLED care features off"]
+used_in = ["LG UltraGear 45GS95QE-B"]
+models = ["lg/45gs95qe"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

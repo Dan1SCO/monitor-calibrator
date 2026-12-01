@@ -1,0 +1,41 @@
+# LG OLED C6 (42 to 83 inch, 2026, Alpha 11 Gen3) and B6 (Alpha 8 Gen3). Small C6 sizes use an EX-class panel; the 77/83 inch C6H uses Tandem 2.0 (see oled-g6-w6-c6h-2026).
+brand = "LG"
+model = "OLED C6 / B6 (2026)"
+aliases = ["OLED42C6", "OLED48C6", "OLED55C6", "OLED65C6", "OLED77C6", "OLED83C6", "OLED55B6", "OLED65B6", "C6A", "CS6"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen2-evo-ex"   # https://www.heise.de/en/news/LG-OLED-TVs-Bright-rich-colors-and-as-wallpaper-for-the-wall-11129969.html : smaller C6 and B6 use a third-generation OLED EX panel
+size_in = [42, 48, 55, 65, 77, 83]
+resolution = "3840x2160"
+max_hz = 165   # C6 165 Hz, B6 144 Hz: https://www.flatpanelshd.com/article.php?id=1769506995&subaction=showfull
+year = 2026
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer", "PC icon"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "webOS 26: All Settings > System > Energy Saving > Energy Saving Step = Off (https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "AI Picture Pro, Auto Dynamic Contrast, Dynamic Tone Mapping, Motion Eye Care, TruMotion", osd_path = "see oled-c4-b4; webOS 26 menu names UNVERIFIED" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Calman AutoCal lists C6, C6A, G6, M6 (Alpha 11) for 2026 (https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/); B6 not listed in the retrieved excerpt. Filmmaker Mode with Ambient Light Compensation is advertised on the G6 (https://www.lg.com/us/press-release/lg-announces-rollout-of-2026-oled-tv-line-up-3-4.pdf): turn the compensation off for measurement. DisplayCAL has an entry 'LG C6' (details not stated). B6 may use OLED SE (see panels/lgd-tv-oled-se-2026.toml; unconfirmed)."
+sources = [
+  "https://www.flatpanelshd.com/article.php?id=1769506995&subaction=showfull",
+  "https://www.heise.de/en/news/LG-OLED-TVs-Bright-rich-colors-and-as-wallpaper-for-the-wall-11129969.html",
+  "https://www.lg.com/us/press-release/lg-announces-rollout-of-2026-oled-tv-line-up-3-4.pdf",
+  "https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture; webOS 26 moved Energy Saving to System (LG support page above). Rest as oled-c4-b4."
+
+[tv.picture_mode]
+best = "Filmmaker Mode (ambient light compensation off) or Expert (Dark Space, Night)"
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.hdmi_pc]
+label = "Home Hub > Options > Edit Inputs > PC icon (UNVERIFIED on webOS 26)"
+
+[tv.range]
+control = "Brightness > Video Range"
+options = "UNCONFIRMED"

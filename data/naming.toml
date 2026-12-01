@@ -1,0 +1,40 @@
+# How things are named for people. One name for one thing: a screen has one friendly name, and every file, folder and
+# profile title is built from it. No ids or hashes are ever shown.
+
+# Between the parts of a title and a file name. Argyll gets only the ASCII form (below), because the command line it is
+# started with is not Unicode on Windows; the friendly name is applied by the program itself afterwards.
+separator = " · "
+ascii_separator = " - "
+
+# `<Name><separator><Target><separator><date>`; the file adds ".icm".
+# Profile title date: day without a leading zero, short month, year ("1 Dec 2026"). Months are in ui/en.toml.
+# File and folder dates: 2026-12-01, with the time as 2026-12-01 14.30 (a colon is not allowed on Windows).
+backup_name = "{date} {time} before {action}"
+report_name = "{date} {target}"
+
+# Characters that are never used in a file or folder name (Windows and macOS), replaced by a space and tidied.
+forbidden_chars = "<>:\"/\\|?*"
+# Names Windows will not take as a file or folder name, whatever the extension.
+reserved_names = ["CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"]
+# Longest a name part may be, so a full path stays under what Windows allows.
+max_name_len = 60
+
+# The default friendly name of a screen is "<brand> <model>" from the library. These replace it for a library model
+# (key = its id, "<brand>/<file name>"). A person can rename a screen once; that is stored by its EDID and serial.
+# A television's long library name ("LG OLED C4 / B4 (OLED42C4 to OLED83C4 ...)") is cut at the first of these.
+tv_cut_at = [" (", " / "]
+
+# Serial numbers that identical monitors share (the EDID's "no serial" fillers). Two screens with one of these differ
+# only by where they are plugged in, so the connection is part of the key their names and folders are kept under.
+placeholder_serials = ["01010101", "00000000", "FFFFFFFF"]
+
+[friendly]
+"msi/mpg-271qr-x50" = "MSI X50"
+"asus/pg27aqn" = "ASUS PG27AQN"
+"apple/macbook-air-13-15-m2-m5" = "MacBook Air"
+"apple/macbook-pro-14-16-m1-m3-xdr" = "MacBook Pro"
+"apple/macbook-pro-14-16-m4-m5-xdr" = "MacBook Pro"
+"apple/imac-24-m4" = "iMac"
+"apple/pro-display-xdr" = "Pro Display XDR"
+"apple/studio-display-2022" = "Studio Display"
+"apple/studio-display-xdr" = "Studio Display XDR"

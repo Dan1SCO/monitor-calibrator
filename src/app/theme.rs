@@ -368,6 +368,59 @@ pub fn tick_row(ui: &mut Ui, ticked: &mut bool, label: &str, desc: &str) -> Resp
     resp
 }
 
+/// A row the whole of which is clickable that does something (not a choice): a bold label, a description that wraps, a
+/// chevron at the right. The height follows the wrapped text, so a long line on a phone is not cut off.
+pub fn action_row(ui: &mut Ui, label: &str, desc: &str, enabled: bool) -> Response {
+    let p = palette_of(ui);
+    let w = ui.available_width();
+    let galley = (!desc.is_empty()).then(|| {
+        ui.painter().layout(
+            desc.to_string(),
+            FontId::proportional(15.0),
+            p.text2,
+            (w - 64.0).max(80.0),
+        )
+    });
+    let ink = if enabled { p.text } else { p.text3 };
+    let name = ui.painter().layout(
+        label.to_string(),
+        FontId::proportional(18.0),
+        ink,
+        (w - 64.0).max(80.0),
+    );
+    let name_h = name.size().y;
+    let h = 14.0 + name_h + galley.as_ref().map_or(0.0, |g| g.size().y + 4.0) + 12.0;
+    let sense = if enabled {
+        Sense::click()
+    } else {
+        Sense::hover()
+    };
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, h.max(52.0)), sense);
+    let painter = ui.painter();
+    if enabled && resp.hovered() {
+        painter.rect_filled(rect, CornerRadius::same(8), p.raised);
+    }
+    if resp.has_focus() {
+        painter.rect_stroke(
+            rect,
+            CornerRadius::same(8),
+            Stroke::new(2.0, p.accent),
+            StrokeKind::Inside,
+        );
+    }
+    painter.galley(pos2(rect.left() + 16.0, rect.top() + 14.0), name, ink);
+    if let Some(g) = galley {
+        painter.galley(
+            pos2(rect.left() + 16.0, rect.top() + 14.0 + name_h + 4.0),
+            g,
+            p.text2,
+        );
+    }
+    let chev = Rect::from_center_size(pos2(rect.right() - 24.0, rect.center().y), vec2(16.0, 16.0));
+    paint_icon(painter, chev, Icon::ChevronRight, p.text2);
+    resp
+}
+
 /// Label on the left, value at the right edge, one quiet line under it.
 pub fn value_row(ui: &mut Ui, label: &str, value: &str, desc: &str) {
     let p = palette_of(ui);

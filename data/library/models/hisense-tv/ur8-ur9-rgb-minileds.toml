@@ -1,0 +1,44 @@
+# Hisense RGB MiniLED: UR8 and UR9 (2026). The U9 / U9N is a separate line, not covered (no sources read).
+brand = "Hisense"
+model = "UR8 / UR9 RGB MiniLED"
+aliases = ["UR8", "UR9"]
+# EDID not found.
+panel = "hisense-tv-rgb-minileds"
+size_in = [55, 65, 75, 85, 100]
+resolution = "3840x2160"
+max_hz = 180
+year = 2026
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Local dimming", osd_path = "UNVERIFIED, presumably the same menu as the U8 (Brightness > Local Dimming)" },
+  { feature = "Picture mode", osd_path = "Filmmaker, Theater Day and Theater Night read grayscale DeltaE 3.4 to 3.6 in a video review whose transcript mixes U8/U9 names, so it may not be about the UR9 (https://www.youtube.com/watch?v=oBZQatRIZow, UNVERIFIED)" },
+]
+ddc = "UNVERIFIED. Hisense Calman Ready covers 2023-2024 sets; a 2026 RGB set is not listed in the pages read (https://www.portrait.com/hisense-joins-calman-ready-program-with-automated-1d-3d-lut-calibration-capability/)."
+factory_calibrated = false
+notes = "UR9 980 zones, 180 Hz native panel, up to 3500 nits claimed (Digital Trends). Tom's Guide DeltaE 2.72 in Filmmaker on the replacement unit, peak 4370 nits HDR; first sample was replaced for being faulty. Digital Trends reviewed it Nov 2026; Tom's Guide Apr 2026."
+unverified = ["size_in", "all menu paths", "UR8 specs", "EDID", "Calman support", "panel type"]
+sources = [
+  "https://www.digitaltrends.com/home-theater/hisense-ur9-review/",
+  "https://www.tomsguide.com/tvs/qled-tvs/hisense-ur9-rgb-mini-led-tv-review",
+  "https://www.youtube.com/watch?v=oBZQatRIZow",
+]
+
+[tv]
+class = "tv"
+path_root = "UNVERIFIED"
+
+[tv.picture_mode]
+best = "Filmmaker Mode, Theater Day or Theater Night (video review, UNVERIFIED)"
+avoid = ["Energy Saving (default on first boot)", "Standard", "Vivid"]
+tip = "Tom's Guide found Filmmaker looked washed out on the first sample: unit variance."
+
+[tv.white_balance]
+layout = "UNVERIFIED"
+warning = "RGB backlight: a white-LED ccss does not apply"
+
+[tv.hdmi_pc]
+label = "UNVERIFIED"
+
+[tv.range]
+control = "UNVERIFIED"

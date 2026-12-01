@@ -1,0 +1,26 @@
+brand = "MSI"
+model = "MAG 274QRF-QD"
+aliases = ["Optix MAG274QRF-QD", "Optix MAG274QRF", "MAG 274QRF"]
+# EDID product code not found (no model code from a guide or linuxhw dump tied to this exact SKU). Left out on purpose.
+panel = "AUO-M270DAN08.2"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 165
+year = 2020
+srgb_mode = "none (Tom's Hardware: no sRGB mode at launch; the guide for later firmware may add one, unverified). Use a software gamut clamp (novideo_srgb on NVIDIA, AMD Custom Colour) or an ICC profile."
+modes_locking_colour = ["Premium Color", "Movie", "Anti-Blue", "Office"]
+measure_off = [
+  { feature = "HDR (DisplayHDR 400 edge-lit, dynamic)", osd_path = "Windows HDR off" },
+  { feature = "Anti Motion Blur backlight strobe (creates artifacts per Tom's Hardware)", osd_path = "Gaming > Anti Motion Blur = OFF" },
+  { feature = "Night Vision / AI Vision", osd_path = "Gaming > Night Vision = OFF" },
+  { feature = "Low Blue Light", osd_path = "Professional > Low Blue Light = OFF" },
+]
+ddc = "DDC/CI present (standard MSI scaler); RGB gains writable in User mode. Not tested here."
+factory_calibrated = false
+notes = "Quantum-dot WLED edge backlight, 147% sRGB claimed, 113% DCI-P3 for the non-QD MAG 274QRF. Near-perfect out-of-box accuracy in native gamut per Tom's Hardware but oversaturated for sRGB content. Panel confirmed by displayspecifications and the displaytech.org database."
+sources = [
+  "https://www.tomshardware.com/reviews/msi-optix-mag274qrf-qd-review-widest-color-gamut-yet",
+  "https://www.displayspecifications.com/en/model/8db2223c",
+  "https://displaytech.org/en/data/panels.in.monitors.htm?pan=M270DAN08.2",
+  "https://ledstrain.org/d/2681-how-to-buy-an-8bit-panel-monitor",
+]

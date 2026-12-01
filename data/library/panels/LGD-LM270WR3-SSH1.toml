@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LM270WR3-SSH1"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "sRGB (99%)"
+native_contrast = "1500:1"
+ccss_notes = "Argyll/DisplayCAL generic: WLED (LCD White LED family)"
+traps = ["Dell sources S2725QC from BOE and S2725QS from LG: check the panel before reusing a correction."]
+used_in = ["Dell S2725QS"]
+sources = ["https://www.displayspecifications.com/en/comparison/538c304be3"]
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+models = ["dell/s2725qs"]

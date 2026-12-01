@@ -47,6 +47,10 @@ pub struct Display {
     /// Mac: whether "Automatically adjust brightness" is on for this display. None when unknown.
     #[serde(default)]
     pub auto_brightness: Option<bool>,
+    /// A built-in screen: the computer's own model name and chip (for example "MacBook Air Apple M5"), which is
+    /// what tells one built-in panel from another. Empty for an external screen.
+    #[serde(default)]
+    pub computer: String,
 }
 
 impl Display {
@@ -76,14 +80,16 @@ impl Display {
     }
 }
 
-/// The display a backup was made for: the same monitor id, and among identical monitors the one on the same
-/// connection if it is still there (else the first).
+/// The display a backup was made for: the same monitor id on the same connection. When that connection is gone, the
+/// monitor is still found if it is the only one with this id; among identical monitors a different connection is
+/// not a match (None), because the put-back would reach the other monitor.
 pub fn find_saved<'a>(list: &'a [Display], id: &str, instance: &str) -> Option<&'a Display> {
     let same: Vec<&Display> = list.iter().filter(|d| d.monitor_id() == id).collect();
-    same.iter()
-        .find(|d| d.instance == instance)
-        .or(same.first())
-        .copied()
+    match same.iter().find(|d| d.instance == instance) {
+        Some(d) => Some(*d),
+        None if same.len() == 1 => Some(same[0]),
+        None => None,
+    }
 }
 
 /// List the active displays.

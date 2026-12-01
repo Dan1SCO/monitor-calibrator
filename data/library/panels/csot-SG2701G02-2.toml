@@ -1,0 +1,23 @@
+maker = "CSOT"
+part_numbers = ["SG2701G02-2"]
+tech = "mini-LED VA"
+backlight = "mini-LED"
+gamut = "wide"
+native_contrast = "4000:1 static (spec)"
+ccss_notes = "No exact database entry verified. Quantum-dot enhanced backlight, ~145% sRGB, 96-98.5% DCI-P3: use a QD-LED / wide-gamut white LED correction family."
+traps = [
+  "Part number is from DisplayNinja only, not confirmed by AOC or a teardown.",
+  "336-zone local dimming: disable or use full-field patches.",
+  "sRGB mode disables all colour controls and one reviewer saw a red tint.",
+  "VA panel: gamma and colour shift with viewing angle; keep the sensor on-axis.",
+]
+used_in = ["AOC Q27G3XMN"]
+sources = [
+  "https://www.displayninja.com/aoc-q27g3xmn-review/",
+  "https://arkivo.dev/monitors/aoc-q27g3xmn",
+]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'AOC Q27G3XMN Native (i1 Pro 2, CIE 1931 2°)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/aoc-q27g3xmn.ccss"]
+ccss_sources = ["aoc-q27g3xmn: https://colorimetercorrections.displaycal.net/hash/6c4cdc775a3ff194ffea71f7916cc598/AOC%20Q27G3XMN%20Native%20%28i1%20Pro%202%2C%20CIE%201931%202%C2%B0%29.ccss"]
+models = ["aoc/q27g3xmn"]

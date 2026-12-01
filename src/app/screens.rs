@@ -11,16 +11,28 @@ use super::{
 use crate::{
     data,
     flow::Pos,
-    jobs::{Job, Request, UndoWhat},
-    sys,
+    jobs::{Fix, Job, Request, UndoWhat},
+    matching, sys,
 };
 use eframe::egui::{self, Ui};
 use std::time::{Duration, Instant};
 
+/// The colorimeter's name for a person: Argyll lists it as `hid:/12 (X-Rite i1 DisplayPro, ColorMunki Display)`; the port
+/// and the second name are for the tools, not for people.
+fn instrument_label(text: &str) -> String {
+    match (text.find('('), text.rfind(')')) {
+        (Some(a), Some(b)) if a < b => text[a + 1..b]
+            .split(',')
+            .next()
+            .unwrap_or("")
+            .trim()
+            .to_string(),
+        _ => text.to_string(),
+    }
+}
+
 fn inches(d: &crate::display::Display) -> Option<f64> {
-    let e = d.edid.as_ref()?;
-    let (w, h) = (f64::from(e.width_cm), f64::from(e.height_cm));
-    (w > 0.0).then(|| (w * w + h * h).sqrt() / 2.54)
+    crate::data::display_inches(d)
 }
 
 impl App {
@@ -33,6 +45,7 @@ impl App {
         }
         match step.as_str() {
             "welcome" => self.s_welcome(ui),
+            "extras" => self.s_extras(ui),
             "plug_in" => self.s_plug_in(ui),
             "room" => self.s_room(ui),
             "goal" => self.s_goal(ui),
@@ -50,6 +63,18 @@ impl App {
             "white" => self.s_white(ui),
             "measure" => self.s_progress(ui, "measure"),
             "verify" => self.s_progress(ui, "verify"),
+            "meter_check" => self.s_meter_check(ui),
+            "fine_tune" => self.s_fine_tune(ui),
+            "evenness" => self.s_evenness(ui),
+            "compare" => self.s_compare(ui),
+            "apple_fine_tune" => self.s_apple(ui),
+            "hdr" => self.s_hdr(ui),
+            "lut" => self.s_lut(ui),
+            "tv_setup" => self.s_tv_setup(ui),
+            "tv_patterns" => self.s_tv_patterns(ui),
+            "tv_meter" => self.s_tv_meter(ui),
+            "tv_control" => self.s_tv_control(ui),
+            "tv_done" => self.s_tv_done(ui),
             "screen_done" => self.s_done(ui),
             "finish" => self.s_finish(ui),
             other => title(ui, &format!("[{other}]")),
@@ -62,7 +87,7 @@ impl App {
         }
     }
 
-    fn head(&self, ui: &mut Ui, step: &str) {
+    pub(super) fn head(&self, ui: &mut Ui, step: &str) {
         title(ui, &self.t(&format!("{step}_title")));
         let b = self.t(&format!("{step}_body"));
         if !b.is_empty() && !b.starts_with('[') {
@@ -78,7 +103,7 @@ impl App {
             .unwrap_or_default()
     }
 
-    fn head_named(&self, ui: &mut Ui, step: &str) {
+    pub(super) fn head_named(&self, ui: &mut Ui, step: &str) {
         title(
             ui,
             &self.tf(&format!("{step}_title"), &[("name", self.name())]),
@@ -103,6 +128,7 @@ impl App {
         for k in ["welcome_line_1", "welcome_line_2", "welcome_line_3"] {
             status(ui, true, &self.t(k));
         }
+        self.welcome_reminders(ui);
         ui.add_space(12.0);
         if let Some(e) = &self.load_error {
             callout(ui, &self.t("welcome_data_error"), e);
@@ -138,7 +164,7 @@ impl App {
             status(
                 ui,
                 true,
-                &self.tf("plug_in_found", &[("name", text.clone())]),
+                &self.tf("plug_in_found", &[("name", instrument_label(text))]),
             );
         } else {
             let waited = self.instrument_since.elapsed().as_secs();
@@ -167,6 +193,7 @@ impl App {
             .map(|t| self.pipe.warmup_for(t.as_deref()))
             .max()
             .unwrap_or(self.pipe.warmup_default_minutes)
+            .max(self.mac_warmup_floor())
     }
 
     fn s_room(&mut self, ui: &mut Ui) {
@@ -235,6 +262,7 @@ impl App {
             if theme::secondary_button(ui, &self.t("btn_open_displays_settings"), true).clicked() {
                 let _ = sys::open_settings(sys::Settings::Displays);
             }
+            self.mac_prechecks(ui);
         } else {
             let l = k(self, "room_night_light");
             tick_row(ui, &mut self.room.night_off, &l, "");
@@ -280,7 +308,7 @@ impl App {
                 format!("{size}{} x {}", d.width, d.height)
             };
             let mut t = self.displays[i].ticked;
-            let label = format!("{}   {}", i + 1, d.name);
+            let label = format!("{}   {}", i + 1, self.displays[i].friendly);
             if self.displays[i].argyll_no.is_none() {
                 // The measuring tool did not list this screen at the same place: measuring it could hit another one.
                 self.displays[i].ticked = false;
@@ -294,6 +322,15 @@ impl App {
             }
             if tick_row(ui, &mut t, &label, &desc).changed() {
                 self.displays[i].ticked = t;
+            }
+            if self.curve_only(i) {
+                ui.indent(("small", i), |ui| {
+                    callout(
+                        ui,
+                        &self.t("small_curve_only"),
+                        &self.t("small_curve_only_why"),
+                    );
+                });
             }
             ui.indent(("warn", i), |ui| {
                 if d.refresh_low() {
@@ -315,14 +352,12 @@ impl App {
                                 "btn_set_refresh",
                                 &[("hz", format!("{:.0}", d.max_refresh_hz))],
                             ),
-                            true,
+                            !self.is_busy(),
                         )
                         .clicked()
                     {
-                        match sys::set_refresh(&d.gdi_name, d.max_refresh_hz.round() as u32) {
-                            Ok(()) => self.displays[i].d.refresh_hz = d.max_refresh_hz,
-                            Err(e) => self.note = Some(format!("{e:#}")),
-                        }
+                        // Through the safe-change engine: checked, read back and logged like any other change.
+                        self.fix(i, Fix::Refresh(d.max_refresh_hz.round() as u32));
                     }
                 }
                 if d.hdr.as_ref().is_some_and(|h| h.enabled) {
@@ -353,6 +388,7 @@ impl App {
             });
             ui.add_space(4.0);
         }
+        self.batch_row(ui);
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             if theme::secondary_button(ui, &self.t("btn_show_numbers"), true).clicked() {
@@ -375,11 +411,22 @@ impl App {
 
     fn s_target(&mut self, ui: &mut Ui) {
         self.head(ui, "target");
-        let list: Vec<(String, String, String)> = self
-            .targets
-            .iter()
-            .map(|(k, t)| (k.clone(), t.title.clone(), t.note.clone()))
-            .collect();
+        // With the colorimeter's diffuser the room is measured and the list is only there to change the answer.
+        let show_list = if self.ambient_available() {
+            self.ambient_block(ui);
+            ui.add_space(8.0);
+            self.comfort.by_hand
+        } else {
+            true
+        };
+        let list: Vec<(String, String, String)> = if show_list {
+            self.targets
+                .iter()
+                .map(|(k, t)| (k.clone(), t.title.clone(), t.note.clone()))
+                .collect()
+        } else {
+            Vec::new()
+        };
         for (k, name, note) in list {
             let nits = self
                 .targets
@@ -423,20 +470,26 @@ impl App {
             if !self.displays[i].ticked {
                 continue;
             }
-            let sel = self.reference.idx == Some(i) && !self.reference.unconnected;
+            let sel = self.reference.idx == Some(i)
+                && !self.reference.unconnected
+                && self.reference.saved.is_none();
             if choice_row(
                 ui,
                 sel,
-                &format!("{}   {}", i + 1, self.displays[i].d.name),
+                &format!("{}   {}", i + 1, self.displays[i].friendly),
                 "",
             )
             .clicked()
             {
                 self.reference.idx = Some(i);
                 self.reference.unconnected = false;
+                self.reference.saved = None;
+                self.reference.reading = None;
+                self.reference.analysis = None;
                 self.reference.kind = self.kind_for(i);
             }
         }
+        self.saved_reference_rows(ui);
         if choice_row(
             ui,
             self.reference.unconnected,
@@ -447,6 +500,12 @@ impl App {
         {
             self.reference.unconnected = true;
             self.reference.idx = None;
+            self.reference.saved = None;
+            self.reference.reading = None;
+            self.reference.analysis = None;
+        }
+        if self.reference.saved.is_some() {
+            meta(ui, &self.t("ref_saved_note"));
         }
         if self.reference.idx.is_some() || self.reference.unconnected {
             section(ui, &self.t("ref_kind_title"));
@@ -472,15 +531,27 @@ impl App {
     }
 
     fn s_ref_measure(&mut self, ui: &mut Ui) {
-        let name = match self.reference.idx {
-            Some(i) if !self.reference.unconnected => self.name_of(i),
+        let saved = self.reference.saved.and_then(|i| self.refs.get(i)).cloned();
+        let name = match (&saved, self.reference.idx) {
+            (Some(r), _) => r.name.clone(),
+            (None, Some(i)) if !self.reference.unconnected => self.name_of(i),
             _ => self.t("ref_other_device"),
         };
-        title(ui, &self.tf("ref_measure_title", &[("name", name)]));
-        if self.reference.unconnected {
-            body(ui, &self.t("ref_measure_body_other"));
+        if saved.is_some() {
+            title(ui, &self.tf("ref_saved_title", &[("name", name)]));
+            body(ui, &self.t("ref_saved_body"));
         } else {
-            body(ui, &self.t("ref_measure_body"));
+            let key = if self.reference.unconnected || self.reference.idx.is_none() {
+                "ref_measure_title_other"
+            } else {
+                "ref_measure_title"
+            };
+            title(ui, &self.tf(key, &[("name", name)]));
+            if self.reference.unconnected {
+                body(ui, &self.t("ref_measure_body_other"));
+            } else {
+                body(ui, &self.t("ref_measure_body"));
+            }
         }
         ui.add_space(16.0);
         if self.busy == Some(Job::Quick) || self.busy == Some(Job::Read) {
@@ -516,13 +587,26 @@ impl App {
                 if let Some(p) = a.srgb_area_pct {
                     value_row(ui, &self.t("row_range"), &format!("{p:.0}%"), "");
                 }
+            } else if let Some(r) = &saved {
+                value_row(
+                    ui,
+                    &self.t("row_tone"),
+                    &super::extras::curve_words(r),
+                    &self.tf(
+                        "ref_saved_measured",
+                        &[("date", r.measured.clone()), ("what", r.correction_label())],
+                    ),
+                );
+                if let Some(p) = r.range_pct {
+                    value_row(ui, &self.t("row_range"), &format!("{p:.0}%"), "");
+                }
             } else {
                 meta(ui, &self.t("ref_tone_assumed"));
             }
         }
     }
 
-    fn error_text(&self) -> Option<String> {
+    pub(super) fn error_text(&self) -> Option<String> {
         self.pos
             .display
             .and_then(|i| self.displays.get(i))
@@ -599,16 +683,14 @@ impl App {
             }
         }
         ui.add_space(8.0);
-        let known: Vec<_> = self
-            .known
-            .iter()
-            .filter(|k| {
-                self.name_of(chosen)
-                    .to_lowercase()
-                    .contains(&k.model.to_lowercase())
-            })
-            .map(|k| (k.model.clone(), k.source.clone()))
-            .collect();
+        let known: Vec<_> = data::known_for(
+            &self.known,
+            self.monitor_of(chosen),
+            &self.displays[chosen].d.name,
+        )
+        .into_iter()
+        .map(|k| (k.model.clone(), k.source.clone()))
+        .collect();
         if !known.is_empty() {
             if theme::text_button(ui, &self.t("best_where")).clicked() {
                 self.where_open = !self.where_open;
@@ -623,9 +705,25 @@ impl App {
 
     fn s_ref_limits(&mut self, ui: &mut Ui) {
         self.head_named(ui, "ref_limits");
-        let (Some(i), Some(r)) = (self.pos.display, self.reference.analysis.clone()) else {
-            quiet(ui, &self.t("ref_limits_unknown"));
+        let Some(i) = self.pos.display else {
             return;
+        };
+        let saved = self.reference.saved.and_then(|k| self.refs.get(k)).cloned();
+        let goal = match (&saved, &self.reference.analysis) {
+            (Some(r), _) => matching::Goal {
+                white_nits: r.nits,
+                range_pct: r.range_pct,
+                gamma: r.gamma.unwrap_or(2.2),
+            },
+            (None, Some(a)) => matching::Goal {
+                white_nits: a.white_nits,
+                range_pct: a.srgb_area_pct,
+                gamma: self.goal_for(i).gamma(),
+            },
+            _ => {
+                quiet(ui, &self.t("ref_limits_unknown"));
+                return;
+            }
         };
         let Some(b) = self.displays[i].before.clone() else {
             quiet(ui, &self.t("ref_limits_unknown"));
@@ -638,8 +736,11 @@ impl App {
             .map_or(b.white_nits, |v| {
                 b.white_nits * f64::from(v.max) / f64::from(v.cur.max(1))
             });
-        for m in crate::matching::feasible(&r, &b, max) {
-            let key = format!("match_{}_{}", m.what, if m.ok { "ok" } else { "no" });
+        for m in self.match_rows(i, goal, max, b.srgb_area_pct) {
+            let key = m
+                .note
+                .clone()
+                .unwrap_or_else(|| format!("match_{}_{}", m.what, if m.ok { "ok" } else { "no" }));
             let vars: Vec<(&str, String)> = m.vars.iter().map(|(k, v)| (*k, v.clone())).collect();
             status(ui, m.ok, &self.t(&format!("match_{}", m.what)));
             quiet(ui, &self.tf(&key, &vars));
@@ -652,7 +753,12 @@ impl App {
                 }
             }
         }
-        if let Some(rn) = self.ref_connected() {
+        if let Some(r) = &saved {
+            for l in r.limits(&self.observers, &self.observer_id, &self.correction_name(i)) {
+                quiet(ui, &self.t(l.key()));
+            }
+            self.displays[i].matched_to = Some(r.name.clone());
+        } else if let Some(rn) = self.ref_connected() {
             let n = self.name_of(rn);
             self.displays[i].matched_to = Some(n);
         }
@@ -680,7 +786,7 @@ impl App {
                 None => status(
                     ui,
                     true,
-                    &self.tf("setup_saved", &[("n", info.saved.len().to_string())]),
+                    &self.tf("setup_saved", &[("n", info.saved.to_string())]),
                 ),
                 Some(k) => {
                     quiet(ui, &self.t(k));
@@ -706,7 +812,7 @@ impl App {
                         .size(18.0)
                         .strong(),
                 );
-                ui.label(egui::RichText::new(s).size(18.0));
+                ui.add(egui::Label::new(egui::RichText::new(s).size(18.0)).wrap());
             });
         }
         if self.monitor_of(i).is_some_and(|m| m.traps.oled_dims_static) {
@@ -751,7 +857,7 @@ impl App {
             };
             ui.horizontal_top(|ui| {
                 ui.label(egui::RichText::new(format!("{n}.")).size(18.0).strong());
-                ui.label(egui::RichText::new(self.t(&key)).size(18.0));
+                ui.add(egui::Label::new(egui::RichText::new(self.t(&key)).size(18.0)).wrap());
             });
         }
         ui.add_space(12.0);
@@ -965,7 +1071,7 @@ impl App {
         }
     }
 
-    fn progress_inline(&self, ui: &mut Ui, id: &str) {
+    pub(super) fn progress_inline(&self, ui: &mut Ui, id: &str) {
         let f = self.progress.as_ref().map_or(0.0, |p| p.fraction);
         let stage = self
             .progress
@@ -1039,7 +1145,7 @@ impl App {
                     }
                 });
             }
-        } else {
+        } else if !p.stage.is_empty() {
             quiet(ui, &self.t(&p.stage));
         }
         if !p.note.is_empty() {
@@ -1063,10 +1169,7 @@ impl App {
         let goal = self.goal_for(i);
         let verdict = self
             .pipe
-            .verdict(
-                self.goal_distance(i, &a),
-                (a.gamma_avg - goal.gamma()).abs(),
-            )
+            .verdict(self.goal_distance(i, &a), self.tone_error(i, &a))
             .to_string();
         ui.label(
             egui::RichText::new(self.t(&format!("verdict_{verdict}")))
@@ -1153,6 +1256,7 @@ impl App {
                 });
             }
         }
+        self.done_extras(ui, i);
     }
 
     fn s_finish(&mut self, ui: &mut Ui) {
@@ -1164,15 +1268,12 @@ impl App {
             }
             let v = d.after.as_ref().map_or("still_off".to_string(), |a| {
                 self.pipe
-                    .verdict(
-                        self.goal_distance(i, a),
-                        (a.gamma_avg - self.goal_for(i).gamma()).abs(),
-                    )
+                    .verdict(self.goal_distance(i, a), self.tone_error(i, a))
                     .to_string()
             });
             value_row(
                 ui,
-                &d.d.name,
+                &d.friendly,
                 &self.t(&format!("verdict_short_{v}")),
                 d.matched_to.as_deref().unwrap_or(""),
             );
@@ -1211,19 +1312,23 @@ impl App {
                 if self.displays[i].run_dir.is_none() {
                     continue;
                 }
-                section(ui, &self.displays[i].d.name.clone());
+                section(ui, &self.displays[i].friendly.clone());
                 ui.horizontal(|ui| {
                     if theme::secondary_button(ui, &self.t("btn_restore_settings"), !self.is_busy())
                         .clicked()
                     {
-                        self.start_undo(i, UndoWhat::Settings);
+                        // Opens the sheet that lists exactly what goes back; it needs a held button to confirm.
+                        self.open_undo_what(i, UndoWhat::Settings);
                     }
                     if theme::secondary_button(ui, &self.t("btn_remove_profile"), !self.is_busy())
                         .clicked()
                     {
-                        self.start_undo(i, UndoWhat::Profile);
+                        self.open_undo_what(i, UndoWhat::Profile);
                     }
                 });
+                if theme::text_button(ui, &self.t("wrong_title")).clicked() {
+                    self.open_wrong(i);
+                }
                 for l in self.displays[i].undone.clone() {
                     status(ui, true, &l);
                 }
@@ -1241,10 +1346,28 @@ impl App {
                 title(ui, &self.t("recover_title"));
                 body(ui, &self.t("recover_body"));
                 ui.add_space(12.0);
+                // Each screen lists exactly what goes back; putting it back is a separate, held confirm on a sheet.
+                let mut review: Option<usize> = None;
                 if let Some(items) = &self.recover {
-                    for it in items {
+                    for (n, it) in items.iter().enumerate() {
                         match &it.result {
-                            None => body(ui, &it.name),
+                            None => {
+                                section(ui, &it.name);
+                                super::changes_ui::sheet_lines(ui, &it.sheet, &|now, back| {
+                                    self.tf(
+                                        "undo_row",
+                                        &[("now", now.to_string()), ("back", back.to_string())],
+                                    )
+                                });
+                                if it.pending.preview.is_some() {
+                                    quiet(ui, &self.t("recover_preview"));
+                                }
+                                if theme::secondary_button(ui, &self.t("recover_review"), true)
+                                    .clicked()
+                                {
+                                    review = Some(n);
+                                }
+                            }
                             Some(Ok(lines)) => {
                                 status(ui, true, &it.name);
                                 for l in lines {
@@ -1253,18 +1376,14 @@ impl App {
                             }
                             Some(Err(e)) => callout(ui, &it.name, e),
                         }
+                        ui.add_space(8.0);
                     }
                 }
+                if let Some(n) = review {
+                    self.open_recover_sheet(n);
+                }
                 ui.add_space(12.0);
-                let pending = self
-                    .recover
-                    .as_ref()
-                    .is_some_and(|r| r.iter().any(|i| i.result.is_none()));
                 ui.horizontal(|ui| {
-                    if pending && theme::primary_button(ui, &self.t("btn_put_back"), true).clicked()
-                    {
-                        self.do_recover();
-                    }
                     if theme::secondary_button(ui, &self.t("btn_continue"), true).clicked() {
                         self.recover = None;
                     }

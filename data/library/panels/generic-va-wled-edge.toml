@@ -1,0 +1,15 @@
+# Edge-lit curved ultrawide VA panels (LG 49GR85DC, Lenovo Legion R45w-30)
+maker = "various"
+part_numbers = ["part number not found"]
+tech = "VA"
+backlight = "WLED"
+gamut = "~P3 to sRGB (88% DCI-P3 class)"
+native_contrast = "~3000:1"
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+traps = ["edge white LED: gamma and white point shift with viewing angle"]
+used_in = ["Lenovo Legion R45w-30", "LG UltraGear 49GR85DC-B"]
+models = ["lenovo/legion-r45w-30", "lg/49gr85dc"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

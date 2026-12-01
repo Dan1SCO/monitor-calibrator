@@ -1,0 +1,60 @@
+# Panasonic OLED Z95A, Z90A, Z85A (2024), HCX Pro AI Processor MK II (Z95A). Canonical Panasonic tv section: other panasonic-tv files point here.
+brand = "Panasonic"
+model = "OLED Z95A / Z90A / Z85A (2024)"
+aliases = ["TV-55Z95AEB", "TV-65Z95AEB", "TV-77Z95A", "TX-55Z95A", "TX-65Z95A", "TX-55Z90A", "TX-65Z90A", "Z85A"]
+# EDID not found. PnP vendor probably MEI (Panasonic) UNVERIFIED.
+panel = "lgd-tv-woled-gen3-mla"   # Z95A is an MLA OLED (https://www.flatpanelshd.com/review.php?id=1731664370&subaction=showfull). Z90A/Z85A panel UNVERIFIED (probably EX-class, see lgd-tv-woled-gen2-evo-ex)
+size_in = [42, 48, 55, 65, 77]
+resolution = "3840x2160"
+max_hz = 144   # Z95B/Z90B 144 Hz per https://www.panasonic.com/uk/corporate/news/articles/brighter-rooms-bigger-screens-smarter-choice-panasonic-launches-its-2026-european-tv-line-up-led-by-flagship-oled-and-advanced-mini-led.html; Z95A: UNVERIFIED
+year = 2024
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Professional1/2 once the lock is set (lock settings: https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/)", "Game / True Game (Input Lag fixed to Fast: https://help.na.panasonic.com/wp-content/uploads/2024/08/eHELP_US_EN-Z95_Z85_W95-series.pdf)"]
+measure_off = [
+  { feature = "Ambient Sensor: Auto Brightness and Auto White Balance", osd_path = "Press the settings key for 2 s > Picture Settings > Ambient Sensor > Auto Brightness Off, Auto White Balance Off (eHELP https://help.na.panasonic.com/wp-content/uploads/2024/08/eHELP_US_EN-Z95_Z85_W95-series.pdf). Presets switch it on by default (https://www.avforums.com/reviews/panasonic-lz2000-tx-55lz2000b-4k-oled-tv-review.20269/)" },
+  { feature = "Intelligent Sensing (Filmmaker Mode turns the ambient sensor on)", osd_path = "Use Professional 2 or True Cinema instead of Filmmaker Mode when the sensor cannot be disabled (https://www.techradar.com/televisions/panasonic-z95a-review-a-bright-oled-tv-with-powerful-built-in-sound)" },
+  { feature = "Adaptive Backlight Control", osd_path = "Picture Settings > Brightness > Adaptive Backlight Control (eHELP)" },
+  { feature = "Peak Luminance", osd_path = "Picture Settings > Brightness > Advanced Settings > Peak Luminance (eHELP; fix for HDR runs)" },
+  { feature = "Black Expander, Adaptive Gamma Control, Dark Visibility", osd_path = "Picture Settings > Brightness > Advanced Settings (eHELP richersounds Z90 pdf https://www.richersounds.com/content/product_files/PanasonicZ90series.pdf); set neutral/off. Names of Smooth Motion Drive and Intelligent Frame Creation: UNVERIFIED path, switch off in Pro modes" },
+  { feature = "Auto AI picture effect", osd_path = "avoid Auto AI picture mode (eHELP lists Auto AI: adjusts luminance and colour temperature to environment)" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable; Calman uses a 10 percent window on OLED (https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/)" }
+]
+ddc = "UNVERIFIED. Calman Ready Connect over the network, not DDC/CI."
+factory_calibrated = true   # reviewers: "one of the most accurately calibrated displays": https://www.flatpanelshd.com/review.php?id=1708664626&subaction=showfull (MZ2000 text)
+notes = "FlatpanelsHD Z95A: Professional 2 for a dark room has gamma BT.1886 (about 2.4), Professional 1 for a bright room has gamma 2.2; both accurate without adjustment (https://www.flatpanelshd.com/review.php?id=1731664370&subaction=showfull). Colorimeter correction: DisplayCAL has 'Dom Panasonic-TV (GretagMacbeth i1 Pro)' and 'Panasonic-TV' (i1 Pro 2) entries of unstated panel/year, so UNVERIFIED for these; use the MLA/WOLED family ccss from panels/lgd-tv-woled-gen3-mla.toml."
+sources = [
+  "https://help.na.panasonic.com/wp-content/uploads/2024/08/eHELP_US_EN-Z95_Z85_W95-series.pdf",
+  "https://www.richersounds.com/content/product_files/PanasonicZ90series.pdf",
+  "https://www.flatpanelshd.com/review.php?id=1731664370&subaction=showfull",
+  "https://www.techradar.com/televisions/panasonic-z95a-review-a-bright-oled-tv-with-powerful-built-in-sound",
+  "https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/"
+]
+
+[tv]
+class = "tv"
+path_root = "Home > Display & Sounds > Picture Settings (eHELP US Z95/Z85). The settings key held for about 2 s also opens Picture Settings."
+
+[tv.picture_mode]
+best = "Professional 2 (dark room, BT.1886) or Professional 1 (bright room, gamma 2.2) (FlatpanelsHD Z95A). Filmmaker Mode is accurate out of the box (AVForums MZ2000/LZ2000 reviews) but on Z95A it is tied to Intelligent Sensing / the ambient sensor (TechRadar)."
+alternatives = ["True Cinema (no revision, no sensing: TechRadar)", "Filmmaker Mode", "True Game / Game"]
+avoid = ["Dynamic", "Auto AI", "Normal", "Sport", "Dolby Vision Vivid"]
+mode_list = "Dynamic, Auto AI, Normal, Sport, Cinema, FILMMAKER MODE, True Cinema, Professional1, Professional2, Game, True Game, Dolby Vision Vivid/IQ/Dark/Game (eHELP; Netflix Adaptive Calibrated Mode is also listed by Panasonic US https://shop.panasonic.com/products/panasonic-oled-tv-z95a-series). If an ISF dealer sets the modes, Professional1/2 are shown as ISF Day and ISF Night (eHELP)."
+
+[tv.white_balance]
+layout = "Picture Settings > Color Management Settings > White Balance Adjustment: R/G/B-Gain (bright) and R/G/B-Cutoff (dark); More Detailed Adjustment holds Input Signal Level, Gamma and per-level gains (eHELP). Calman: 2-point greyscale then multipoint; 2024 and newer use a 3D LUT slot for colour; older models use CMS (https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/)."
+gamma_menu = "Picture Settings > Brightness > Advanced Settings > Gamma, and in More Detailed Adjustment (eHELP)"
+
+[tv.calibration]
+autocal = "Calman Ready, Calman Home/Studio/Ultimate 5.17.1 or newer, firmware RS8141/3009 or later (3011 Japan). Compatible per Portrait: 2024 Z85A, Z90A, Z95A (OLED), W90A, W95A (LCD); 2025 Z90B, Z95B; older HZ, JX, JZ, LZ, MZ with different workflow (https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/)."
+lut_upload = "2024 and newer: 3D LUT slots on the Targets page, pair a LUT with a picture mode (same page). Older models: CMS only."
+connect = "Settings gear > Picture > Option Settings > Calman Ready Connect shows the IP (2024+). 2013-2024 models: Picture > Viewing Mode Professional 1 or 2, Picture > Lock Settings, PIN as in the Portrait page, then ISFCCC Network (same page; may be disabled in firmware for some regions)."
+note = "AVForums could not get AutoCal working on the MZ2000 at review time (https://www.avforums.com/reviews/panasonic-mz2000-tx-55mz2000b-4k-mla-oled-tv-review.21072/)."
+
+[tv.hdmi_pc]
+label = "No separate PC label found. Chroma 4:4:4 comes from HDMI Settings > HDMI Auto Setting: Mode1 limits 60p to 4:2:0, Mode2 allows 4:4:4 at 60p, Mode3 also 120/144p; Mode3 only on HDMI 1 and 2 (eHELP)."
+path = "Home > Display & Sounds > Picture Settings > HDMI Settings > HDMI Auto Setting (eHELP). Stored per input. Input Lag Auto/Fast/Normal sits in the same menu."
+game_mode = "Game or True Game picture mode sets Input Lag to Fast (eHELP)."
+
+[tv.range]
+control = "HDMI Settings > HDMI/DVI RGB Range and HDMI YCbCr Range (eHELP)"
+options = "Auto / Full / Normal (eHELP); 'when the black level is not suitable, select Full'. Not valid in Dolby Vision picture modes."

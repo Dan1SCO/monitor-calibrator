@@ -1,0 +1,15 @@
+# Fast IPS gaming panels whose maker could not be identified (HP OMEN 27qs/27k, ViewSonic XG271QG/XG320U, BenQ EX270QM, ASUS XG27AQM/PG279QM, Acer XB273U F5, Samsung S9 5K)
+maker = "various"
+part_numbers = ["part number not found"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "wide to ~P3 (90 to 98% DCI-P3, some about 99% Adobe RGB)"
+native_contrast = "~1000:1"
+ccss = "PFS_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'OMEN 27q (i1 Pro 2)'; 'BenQ EX270QM (i1 Pro 2)'; 'ASUSTek COMPUTER INC ROG XG27AQM WG (i1 Pro 2)'; 'ASUSTek COMPUTER INC ROG PG279QM (i1 Pro 2)'."
+ccss_family = "PFS_Phosphor"
+ccss_files = ["ccss/omen-27q.ccss", "ccss/benq-ex270qm.ccss", "ccss/asus-xg27aqm-wg.ccss", "ccss/asus-pg279qm.ccss"]
+ccss_sources = ["omen-27q: https://colorimetercorrections.displaycal.net/hash/68237a5de42c3fbd457c6ad5ef81da4a/OMEN%2027q%20%28i1%20Pro%202%29.ccss", "benq-ex270qm: https://colorimetercorrections.displaycal.net/hash/57d3caebac70fb8c1505b26653f2672b/BenQ%20EX270QM%20%28i1%20Pro%202%29.ccss", "asus-xg27aqm-wg: https://colorimetercorrections.displaycal.net/hash/708035b567cbba804470be47df8bf844/ASUSTek%20COMPUTER%20INC%20ROG%20XG27AQM%20WG%20%28i1%20Pro%202%29.ccss", "asus-pg279qm: https://colorimetercorrections.displaycal.net/hash/eaf581dcfb58a401c5535f002338753c/ASUSTek%20COMPUTER%20INC%20ROG%20PG279QM%20%28i1%20Pro%202%29.ccss"]
+traps = ["a plain WLED matrix reads wide-gamut phosphor panels wrongly: measure the primaries with a spectrometer if possible, else use PFS_Phosphor"]
+used_in = ["Acer Predator XB273U F5", "ASUS ROG Swift PG279QM", "ASUS ROG Strix XG27AQM", "BenQ MOBIUZ EX270QM", "HP OMEN 27k", "HP OMEN 27qs G2", "HP OMEN 27qs", "Samsung ViewFinity S9 S90PC", "ViewSonic ELITE XG271QG", "ViewSonic ELITE XG320U"]
+models = ["acer/predator-xb273u-f5", "asus/pg279qm", "asus/xg27aqm", "benq/mobiuz-ex270qm", "hp/omen-27k", "hp/omen-27qs-g2", "hp/omen-27qs", "samsung/viewfinity-s9-s90pc", "viewsonic/elite-xg271qg", "viewsonic/elite-xg320u"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

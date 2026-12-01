@@ -1,0 +1,25 @@
+brand = "ASUS"
+model = "ROG Strix XG27AQM"
+aliases = ["XG27AQM"]
+# edid: not found
+panel = "generic-ips-wled-wide"   # was UNVERIFIED-AUO-27-QHD-270Hz-FastIPS
+# panel hint: AUO Fast IPS 27" QHD 240/270Hz, WLED; exact part number not found. ccss family: WLED.
+size_in = 27
+resolution = "2560x1440"
+max_hz = 270
+year = 2021
+srgb_mode = "GameVisual > sRGB Mode; locks Color Temp, Brightness, Contrast, ASCR, Saturation, Gamma (ASUS manual)."
+modes_locking_colour = ["sRGB", "Racing (ASCR, Saturation)", "MOBA (ASCR, Saturation)", "Scenery/Cinema (Gamma)"]
+measure_off = [
+  { feature = "ASCR (dynamic contrast)", osd_path = "OSD Image > ASCR - off" },
+  { feature = "Shadow Boost / Dynamic Shadow Boost", osd_path = "OSD Image - off" },
+  { feature = "ELMB", osd_path = "off" },
+  { feature = "HDR", osd_path = "off" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Spec: 97% DCI-P3, 150% sRGB, DisplayHDR 400, dE<=2."
+sources = [
+  "https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/XG27AQM/XG27AQM_English.pdf",
+  "https://rog.asus.com/monitors/27-to-31-5-inches/rog-strix-xg27aqm-model/spec/",
+]

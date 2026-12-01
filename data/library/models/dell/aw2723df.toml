@@ -1,0 +1,24 @@
+brand = "Dell"
+model = "Alienware AW2723DF"
+aliases = ["AW2723DF", "Alienware 27 Gaming Monitor AW2723DF", "Dell part 210-BFEK", "mfr part CTR1D"]
+# edid: PnP "DEL"; product code not found
+panel = "dell-aw2723df-nano-ips-27-qhd"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 280
+year = 2022
+srgb_mode = "Creator preset mode has an sRGB colour space option (DisplayCAL forum poster confirms 'sRGB creator mode'). Exact OSD path not verified."
+modes_locking_colour = ["Creator (sRGB)", "Standard"]
+measure_off = [
+  { feature = "HDR (DisplayHDR 600 edge LED, brightness control locked while on)", osd_path = "Windows HDR off" },
+  { feature = "Response time overdrive (use Normal/Fast, extreme overshoots)", osd_path = "OSD > Game > Response Time" },
+  { feature = "Overclock to 280 Hz", osd_path = "OSD (leave at 240 Hz or lower while measuring)" },
+]
+ddc = "DDC/CI toggle in OSD. Not verified for gains or gamma 0x72."
+factory_calibrated = true
+notes = "Fast IPS Nano Color, 100% sRGB / 95% DCI-P3. DisplayCAL forum: a community ccss looks like the built-in PFS Phosphor correction (suspected KSF/PFS W-LED); only the i1Pro2-measured community file exists."
+sources = [
+  "https://www.dell.com/en-us/shop/alienware-27-gaming-monitor-aw2723df/apd/210-bfek/computer-monitors",
+  "https://hub.displaycal.net/forums/topic/alienware-aw2723df-which-correction-to-use/",
+  "https://www.displaydb.com/compare/dell-alienware-aw2725df/dell-alienware-aw2723df",
+]

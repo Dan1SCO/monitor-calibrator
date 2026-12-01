@@ -1,0 +1,15 @@
+# 27 inch QHD IPS (KTC H27T22C), sibling of the PG27AQN M270DAN10.0 with a different revision
+maker = "AUO"
+part_numbers = ["M270DAN08.B"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (about 90% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+traps = ["single forum source for the part number"]
+used_in = ["KTC H27T22C"]
+models = ["ktc/h27t22c"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

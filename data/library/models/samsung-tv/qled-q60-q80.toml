@@ -1,0 +1,56 @@
+# Samsung QLED TV: Q60/Q70/Q80/Q90 (2020-2024), Q8F/Q7F (2025), 32 to 98 inch 4K
+brand = "Samsung"
+model = "QLED Q60/Q70/Q80/Q90 series (Q60T..Q80D, Q8F, Q7F)"
+aliases = ["Q80T", "Q80C", "Q80D", "GQ55Q70T", "QE65Q80C", "Q8F", "Q7F"]
+# EDID not found.
+panel = "samsung-tv-qled-led-va"
+size_in = [32, 43, 50, 55, 65, 75, 85, 98]
+resolution = "3840x2160"
+max_hz = 120
+year = 2020
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game"]
+measure_off = [
+  { feature = "Ambient light sensor / Brightness Optimization", osd_path = "General & Privacy > Power and Energy Saving > Brightness Optimization = Off (https://www.samsung.com/au/support/tv-audio-video/how-to-troubleshoot-when-the-screen-brightness-of-your-samsung-tv-changes-automatically/). Older sets: Eco Solution > Ambient Light Detection (https://www.hdrgamer.com/2022/11/samsung-tv-settings-for-hdr-gaming.html). On a Q70T the light sensor could not be disabled at all (https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/)" },
+  { feature = "Energy Saving Solution, Motion Lighting, Brightness Reduction", osd_path = "Power and Energy Saving, same page: all Off" },
+  { feature = "Contrast Enhancer", osd_path = "Picture > Expert Settings > Contrast Enhancer = Off (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/)" },
+  { feature = "Local Dimming (Q80 series direct LED)", osd_path = "Picture > Expert Settings > Local Dimming: availability varies by model and region (same source); PC-labelled input turns global dimming off on older Samsung sets (https://www.avforums.com/threads/samsung-global-dimming-game-mode-fix.2170862/page-5)" },
+  { feature = "Color Booster, Auto HDR Remastering, Picture Clarity, Film Mode", osd_path = "Picture > Expert Settings: Off (same Samsung CA page)" },
+  { feature = "Colour Tone", osd_path = "Picture > Expert Settings > Color Tone = Warm2 (https://www.samsung.com/us/support/answer/ANS10006970/ lists Warm options; Cool and Standard only in Dynamic)" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Q70T user found white balance range -50 to +50 and used R-Gain +50, G-Gain +41, B-Gain -17, offsets +2/+4/0 to reach 6500 K, with the blue primary too violet and sRGB/P3 clamping needing EDID primaries (https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/). Q80C is a direct-LED full-array VA with 8 bit plus FRC (https://www.displayspecifications.com/en/comparison/511934515f). The DisplayCAL database holds Q80T i1 Pro 2 spectral entries (https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*)."
+sources = [
+  "https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/",
+  "https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/",
+  "https://www.samsung.com/au/support/tv-audio-video/how-to-troubleshoot-when-the-screen-brightness-of-your-samsung-tv-changes-automatically/",
+  "https://www.displayspecifications.com/en/comparison/511934515f",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture > Expert Settings (https://www.samsung.com/us/support/answer/ANS10006970/)"
+
+[tv.picture_mode]
+best = "FILMMAKER MODE where present, else Movie (Samsung CA lists Dynamic, Standard, Eco, Movie, Filmmaker: https://www.samsung.com/in/support/tv-audio-video/how-to-adjust-picture-settings-on-your-samsung-smart-tv/). UNCONFIRMED per model: Filmmaker Mode appears on 2020 and later sets."
+avoid = ["Dynamic", "Standard", "Eco"]
+
+[tv.white_balance]
+layout = "Picture > Expert Settings > White Balance. Many Q-series offer 2-Point (R/G/B Gain and Offset, -50 to +50) and, on higher models, 20-Point (https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/, http://www.tvfindr.com/guides/samsung-picture-settings/). UNCONFIRMED which Q-series lack 20-point."
+cms = "Color Space Settings > Custom (see samsung-tv/neo-qled-qn90-series). Presence on low-end Q-series UNCONFIRMED."
+
+[tv.gamma]
+options = ["BT.1886", "2.2", "ST.2084", "HLG"]
+source = "http://www.tvfindr.com/guides/samsung-picture-settings/"
+
+[tv.colour_space]
+settings = "Picture > Expert Settings > Color Space Settings (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/)"
+
+[tv.hdmi_pc]
+label = "Rename the source to PC: on a Q6R this stopped global dimming and gave 4:4:4 (https://www.avforums.com/threads/samsung-global-dimming-game-mode-fix.2170862/page-5)"
+input_signal_plus = "Settings > All Settings > Connection > External Device Manager > Input Signal Plus (https://www.samsung.com/ca/support/tv-audio-video/use-game-mode-on-your-samsung-smart-tv/); 2020 and earlier called it UHD HDMI Color (https://www.samsung.com/us/support/answer/ANS10003978/)"
+
+[tv.range]
+control = "Picture > Expert Settings > HDMI Black Level (https://mclassic.com.hk/en/input-lag-and-settings/game-mode-settings-by-tv-brand/); labels UNCONFIRMED"

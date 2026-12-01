@@ -1,0 +1,15 @@
+# Samsung Odyssey Neo G9 57 inch, Neo G7 43 inch, Ark 55 inch and Lenovo Legion Y34wz-30 class mini-LED VA panels
+maker = "various"
+part_numbers = ["module numbers not found"]
+tech = "mini-LED VA"
+backlight = "mini-LED"
+gamut = "wide (about P3 with QD film)"
+native_contrast = "~2500:1 native"
+ccss = "QD-LED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+traps = ["local dimming zones move with the patch: use large patches and a grey surround", "sRGB mode locks channels"]
+used_in = ["Lenovo Legion Y34wz-30", "Samsung Odyssey Ark G97NC", "Samsung Odyssey Neo G7 G70NC", "Samsung Odyssey Neo G9 G95NC"]
+models = ["lenovo/legion-y34wz-30", "samsung/odyssey-ark-g97nc-55", "samsung/odyssey-neo-g7-g70nc-43", "samsung/odyssey-neo-g9-g95nc-57"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

@@ -1,0 +1,15 @@
+# 26.5/27 inch 4K 240 Hz QD-OLED, 166 PPI (Dell AW2725Q, ASUS PG27UCDM, AOC AG276UZD)
+maker = "Samsung Display"
+part_numbers = ["QMC265AA01-D01, QMC265AA01-D02"]
+tech = "QD-OLED"
+backlight = "OLED"
+gamut = "~P3 (about 99% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "QD-OLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Dell, AW2725QF (i1 Pro 2)'; 'ASUSTek COMPUTER INC PG27UCDM WG1 (i1 Pro 2)'; 'AOC AG276UZD (i1 Pro 2)'."
+ccss_family = "QD-OLED"
+ccss_files = ["ccss/dell-aw2725qf.ccss", "ccss/asus-pg27ucdm-wg.ccss", "ccss/aoc-ag276uzd.ccss"]
+ccss_sources = ["dell-aw2725qf: https://colorimetercorrections.displaycal.net/hash/394ae3917fc828e38550ce441d6bad11/Dell%2C%20AW2725QF%20%28i1%20Pro%202%29.ccss", "asus-pg27ucdm-wg: https://colorimetercorrections.displaycal.net/hash/fea5b1a1a2afe928410996d901b61b77/ASUSTek%20COMPUTER%20INC%20PG27UCDM%20WG1%20%28i1%20Pro%202%29.ccss", "aoc-ag276uzd: https://colorimetercorrections.displaycal.net/hash/9ba29f7a31090da4e539a20e338d6e90/AOC%20AG276UZD%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: use fixed small patches", "OLED care features off while measuring"]
+used_in = ["AOC AGON PRO AG276UZD", "ASUS ROG Swift OLED PG27UCDM", "Dell Alienware AW2725Q"]
+models = ["aoc/agon-pro-ag276uzd", "asus/pg27ucdm", "dell/aw2725q"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

@@ -1,0 +1,23 @@
+brand = "HP"
+model = "OMEN 27qs"
+aliases = ["OMEN by HP 27 inch QHD 240Hz Gaming Monitor", "OMEN 27qs 240Hz"]
+panel = "generic-ips-wled-wide"   # 27in QHD 240Hz IPS, W-LED edge, ~95% DCI-P3; part number not found   # was unidentified
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "Color > Display Mode > Standard (default; sRGB gamut in SDR, auto-switches to wide gamut when an HDR signal is detected). Native / Gaming = wide gamut"
+modes_locking_colour = ["HDR signal (all picture controls greyed)"]   # all 8 SDR picture modes keep RGB Gain Adjust per Tom's Hardware
+measure_off = [
+  { feature = "Dynamic contrast (8-zone edge dimming, SDR)", osd_path = "Image > Dynamic Contrast Off" },
+  { feature = "HDR", osd_path = "Windows HDR off (OSD switches mode automatically)" },
+  { feature = "Backlight strobe (Extreme Motion Blur Reduction)", osd_path = "Gaming > Extreme Motion Blur Reduction Off" },
+  { feature = "Adaptive-Sync", osd_path = "Gaming > Adaptive-Sync Off when strobe is tested" },
+]
+ddc = "Not tested. Unverified. No gamma control in OSD (fixed ~2.2), so DDC gamma writes unlikely."
+factory_calibrated = true
+notes = "Tom's Hardware: Standard is reference-level, needs no calibration. For Native, RGB 255/255/242 at 200 nits."
+sources = [
+  "https://www.tomshardware.com/monitors/gaming-monitors/hp-omen-27qs-240-hz-gaming-monitor-review",
+  "https://www.displayninja.com/hp-omen-27qs-review/",
+]

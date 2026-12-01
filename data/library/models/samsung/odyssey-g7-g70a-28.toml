@@ -1,0 +1,21 @@
+# Samsung Odyssey G7 (G70A), 28" 4K IPS 144 Hz flat (2021)
+brand = "Samsung"
+model = "Odyssey G7 G70A"
+aliases = ["S28AG70", "S28AG700", "LS28AG700NUXEN", "LS28AG700NEXXS", "LS28AG700NNXZA", "LS28AG702NUXEN", "G28AG70"]
+edid = [{ pnp = "SAM", product = "0x7176" }]   # linux-hardware.org LS28AG700N SAM7176
+panel = "innolux-M280DCA-E7B"   # module not verified; TFTCentral panel database lists Innolux M280DCA-E3B (28 in IPS-type 4K, DCI-P3 over 90 percent) from 2019 as a candidate only   # was unknown-ips-28-4k-144
+size_in = 28
+resolution = "3840x2160"
+max_hz = 144
+year = 2021
+srgb_mode = "Picture Mode sRGB (assumed from OSD family; 90 percent DCI-P3 native). Not verified."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Eye Saver Mode", osd_path = "Picture > Eye Saver Mode off" },
+  { feature = "Black Equalizer / Refresh Rate Optimizer", osd_path = "Game > Black Equalizer off; neither changes colour but keep defaults" },
+  { feature = "HDR400", osd_path = "off for SDR" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "DisplayCAL entries: 'Samsung Odyssey G7 LS28AG700N (i1 Pro 2)' CCSS (2022-01-10), 'Samsung LS28AG700N (ColorMunki)' CCSS, and CCMX 'G70A 2/25/22'. Hardware 300 cd/m2, 1000:1."
+sources = ["https://tftcentral.co.uk/news/samsung-announce-new-flat-ips-odyssey-g7-g5-and-g3-gaming-displays", "https://www.samsung.com/sg/monitors/gaming/odyssey-g70a-28-inch-uhd-144hz-1ms-ls28ag700nexxs/", "https://linux-hardware.org/?id=eisa%3Asamsung-sam7176", "https://tftcentral.co.uk/monitor_panel_parts", "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"]

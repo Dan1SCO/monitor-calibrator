@@ -1,0 +1,50 @@
+# The signal check: a USB capture device (UVC, a "HDMI to USB grabber") reads a grey wedge that a console, a streamer or a
+# computer shows, and the program says in plain words whether the levels arrive intact. Read by src/signal.rs. ffmpeg
+# opens the device (found by tv::patterns::find_ffmpeg: tools/<platform>/, then the path, then Homebrew's folders).
+
+[wedge]
+# The 16 grey steps, as full-range 8-bit codes, dark to light. 0 and 8 tell crushed blacks (a step that must differ from
+# black runs into it); 235, 240, 248 and 255 tell clipped whites; 16 and 235 are the video-range edges.
+codes = [0, 8, 16, 24, 32, 48, 64, 96, 128, 160, 192, 224, 235, 240, 248, 255]
+# Written for a console's media player or a picture viewer; the video is the same picture, Rec. 709 video range.
+width = 1920
+height = 1080
+file = "Grey steps"
+# The folder on the stick the picture and video go in.
+folder = "Signal check"
+video_seconds = 60
+# Reading a bar: the middle of it only, because a capture device may scale the picture a little or add a border.
+sample_width_share = 0.5
+sample_height_share = 0.5
+
+[capture]
+# How many frames are read; the last one is used (a device's first frames are often black or half made).
+frames = 20
+timeout_seconds = 20
+# What the device is asked for, in order, until one works. The first three are uncompressed: the program reads their
+# brightness values as they come, with no range conversion by ffmpeg. mjpeg is a compressed fallback (the check is less
+# certain, because the device's own JPEG encoder has already chosen a range).
+formats = ["yuyv422", "uyvy422", "nv12", "mjpeg"]
+# Arguments that list the capture devices, per operating system (ffmpeg writes the list to its error output).
+list_windows = ["-hide_banner", "-list_devices", "true", "-f", "dshow", "-i", "dummy"]
+list_macos = ["-hide_banner", "-f", "avfoundation", "-list_devices", "true", "-i", ""]
+# Device names that are not capture devices (the Mac lists its screens as "Capture screen 0").
+skip_names = ["Capture screen"]
+
+[verdict]
+# A step may be this many codes off its expected value and still agree.
+tolerance = 6.0
+# The edges of the two ranges.
+video_black = 16.0
+video_white = 235.0
+full_black = 0.0
+full_white = 255.0
+# Steps that must differ even in video range. Two steps closer than this share of what they should differ by have run
+# together: the darkest pair means crushed blacks, the lightest pair clipped whites.
+dark_pair = [0, 8]
+light_pair = [248, 255]
+merge_share = 0.5
+# Less than this much between the darkest and lightest step, or steps that go the wrong way by more than
+# `order_tolerance`, mean the picture is not the wedge.
+min_span = 60.0
+order_tolerance = 4.0

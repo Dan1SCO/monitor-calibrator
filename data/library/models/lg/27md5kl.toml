@@ -1,0 +1,20 @@
+brand = "LG"
+model = "UltraFine 5K 27MD5KL-B"
+aliases = ["27MD5KL", "27MD5KLB", "27MD5KLP-B (2023 revision)"]
+panel = "lgd-lm270qq2-spa1"
+size_in = 27
+resolution = "5120x2880"
+max_hz = 60
+year = 2019
+srgb_mode = "none (Mac display; use macOS colour profile). Thunderbolt 3, brightness set by macOS."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Auto brightness / True Tone equivalents", osd_path = "macOS System Settings > Displays" },
+]
+ddc = "Brightness driven over Thunderbolt/USB-C by macOS; no standard DDC gains expected. Unverified."
+factory_calibrated = true
+notes = "Glossy, 99% P3, 500 nits. Same 5K LG module family as 2019 to 2020 iMacs."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/3e70307d2d",
+  "https://forums.macrumors.com/threads/the-complete-list-of-27-5k-displays.2390249/page-22",
+]

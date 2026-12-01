@@ -1,0 +1,24 @@
+brand = "BenQ"
+model = "MOBIUZ EX2710Q"
+aliases = ["EX2710Q"]
+# edid: not found (no verified pnp/product code)
+panel = "LGD-LM270WQA-SSA2"
+panel_alternates = ["Innolux-M270KCJ-K7E"]   # sold with two different panels; check the panel label or EDID date/serial
+size_in = 27
+resolution = "2560x1440"
+max_hz = 165
+year = 2021
+srgb_mode = "Display Mode > sRGB (reviewer measured sRGB accuracy dE ~2.5, so only an approximate clamp)"
+modes_locking_colour = ["FPS", "RPG", "Racing", "Cinema", "HDRi modes", "sRGB (locks RGB gains)"]
+measure_off = [
+  { feature = "HDRi / Light Tuner / Brightness Intelligence", osd_path = "Picture > Brightness Intelligence (set Off); HDRi button on remote/OSD set Off" },
+  { feature = "Motion Blur Reduction (strobe)", osd_path = "Gaming > Motion Blur Reduction Off" },
+  { feature = "HDR mode", osd_path = "Picture > HDR Off, and Windows HDR off" },
+]
+ddc = "Not tested. Unverified: DDC/CI assumed present (BenQ OSD has a DDC/CI toggle under System); gains writable only in User colour temp mode."
+factory_calibrated = false
+notes = "Two panel variants exist (LG Display and Innolux). Monitor Garage measured the Innolux unit: 830:1 native contrast, 95.9% DCI-P3. 10-bit via 8-bit+FRC."
+sources = [
+  "https://www.displayspecifications.com/en/model/9edb276b",
+  "https://monitorgarage.com/en/monitor/benq-mobiuz-ex2710q/",
+]

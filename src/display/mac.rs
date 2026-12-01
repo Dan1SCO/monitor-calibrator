@@ -108,6 +108,27 @@ fn profiled_displays() -> Vec<Profiled> {
         .collect()
 }
 
+/// The Mac's own model name and chip, for example "MacBook Air Apple M5" (what tells one built-in panel from another).
+fn computer_name() -> String {
+    let Ok(out) = Command::new("system_profiler")
+        .args(["SPHardwareDataType", "-json"])
+        .output()
+    else {
+        return String::new();
+    };
+    let Ok(v) = serde_json::from_slice::<serde_json::Value>(&out.stdout) else {
+        return String::new();
+    };
+    let h = &v["SPHardwareDataType"][0];
+    format!(
+        "{} {}",
+        h["machine_name"].as_str().unwrap_or_default(),
+        h["chip_type"].as_str().unwrap_or_default()
+    )
+    .trim()
+    .to_string()
+}
+
 pub fn list() -> Result<Vec<Display>> {
     let mut ids = [0u32; 32];
     let mut count = 0u32;
@@ -207,6 +228,11 @@ pub fn list() -> Result<Vec<Display>> {
             hdr: hdr_state(id),
             scale,
             auto_brightness: prof.and_then(|p| p.auto_brightness),
+            computer: if built_in {
+                computer_name()
+            } else {
+                String::new()
+            },
             ..Display::default()
         });
     }

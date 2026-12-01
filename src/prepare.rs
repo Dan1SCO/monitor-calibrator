@@ -27,6 +27,20 @@ pub fn sha256_file(path: &Path) -> Result<String> {
 
 /// Download (when the cache has no matching file) and verify one package. Returns the archive path.
 fn fetch(p: &Package, cache: &Path, log: &mut dyn FnMut(&str)) -> Result<PathBuf> {
+    fetch_pinned(&p.url, &p.sha256, cache, log)
+}
+
+fn fetch_pinned(
+    url: &str,
+    sha256: &str,
+    cache: &Path,
+    log: &mut dyn FnMut(&str),
+) -> Result<PathBuf> {
+    let p = &Package {
+        platform: String::new(),
+        url: url.to_string(),
+        sha256: sha256.to_string(),
+    };
     let name = p.url.rsplit('/').next().context("bad url")?;
     let file = cache.join(name);
     if file.is_file() && sha256_file(&file)? == p.sha256 {
@@ -97,7 +111,8 @@ fn extract(archive: &Path, dest: &Path) -> Result<usize> {
                 continue;
             }
             if let Some(rel) = strip(&path) {
-                put(dest, &rel, &mut f, None)?;
+                let mode = f.unix_mode();
+                put(dest, &rel, &mut f, mode)?;
                 n += 1;
             }
         }
@@ -154,18 +169,88 @@ pub fn prepare(
         tools.argyll.source_url
     );
     fs::write(stick.join("tools").join("ARGYLL-NOTICE.txt"), notice)?;
+    prepare_ffmpeg(stick, cache, only, log)
+}
+
+/// Fetch the pinned ffmpeg builds (data/tools.toml `[ffmpeg]`) and put the listed files under `tools/<platform>/`.
+/// A platform with no pinned build (the Mac) uses the ffmpeg already on the computer.
+fn prepare_ffmpeg(
+    stick: &Path,
+    cache: &Path,
+    only: Option<&str>,
+    log: &mut dyn FnMut(&str),
+) -> Result<()> {
+    let pins = data::tools()?.ffmpeg;
+    for p in pins
+        .package
+        .iter()
+        .filter(|p| only.is_none_or(|o| o == p.platform))
+    {
+        let archive = fetch_pinned(&p.url, &p.sha256, cache, log)?;
+        let dest = stick.join("tools").join(&p.platform);
+        let mut z = zip::ZipArchive::new(File::open(&archive)?)?;
+        let mut n = 0;
+        for i in 0..z.len() {
+            let mut f = z.by_index(i)?;
+            let Some(path) = f.enclosed_name() else {
+                continue;
+            };
+            if f.is_dir() {
+                continue;
+            }
+            let mut c = path.components();
+            c.next();
+            let rel = c.as_path().to_string_lossy().replace('\\', "/");
+            if let Some(to) = p.files.get(&rel) {
+                let mode = f.unix_mode().or(Some(0o755));
+                put(&dest, to, &mut f, mode)?;
+                n += 1;
+            }
+        }
+        if n != p.files.len() {
+            bail!(
+                "{}: expected {} files from the ffmpeg archive, found {n}",
+                p.platform,
+                p.files.len()
+            );
+        }
+        log(&format!(
+            "ffmpeg {}: {n} files unpacked into {}",
+            pins.version,
+            dest.display()
+        ));
+    }
+    let notice = format!(
+        "ffmpeg {} (Windows: the \"essentials\" build by Gyan Doshi, {}) is included unchanged from {} (SHA-256 checked against the pin in data/tools.toml).\n\
+         ffmpeg is free software; this build is under the GNU General Public License version 3 (FFMPEG-LICENSE.txt in the tools folder, and {}).\n\
+         Source code: {}\n\
+         On a Mac the program uses the ffmpeg already installed (Homebrew: brew install ffmpeg); none is bundled.\n",
+        pins.version,
+        pins.build_url,
+        pins.package.first().map_or("", |p| p.url.as_str()),
+        pins.licence_url,
+        pins.source_url
+    );
+    fs::write(stick.join("tools").join("FFMPEG-NOTICE.txt"), notice)?;
     Ok(())
 }
 
 /// Copy a folder tree (keeps file modes on a Mac). Returns the number of files copied.
 fn copy_tree(from: &Path, to: &Path) -> Result<usize> {
+    copy_tree_except(from, to, &|_| false)
+}
+
+/// The same, leaving out the files `skip` says no to (the correction files of a kind the kit dropped).
+fn copy_tree_except(from: &Path, to: &Path, skip: &dyn Fn(&Path) -> bool) -> Result<usize> {
     let mut n = 0;
     fs::create_dir_all(to)?;
     for e in fs::read_dir(from).with_context(|| format!("cannot read {}", from.display()))? {
         let e = e?;
         let target = to.join(e.file_name());
         if e.file_type()?.is_dir() {
-            n += copy_tree(&e.path(), &target)?;
+            n += copy_tree_except(&e.path(), &target, skip)?;
+        } else if skip(&e.path()) {
+            continue;
         } else {
             fs::copy(e.path(), &target)?;
             n += 1;
@@ -182,7 +267,8 @@ pub struct StickParts<'a> {
     pub mac_app: Option<&'a Path>,
 }
 
-/// Lay out the stick: `data/`, the instructions, an empty `results/` folder and the programs. `source` is the
+/// Lay out the stick: `data/` (with the monitor library), the instructions, an empty `Displays/` folder and the
+/// programs. `source` is the
 /// folder that holds the project's `data/` and `stick/` (the project folder, or another stick).
 pub fn lay_out(
     source: &Path,
@@ -190,10 +276,16 @@ pub fn lay_out(
     parts: &StickParts,
     log: &mut dyn FnMut(&str),
 ) -> Result<()> {
-    fs::create_dir_all(stick.join("results"))?;
+    fs::create_dir_all(stick.join("Displays"))?;
     let same = fs::canonicalize(source).ok() == fs::canonicalize(stick).ok();
     if !same {
-        let n = copy_tree(&source.join("data"), &stick.join("data"))?;
+        // Correction files of a kind the kit dropped (`exclude_ccss_prefix` in the library rules) stay behind.
+        let rules = source.join("data").join("library").join("rules.toml");
+        let n = copy_tree_except(&source.join("data"), &stick.join("data"), &|p| {
+            p.parent().is_some_and(|d| d.ends_with("library/ccss"))
+                && p.file_name()
+                    .is_some_and(|f| crate::library::ccss_excluded(&rules, &f.to_string_lossy()))
+        })?;
         log(&format!("data: {n} files copied"));
         for name in ["README.txt", "OPEN-ON-MAC.txt"] {
             let from = source.join("stick").join(name);
@@ -202,6 +294,21 @@ pub fn lay_out(
                 log(&format!("{name}: copied"));
             }
         }
+    }
+    // The signal check's grey steps (a picture, and a video when ffmpeg is there) for a console's media player.
+    match crate::signal::config() {
+        Ok(cfg) => match crate::signal::write_wedge(&cfg, &stick.join(&cfg.wedge.folder)) {
+            Ok(f) => {
+                log(&format!("{}: picture written", f.picture.display()));
+                match (f.video, f.video_note) {
+                    (Some(v), _) => log(&format!("{}: video written", v.display())),
+                    (None, Some(n)) => log(&format!("grey steps video not made: {n}")),
+                    _ => {}
+                }
+            }
+            Err(e) => log(&format!("WARNING: the grey steps were not written: {e:#}")),
+        },
+        Err(e) => log(&format!("WARNING: signal.toml could not be read: {e:#}")),
     }
     if let Some(exe) = parts.win_exe {
         let name = "monitor-calibrator.exe";

@@ -1,0 +1,23 @@
+brand = "Dell"
+model = "Dell P1424H"
+aliases = ["P1424H", "Dell 14 Portable Monitor P1424H", "regulatory P1424Hf"]
+# edid: PnP "DEL" expected; product code not found. Unverified.
+panel = "generic-wled-ips-small"
+size_in = 14
+resolution = "1920x1080"
+max_hz = 60
+year = 2023
+srgb_mode = "none (no colour modes at all)"
+modes_locking_colour = []
+measure_off = [
+  { feature = "ComfortView (low blue light)", osd_path = "Left-edge ComfortView button toggles it (Dell guide). Hardware & Co measured RGB balance shifts strongly with it on." },
+]
+ddc = "UNCONFIRMED. Dell's guide lists Dell Display Manager compatibility as Yes for the P1424H (the C1422H says No), which suggests a DDC/CI link, but its OSD has only brightness (0-100) and ComfortView, 'No Contrast adjustment on OSD menu'. Expect brightness only; probe VCP 0x10, 0x12, 0x16-0x1A on hardware before trusting gains."
+factory_calibrated = false
+notes = "Same 14 inch FHD IPS spec as the C1422H: 300 cd/m2, 700:1, 72% NTSC, no calibration claim. Hardware & Co (i1 Display Pro + DisplayCAL) measured 326 cd/m2, near 100% sRGB, no colour controls so calibration could only touch brightness; green dominates RGB balance by about a third without ComfortView. Successor Dell P1425 (16:10, 400 cd/m2, 100% sRGB) is a different model (not researched). Dell guide says OSD English only."
+sources = [
+  "https://objects.icecat.biz/objects/mmo_112175106_1686404008_038_92326.pdf",
+  "https://www.dell.com/en-us/shop/dell-14-portable-monitor-p1424h/apd/210-bhrq/monitors-monitor-accessories",
+  "https://hardwareand.co/dossiers/peripheriques/analyse-du-moniteur-portable-p1424h-de-chez-dell",
+  "https://portablemonitorgearhq.com/blog/dell-p1424h-review",
+]

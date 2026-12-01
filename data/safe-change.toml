@@ -1,0 +1,70 @@
+# The safe-change engine's rules (src/changes.rs). Every change to a device goes: snapshot -> plan (checked against
+# the allow-list of its device class) -> one "Changes" card confirmed once -> applied one at a time with a read-back
+# -> logged. This file can only NARROW what the program allows: the never-write monitor codes below are also fixed in
+# the program, and a monitor's own capability list is always checked as well.
+
+# Keys that may be changed, per device class. A key not listed here is refused.
+[class.monitor_ddc]
+title_key = "changes_kind_monitor"
+# Standard MCCS codes: brightness, contrast, colour preset, red/green/blue gain, gamma. The monitor must also list
+# the code in its own capability string, and its data file may narrow this further.
+allow = ["ddc:0x10", "ddc:0x12", "ddc:0x14", "ddc:0x16", "ddc:0x18", "ddc:0x1A", "ddc:0x72"]
+
+[class.os_profile]
+title_key = "changes_kind_profile"
+# profile: install a new profile. profile_switch: make an installed one the screen's own (day and night).
+# curves: load the installed profile's curves into the screen again (a lost calibration).
+# curves_preview: the before and after toggle's temporary change (logged by the toggle itself, put back at its end).
+# hdr_profile: the profile Windows uses while HDR is on (a separate list from the SDR profile, which it never touches;
+# the read-back checks that). Windows only, and only for a screen that has HDR on.
+allow = ["profile", "profile_switch", "curves", "curves_preview", "hdr_profile"]
+
+[class.os_loader]
+title_key = "changes_kind_loader"
+allow = ["loader"]
+
+[class.os_refresh]
+title_key = "changes_kind_refresh"
+allow = ["refresh"]
+
+# Televisions and key presses (src/tv/). A key names its brand; an entry ending in * allows everything under that start.
+# The TV's own limits (which settings exist, their ranges, what the brand never receives) are in data/tv.toml and in the
+# program (`tv::link::fixed_deny`); this list only narrows what may be reached at all. Samsung's white balance, gamma and
+# Game mode, and every LG calibration upload, are not here on purpose: they are never sent.
+[class.tv_api]
+title_key = "changes_kind_tv"
+allow = ["lg:picture.*", "lg:other.*", "lg:itpg.*", "sony:video.*", "sony:adb.patchapp", "sony:adb.link", "samsung:picture.*"]
+
+# Remote keys that step a menu or a pattern pack (the names are in data/tv.toml [keys]).
+[class.key_press]
+title_key = "changes_kind_keys"
+allow = ["key:*"]
+
+# Monitor codes that are never written, whatever any file says: factory restore (0x04), geometry reset (0x05),
+# white-balance reset (0x08), input select (0x60), key lock (0xCA), OSD language/lock (0xCC), the vendor
+# unlock/overdrive registers (0xD6), and every manufacturer code from 0xE0 to 0xFF.
+[hard_deny]
+ddc = ["0x04", "0x05", "0x08", "0x60", "0xD6", "0xCA", "0xCC"]
+ddc_from = "0xE0"
+
+[undo]
+# "Undo all" is not a primary button: its sheet needs the confirm button held this long, so it cannot be hit by
+# accident. Per-row "Put back" and the "Something looks wrong?" list use the same sheet.
+confirm_hold_ms = 1200
+# How many recent changes the "Something looks wrong?" list shows.
+recent_count = 12
+
+# Plain words for the monitor codes, for the Changes card and the undo sheet.
+[ddc_labels]
+"0x10" = "Brightness"
+"0x12" = "Contrast"
+"0x14" = "Colour mode"
+"0x16" = "Red gain"
+"0x18" = "Green gain"
+"0x1A" = "Blue gain"
+"0x52" = "Active control"
+"0x6C" = "Red black level"
+"0x6E" = "Green black level"
+"0x70" = "Blue black level"
+"0x72" = "Gamma"
+"0x8D" = "Audio mute"

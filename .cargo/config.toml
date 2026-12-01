@@ -1,0 +1,2 @@
+# Nothing is set here on purpose. The Windows main-thread stack size is asked for in build.rs, which works from any
+# folder (this file is read only when cargo runs inside the project).

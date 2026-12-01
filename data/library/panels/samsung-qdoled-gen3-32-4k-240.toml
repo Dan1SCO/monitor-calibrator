@@ -1,0 +1,15 @@
+# 32 inch 4K 240 Hz third generation QD-OLED, sold by MSI, ASUS, Dell, Gigabyte, AOC, Samsung, HP, BenQ
+maker = "Samsung Display"
+part_numbers = ["QMB315AA01-C01 (240 Hz), 165 Hz variant"]
+tech = "QD-OLED"
+backlight = "OLED"
+gamut = "~P3 (about 99% DCI-P3, wider than P3 in native mode)"
+native_contrast = "true black, effectively infinite"
+ccss = "QD-OLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'MSI 321URX (i1 Pro 2, CIE 1931 2°)'; 'GIGA-BYTE TECHNOLOGY CO., LTD. AORUS FO32U2P (i1 Pro 2)'; 'Dell, AW3225QF (i1 Pro 2)'; 'Samsung Odyssey G80SD Graphics WG (i1 Pro 2)'."
+ccss_family = "QD-OLED"
+ccss_files = ["ccss/msi-mpg-321urx.ccss", "ccss/gigabyte-aorus-fo32u2p.ccss", "ccss/dell-aw3225qf.ccss", "ccss/samsung-odyssey-g80sd-wg.ccss"]
+ccss_sources = ["msi-mpg-321urx: https://colorimetercorrections.displaycal.net/hash/b2d3802c32072874b42bfbe3272f54eb/MSI%20321URX%20%28i1%20Pro%202%2C%20CIE%201931%202%C2%B0%29.ccss", "gigabyte-aorus-fo32u2p: https://colorimetercorrections.displaycal.net/hash/0090442d0e92338910a679226bc26e30/GIGA-BYTE%20TECHNOLOGY%20CO.%2C%20LTD.%20AORUS%20FO32U2P%20%28i1%20Pro%202%29.ccss", "dell-aw3225qf: https://colorimetercorrections.displaycal.net/hash/b219eb9975b4a5ca33779be0bc1b19d9/Dell%2C%20AW3225QF%20%28i1%20Pro%202%29.ccss", "samsung-odyssey-g80sd-wg: https://colorimetercorrections.displaycal.net/hash/b6892195a16008aeb414b88c0b95bb90/Samsung%20Odyssey%20G80SD%20Graphics%20WG%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: white patch luminance falls with window size, use a fixed small patch size for every reading", "sRGB/clamp presets lock RGB gains and gamma", "OLED care (pixel shift, static dimming, panel protect cycle) must be off or finished while measuring"]
+used_in = ["AOC AGON PRO AG326UD", "ASUS ROG Swift OLED PG32UCDM", "BenQ MOBIUZ EX321UZ", "Dell Alienware AW3225QF", "Dell Dell S3225QC", "Gigabyte AORUS FO32U2 Pro", "HP OMEN Transcend 32", "MSI MAG 321UPX QD-OLED", "MSI MPG 321URX QD-OLED", "Philips Evnia 32M2N8900", "Samsung Odyssey OLED G8 G80SD"]
+models = ["aoc/agon-pro-ag326ud", "asus/pg32ucdm", "benq/mobiuz-ex321uz", "dell/aw3225qf", "dell/s3225qc", "gigabyte/aorus-fo32u2-pro", "hp/omen-transcend-32", "msi/mag-321upx", "msi/mpg-321urx", "philips/evnia-32m2n8900", "samsung/odyssey-oled-g8-g80sd"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

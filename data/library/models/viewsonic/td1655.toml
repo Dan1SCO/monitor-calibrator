@@ -1,0 +1,26 @@
+brand = "ViewSonic"
+model = "ViewSonic TD1655 (also VA1655, VG1655 same OSD)"
+aliases = ["TD1655", "VA1655", "VG1655"]
+# edid: PnP "VSC" expected for ViewSonic; product code not found. Unverified.
+panel = "generic-wled-ips-small"
+size_in = 15.6
+resolution = "1920x1080"
+max_hz = 60
+# year omitted: not found in any source
+srgb_mode = "OSD > Color Adjust > Color Temperature > sRGB (https://manuals.viewsonic.com/TD1655)"
+modes_locking_colour = ["ViewMode presets other than Off (unconfirmed which lock User Color)"]
+measure_off = [
+  { feature = "Dynamic Contrast", osd_path = "OSD > Manual Image Adjust > Dynamic Contrast = 0" },
+  { feature = "Blue Light Filter", osd_path = "OSD > Manual Image Adjust > Blue Light Filter = 0" },
+  { feature = "ViewMode", osd_path = "OSD > ViewMode > Off" },
+  { feature = "Response Time overdrive", osd_path = "OSD > Manual Image Adjust > Response Time (Standard)" },
+]
+ddc = "UNCONFIRMED. Full OSD with User Color Red/Green/Blue 0-100 (https://manuals.viewsonic.com/TD1655), so gains exist in the OSD; whether they are reachable over DDC/CI on USB-C or HDMI is not documented. Probe VCP 0x16/0x18/0x1A."
+factory_calibrated = false
+notes = "ViewSonic datasheet: IPS, 250 cd/m2, 800:1 (TD1655, 6-bit true, 262K colours) or 1000:1 (VA1655, 8-bit = 6+FRC), colour gamut 64% sRGB size. Colour temperature presets: sRGB, Bluish (9300K), Cool (7500K), Native, Warm (5000K), User Color. Native is the recommended default. Inputs: Type C, HDMI. PCMag UK review describes OSD as full and well organised. Narrow gamut: a 1D curve cannot widen it, so report the gamut instead of claiming sRGB."
+sources = [
+  "https://www.viewsonic.com/global/products/sheet/TD1655",
+  "https://www.viewsonic.com/global/products/sheet/VA1655",
+  "https://manuals.viewsonic.com/TD1655",
+  "https://uk.pcmag.com/monitors/128572/viewsonic-td1655",
+]

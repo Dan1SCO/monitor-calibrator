@@ -1,0 +1,20 @@
+# Samsung ViewFinity S9 (S90PC), 27" 5K IPS 60 Hz (2024)
+brand = "Samsung"
+model = "ViewFinity S9 S90PC"
+aliases = ["S27C90", "S90PC", "LS27C900PAUXEN", "LS27C900"]
+panel = "generic-ips-wled-wide"   # module number not found   # was unknown-ips-27-5k-wled
+size_in = 27
+resolution = "5120x2880"
+max_hz = 60
+year = 2024
+srgb_mode = "Picture > Picture Mode > sRGB: TechPowerUp measured 99.9 percent sRGB, dE 2.22, white 7080 K, gamma 2.23. BT.709 mode is a copy of sRGB (3dnews). A DCI-P3 mode exists too. Then Custom 1 plus White Balance 2-Point R+2 G-1 B-11, brightness 17 gave dE 1.07, 6537 K."
+modes_locking_colour = ["sRGB", "DCI-P3", "BT.709"]
+measure_off = [
+  { feature = "Adaptive Picture / Eco light sensor and Eye Saver", osd_path = "default Eco mode uses the native wide gamut (140 percent sRGB); switch to sRGB or Custom 1, and turn Adaptive Picture and Eye Saver off" },
+  { feature = "Phone calibration slots", osd_path = "OSD has two slots for the SmartThings phone calibration; leave unused to avoid overwriting the mode you are measuring" },
+  { feature = "HDR", osd_path = "off for SDR" }
+]
+ddc = "UNVERIFIED. Smart-Monitor class firmware; Thunderbolt 4 and USB-C 90 W."
+factory_calibrated = true
+notes = "Built-in electronic calibration report; pre-calibrated for sRGB and DCI-P3 per TechRadar. Eco and Graphic presets gave 99.2-99.4 percent DCI-P3 (3dnews). Same 5K IPS recipe as the Smart Monitor M8 family. Edge-lit W-LED, DC dimming (flicker-free)."
+sources = ["https://www.techpowerup.com/review/samsung-viewfinity-s9/6.html", "https://www.techradar.com/pro/samsung-viewfinity-s9-s27c90-review", "https://3dnews.ru/1101877/obzor-samsung-viewfinity-s9-s90pc"]

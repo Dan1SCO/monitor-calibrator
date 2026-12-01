@@ -1,0 +1,30 @@
+brand = "MSI"
+model = "MAG 271QPX QD-OLED"
+aliases = ["MAG 271QPX QD-OLED E2", "MAG 271QP QD-OLED X24", "MAG 271QP QD-OLED X28", "MAG 274QP QD-OLED X24", "MAG 272QP QD-OLED X24", "MAG 273QP QD-OLED X24"]
+# EDID product = 3CD8 (decimal 15576) from MSI guide (MAG 271QPX QD-OLED (3CD8)). Later X24/X28/E2 sub-models likely use other codes; not confirmed.
+edid = [{ pnp = "MSI", product = "0x3CD8" }]
+panel = "samsung-qdoled-gen3-27-qhd-360"
+size_in = 26.5
+resolution = "2560x1440"
+max_hz = 360
+year = 2024
+srgb_mode = "Professional > Pro Mode > sRGB (also Adobe RGB, Display P3). Native gamut is default."
+modes_locking_colour = ["sRGB", "Adobe RGB", "Display P3", "Anti-Blue", "Movie", "Office", "Premium Color"]
+measure_off = [
+  { feature = "HDR (greys out colour modes)", osd_path = "Windows HDR off" },
+  { feature = "MSI OLED Care Static Screen Detection", osd_path = "Settings > MSI OLED Care = OFF" },
+  { feature = "MSI OLED Care Pixel Shift", osd_path = "Settings > MSI OLED Care > Pixel Shift = OFF" },
+  { feature = "Panel Protect cycle", osd_path = "Settings > MSI OLED Care > Panel Protect" },
+  { feature = "AI Vision / Night Vision AI", osd_path = "Gaming > AI Vision = OFF" },
+  { feature = "Low Blue Light", osd_path = "Professional > Low Blue Light = OFF" },
+]
+ddc = "Not verified. Same scaler family as the MPG 271QRX; assume DDC/CI present with gains locked in sRGB. No USB-B upstream (USB-C 15 W only), no KVM."
+factory_calibrated = true
+notes = "Value MAG twin of the MPG 271QRX: same panel family (Samsung 27 inch QHD 360 Hz), 2x HDMI 2.1 + DP 1.4, fan assisted per the guide ('ventilator'). X24 / X28 / E2 later variants may use the 240 Hz panel (QMC265FA01) or 360 Hz; check max refresh in the OSD before assuming."
+sources = [
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MAG271QPX_321UPX_QD-OLEDv1.1_English.pdf",
+  "https://www.manualslib.com/manual/3388240/Msi-Mag-271qpx-Qd-Oled-3cd8.html",
+  "https://www.displayspecifications.com/en/comparison/daba295db7",
+  "https://www.displayspecifications.com/en/news/2686f66",
+  "https://tftcentral.co.uk/articles/gen-4-samsung-qd-oled-2025-panels-and-improvements",
+]

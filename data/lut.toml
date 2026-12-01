@@ -1,0 +1,146 @@
+# 3D LUT export: a table that makes a video source (sRGB or Rec.709 colours, one chosen brightness curve) look right on
+# this screen's measured profile. The program runs Argyll's `collink` on the profile and checks the result. Every choice
+# the person sees, and every flag it turns into, is here; the code only joins them.
+
+# The sizes people may pick. A .cube file has this many points on each side (17 = small, 65 = finest). The madVR file
+# has one fixed size (Argyll writes a 256 point table of about 100 MB), so the size does not apply to it.
+sizes = [17, 33, 65]
+default_size = 33
+
+# collink -q: l, m, h or u. Medium is plenty for a table of at most 65 points.
+quality = "m"
+# collink -i and -o: relative colorimetric, so the source white lands on the screen's own white.
+intent = "r"
+
+# The profile of the source colours. The files come with Argyll (tools/<platform>/ref). The curve they carry is
+# replaced by the chosen curve below, except for "sRGB curve".
+[[input]]
+id = "srgb"
+label_key = "lut_in_srgb"
+profile = "sRGB.icm"
+short = "sRGB"
+# Standard primaries (CIE 1931 xy), used to work out what the table should show when it is checked.
+primaries = [[0.640, 0.330], [0.300, 0.600], [0.150, 0.060]]
+
+[[input]]
+id = "rec709"
+label_key = "lut_in_rec709"
+profile = "Rec709.icm"
+short = "Rec709"
+primaries = [[0.640, 0.330], [0.300, 0.600], [0.150, 0.060]]
+
+# The brightness curve of the source. flag = collink -I; kind and gamma tell the check what to expect.
+# BT.1886 and 2.4 are different: BT.1886 lifts the dark end to follow the screen's own black, a plain 2.4 does not.
+[[curve]]
+id = "bt1886"
+label_key = "lut_curve_bt1886"
+flag = "B"
+kind = "bt1886"
+gamma = 2.4
+short = "BT.1886"
+
+[[curve]]
+id = "g22"
+label_key = "lut_curve_22"
+flag = "g:2.2"
+kind = "power_effective"
+gamma = 2.2
+short = "2.2"
+
+[[curve]]
+id = "g24"
+label_key = "lut_curve_24"
+flag = "G:2.4"
+kind = "power"
+gamma = 2.4
+short = "2.4"
+
+# No -I: the curve of the input profile itself (the sRGB curve).
+[[curve]]
+id = "srgb"
+label_key = "lut_curve_srgb"
+flag = ""
+kind = "srgb"
+gamma = 2.2
+short = "sRGB"
+only_input = "srgb"
+
+# Signal range of the source (collink -e) and of the table's output (-E). n = full 0 to 255, t = video 16 to 235.
+[[range]]
+id = "full"
+label_key = "lut_range_full"
+encode_in = "n"
+encode_out = "n"
+short = "full"
+
+[[range]]
+id = "video"
+label_key = "lut_range_video"
+encode_in = "t"
+encode_out = "t"
+short = "video"
+
+# Video range in, full range out: for a player that feeds video-range colours and shows them on a PC screen that takes
+# a full-range signal (the PushFPS case). Argyll doc: -e is how the source is encoded, -E how the table's output is.
+[[range]]
+id = "video_to_full"
+label_key = "lut_range_video_full"
+encode_in = "t"
+encode_out = "n"
+short = "video to full"
+
+# File formats (collink -3).
+[[format]]
+id = "cube"
+label_key = "lut_fmt_cube"
+flag = "c"
+ext = "cube"
+uses_size = true
+
+[[format]]
+id = "madvr"
+label_key = "lut_fmt_madvr"
+flag = "m"
+ext = "3dlut"
+uses_size = false
+
+# What happens to the screen's own calibration curves (the ones Windows or macOS loads into the graphics card).
+# loaded: the table runs while they are still loaded, which is the normal case, and the profile already includes them.
+# baked: the table carries them itself (collink -a, and -H for madVR), for a player that resets the curves.
+[[calibration]]
+id = "loaded"
+label_key = "lut_cal_loaded"
+[[calibration]]
+id = "baked"
+label_key = "lut_cal_baked"
+
+# One-click presets. sizes = the sizes it offers (the first is the default).
+[[preset]]
+id = "pushfps"
+label_key = "lut_preset_pushfps"
+note_key = "lut_preset_pushfps_note"
+input = "rec709"
+curve = "bt1886"
+# The owner's earlier PushFPS research (hdr-research/check.md and argyll.md): PushFPS assumes limited range from the PS5
+# capture and sends its picture down the desktop path to a full-range PC screen, so video range in and full range out.
+# Where in PushFPS the table sits (so whether the input really is video range) was never determined: confirm it with the
+# 16/235 and 0/255 ramp test in those notes, then change `range` here if the input is full range.
+range = "video_to_full"
+format = "cube"
+sizes = [33, 65]
+calibration = "loaded"
+
+# How a finished table is checked (see lut.rs): a grey ramp and the six corner colours go through the link and the
+# screen's profile (fakeread -p), and the result is compared with what the chosen curve and primaries should give.
+[verify]
+grey_steps = 17
+# Greys from this step up are judged (the darkest steps sit in the noise of a 16 bit table).
+grey_from_pct = 5.0
+# Pass limits: the worst and average lightness error of the greys in L*, the worst grey colour shift in u'v', and the
+# worst colour shift of the corner colours that the screen can show.
+grey_l_worst = 1.0
+grey_l_mean = 0.5
+grey_uv_worst = 0.003
+colour_uv_worst = 0.012
+# Colours whose table output has a channel this close to 0 or 1 are outside the screen's range and are not judged.
+clip_margin = 0.002

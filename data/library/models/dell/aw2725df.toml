@@ -1,0 +1,24 @@
+brand = "Dell"
+model = "Alienware AW2725DF"
+aliases = ["AW2725DF", "Alienware 27 360Hz QD OLED Gaming Monitor AW2725DF"]
+# edid: PnP "DEL"; product code not found
+panel = "samsung-qdoled-gen3-27-qhd-360"   # was samsung-qdoled-gen3-27-qhd
+size_in = 26.7
+resolution = "2560x1440"
+max_hz = 360
+year = 2024
+srgb_mode = "OSD > Color > Preset Mode = Creator, then Color Space = sRGB. TFTCentral: 99.8% absolute / 102.6% relative sRGB, dE 0.9, brightness/contrast and gamma still adjustable, no colour temp or RGB control. Measured gamma 2.21."
+modes_locking_colour = ["Creator (sRGB / DCI-P3): brightness, contrast, gamma only", "Standard: brightness and contrast only"]
+measure_off = [
+  { feature = "HDR (Windows HDR and OSD)", osd_path = "Windows Settings > Display > HDR off" },
+  { feature = "OLED care / pixel protection (cannot disable multi-logo style brightness limiting on Dell per TechSpot AW2725Q)", osd_path = "OSD > Others > OLED care (path not verified)" },
+  { feature = "VRR / FreeSync while measuring", osd_path = "GPU driver" },
+]
+ddc = "DDC/CI toggle in OSD. RGB gain only in Custom Color preset. No hardware calibration. Firmware M2B102 at TFTCentral test (user-updatable). HDMI is 2.0 speeds despite the 2.1 label. Gamma 0x72 not verified."
+factory_calibrated = true
+notes = "Factory report: sRGB gamma ~2.2, DCI-P3 gamma 2.6, dE<2, 6500K. Default Standard is full native gamut (142% sRGB relative), 6201K white, gamma 2.19. Gen 3 Samsung 27-inch 1440p panel, same family as MSI MPG 271QR X50 and Gigabyte FO27Q3."
+sources = [
+  "https://tftcentral.co.uk/reviews/dell-alienware-aw2725df",
+  "https://www.notebookcheck.net/Alienware-AW2725DF-QD-OLED-Gaming-Monitor-Review-Blazing-fast-QHD-360-Hz-goodness-for-that-competitive-edge.865756.0.html",
+  "https://www.dell.com/support/kbdoc/en-us/000198740/alienware-aw3423dw-monitor-fan-noise",
+]

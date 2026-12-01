@@ -1,0 +1,20 @@
+brand = "ASUS"
+model = "ProArt Display PA27UCGE"
+aliases = ["PA27UCGE"]
+# edid: not found
+panel = "AUO-M270QAN07.0"
+# panel hint: AUO 27" 4K AHVA IPS, W-LED per displayspecifications (listed under 'Backlight W-LED'; not mini-LED there), 10-bit via FRC; same panel as ROG Swift PG27UQR. ccss family: WLED/PFS - verify by measurement.
+size_in = 27
+resolution = "3840x2160"
+max_hz = 160
+year = 2025
+srgb_mode = "ProArt preset sRGB; unverified OSD path."
+modes_locking_colour = []
+measure_off = [
+  { feature = "HDR", osd_path = "off" },
+  { feature = "Dynamic dimming if present", osd_path = "OSD - off" },
+]
+ddc = "Not verified."
+factory_calibrated = true
+notes = "Spec: DisplayHDR 600, 99% P3. Max_hz and mini-LED status not verified; displayspecifications says W-LED."
+sources = ["https://www.displayspecifications.com/en/comparison/1e63350337"]

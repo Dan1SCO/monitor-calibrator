@@ -1,0 +1,19 @@
+brand = "Acer"
+model = "Predator XB273U F5"
+aliases = ["XB273U F5"]
+panel = "generic-ips-wled-wide"   # was unknown-ips-27-qhd-360
+size_in = 27
+resolution = "2560x1440"
+max_hz = 360
+year = 2026
+srgb_mode = "Dedicated sRGB mode; Tom's Hardware measured it nearly perfect out of box (dE 1.58) with RGB sliders still adjustable."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "Max Brightness setting should be ON for full output (Tom's)", osd_path = "OSD > Picture > Max Brightness" },
+  { feature = "G-Sync Pulsar / blur-reduction strobing: turn off while measuring (strobed backlight skews colorimeter readings)", osd_path = "OSD > Gaming (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = true
+notes = "Panel make/part number not found. Tom's Hardware: 96.12% sRGB, 86.26% DCI-P3 volume, i.e. smaller gamut than QD-OLED rivals. Default 2.59 dE, 2.90 grayscale. Ships with factory data sheet."
+sources = ["https://www.tomshardware.com/monitors/gaming-monitors/acer-predator-xb273u-f5-27-inch-qhd-360-hz-gaming-monitor-review/4"]

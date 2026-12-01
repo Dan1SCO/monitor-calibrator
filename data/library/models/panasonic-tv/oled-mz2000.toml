@@ -1,0 +1,39 @@
+# Panasonic OLED MZ2000 and MZ1500 (2023), HCX Pro AI. LG Display MLA panel (MZ2000 confirmed). See oled-z95a-z90a-z85a for the full menu section.
+brand = "Panasonic"
+model = "OLED MZ2000 / MZ1500 (2023)"
+aliases = ["TX-55MZ2000B", "TX-65MZ2000B", "TX-77MZ2000B", "TV-65MZ2000", "TX-55MZ1500", "TX-65MZ1500"]
+panel = "lgd-tv-woled-gen3-mla"   # MZ2000: https://www.flatpanelshd.com/review.php?id=1708664626&subaction=showfull . MZ1500: UNVERIFIED
+size_in = [55, 65, 77]
+resolution = "3840x2160"
+max_hz = 120   # UNVERIFIED
+year = 2023
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Professional1/2 when locked"]
+measure_off = [
+  { feature = "Ambient light sensor (auto backlight)", osd_path = "Picture > Ambient Sensor: off. FlatpanelsHD deactivated it for calibration (https://www.flatpanelshd.com/review.php?id=1708664626&subaction=showfull)" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = true
+notes = "Best out-of-box: Filmmaker Mode, DeltaE under 2 in AVForums (https://www.avforums.com/reviews/panasonic-mz2000-tx-55mz2000b-4k-mla-oled-tv-review.21072/). Full calibration controls via Professional 2 (same page). FlatpanelsHD: Professional 2 and Filmmaker are for dark rooms, Professional 1 for bright rooms; MZ2000 reaches about 1500 nits calibrated. Calman: MZ listed as older 'Calman Ready' model with a different workflow (https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/); AVForums found AutoCal not working at review time. HDMI PC/4:4:4 and range menus: as the Z95A (UNVERIFIED for 2023 firmware)."
+sources = [
+  "https://www.avforums.com/reviews/panasonic-mz2000-tx-55mz2000b-4k-mla-oled-tv-review.21072/",
+  "https://www.flatpanelshd.com/review.php?id=1708664626&subaction=showfull",
+  "https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/"
+]
+
+[tv]
+class = "tv"
+path_root = "Display & Sounds > Picture Settings; see oled-z95a-z90a-z85a"
+
+[tv.picture_mode]
+best = "Filmmaker Mode OOTB; Professional 2 for calibration"
+alternatives = ["Professional 1", "True Cinema (UNVERIFIED on MZ2000)"]
+avoid = ["Dynamic", "AI", "Sport", "Normal"]
+
+[tv.hdmi_pc]
+label = "HDMI Settings > HDMI Auto Setting (see oled-z95a-z90a-z85a); UNVERIFIED for 2023"
+
+[tv.range]
+control = "HDMI Settings > HDMI RGB Range / YCbCr Range"
+options = "Auto / Full / Normal (2024 eHELP; 2023 UNVERIFIED)"

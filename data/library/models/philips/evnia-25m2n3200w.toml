@@ -1,0 +1,17 @@
+brand = "Philips"
+model = "Evnia 25M2N3200W"
+aliases = ["25M2N3200W/00"]
+panel = "csot-SG2451B01-2"
+size_in = 24.5
+resolution = "1920x1080"
+max_hz = 240
+year = 2023
+srgb_mode = "Unknown, no source read. Native gamut 120% sRGB per displayspecifications.com."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "SmartContrast / dynamic contrast", osd_path = "OSD (unverified)" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "VA 8-bit CSOT SG2451B01-2, 3000:1."
+sources = ["https://www.displayspecifications.com/en/model/bdbb3340"]

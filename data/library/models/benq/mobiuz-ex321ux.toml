@@ -1,0 +1,18 @@
+brand = "BenQ"
+model = "MOBIUZ EX321UX"
+aliases = ["EX321UX"]
+panel = "BOE-ME315QUM-NM1"
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 144
+year = 2024
+srgb_mode = "none confirmed (99% P3 / 99% Adobe RGB mini-LED; check Display Mode > sRGB)"
+modes_locking_colour = ["FPS", "RPG", "Racing", "Cinema", "HDRi modes"]
+measure_off = [
+  { feature = "Mini-LED local dimming (1152 zones)", osd_path = "Picture > Local Dimming Off (SDR); HDR off in Windows" },
+  { feature = "HDRi", osd_path = "Picture > HDRi Off" },
+  { feature = "Motion Blur Reduction", osd_path = "Gaming > Motion Blur Reduction Off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+sources = ["https://www.displayspecifications.com/en/comparison/95a7342333"]

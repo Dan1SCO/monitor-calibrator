@@ -29,6 +29,10 @@ pub trait FlowContext {
     fn all_displays(&self) -> Vec<usize>;
     /// A named condition about one screen.
     fn condition(&self, name: &str, display: usize) -> bool;
+    /// Batch mode: every screen in one go, the person only moving the colorimeter.
+    fn batch(&self) -> bool {
+        false
+    }
 }
 
 pub struct Flow {
@@ -51,7 +55,10 @@ impl Flow {
             .steps
             .iter()
             .filter(|s| {
-                s.goals.is_empty() || cx.goal().is_some_and(|g| s.goals.iter().any(|x| x == g))
+                (s.goals.is_empty() || cx.goal().is_some_and(|g| s.goals.iter().any(|x| x == g)))
+                    && !cx
+                        .goal()
+                        .is_some_and(|g| s.skip_goals.iter().any(|x| x == g))
             })
             .collect();
         let mut i = 0;
@@ -72,10 +79,30 @@ impl Flow {
             } else {
                 cx.work_displays()
             };
-            for d in screens {
-                for st in &steps[i..j] {
-                    if st.when.as_deref().is_none_or(|w| cx.condition(w, d)) {
-                        out.push(Pos::new(&st.id, Some(d)));
+            let run = &steps[i..j];
+            // Batch mode: what needs no colorimeter is done for every screen first, then the colorimeter goes from
+            // screen to screen and each screen's measuring steps follow one another.
+            let batch = cx.batch() && !s.all_screens;
+            let shown = |st: &StepDef, d: usize| {
+                st.when.as_deref().is_none_or(|w| cx.condition(w, d))
+                    && !(batch && st.skip_in_batch)
+            };
+            if batch {
+                for prepare in [true, false] {
+                    for &d in &screens {
+                        for st in run.iter().filter(|st| st.prepare == prepare) {
+                            if shown(st, d) {
+                                out.push(Pos::new(&st.id, Some(d)));
+                            }
+                        }
+                    }
+                }
+            } else {
+                for &d in &screens {
+                    for st in run {
+                        if shown(st, d) {
+                            out.push(Pos::new(&st.id, Some(d)));
+                        }
                     }
                 }
             }

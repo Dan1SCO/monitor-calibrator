@@ -1,0 +1,43 @@
+# Samsung The Frame (LS03 series 2020-2025) and The Frame Pro (2025, 2026)
+brand = "Samsung"
+model = "The Frame / The Frame Pro (LS03B, LS03C, LS03D, LS03F)"
+aliases = ["LS03D", "LS03F", "LS03FW", "The Frame Pro"]
+# EDID not found.
+panel = "samsung-tv-qled-led-va"   # The Frame; The Frame Pro uses samsung-tv-neo-qled-minileds-va
+size_in = [32, 43, 50, 55, 65, 75, 85]
+resolution = "3840x2160"
+max_hz = 144   # Frame Pro (https://www.whathifi.com/tv-home-cinema/televisions/samsung-2026-tv-lineup-everything-you-need-to-know-about-the-new-samsung-tvs)
+year = 2020
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = []
+measure_off = [
+  { feature = "Art Mode, Brightness Optimization, light sensor", osd_path = "Art Mode is a separate mode: measure in normal TV mode. Ambient sensor: Settings > All Settings > General & Privacy > Power and Energy Saving > Brightness Optimization = Off (https://www.samsung.com/au/support/tv-audio-video/how-to-troubleshoot-when-the-screen-brightness-of-your-samsung-tv-changes-automatically/)" },
+  { feature = "Energy Saving Solution, Motion Lighting, Contrast Enhancer", osd_path = "Power and Energy Saving: Off (same page); Picture > Expert Settings > Contrast Enhancer = Off (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/)" },
+  { feature = "Local Dimming (Frame Pro mini-LED)", osd_path = "Picture > Expert Settings > Local Dimming (same Samsung CA page); Frame Pro 2026 is Quantum Mini LED (https://www.whathifi.com/tv-home-cinema/televisions/samsung-2026-tv-lineup-everything-you-need-to-know-about-the-new-samsung-tvs)" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "The Frame LS03D is a VA panel with quantum dot coating, matte finish (https://www.choose.tv/us/tv/compare/samsung-neo-qled-qn90d-qn92d-vs-samsung-the-frame-ls03d_ACP-55,ADX-55). It carries Pantone Art Validated colours (https://www.hdtvtest.co.uk/news/Samsungs-2024-QD-OLED-TVs-have-higher-brightness-and-anti-glare-tech) which is a Samsung claim, not a calibration state. 2025 Frame Pro is a Neo QLED model with wireless One Connect (https://www.samsung.com/uk/tvs/tv-buying-guide/samsung-2025-tv-range-explainer/). Matte coating lifts blacks in room light (choose.tv, above): dark room only."
+sources = [
+  "https://www.choose.tv/us/tv/compare/samsung-neo-qled-qn90d-qn92d-vs-samsung-the-frame-ls03d_ACP-55,ADX-55",
+  "https://www.samsung.com/uk/tvs/tv-buying-guide/samsung-2025-tv-range-explainer/",
+  "https://www.whathifi.com/tv-home-cinema/televisions/samsung-2026-tv-lineup-everything-you-need-to-know-about-the-new-samsung-tvs",
+  "https://www.samsung.com/au/support/tv-audio-video/how-to-troubleshoot-when-the-screen-brightness-of-your-samsung-tv-changes-automatically/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture > Expert Settings (https://www.samsung.com/us/support/answer/ANS10006970/)"
+
+[tv.picture_mode]
+best = "Movie or FILMMAKER MODE where listed (https://www.samsung.com/in/support/tv-audio-video/how-to-adjust-picture-settings-on-your-samsung-smart-tv/). UNCONFIRMED whether LS03 sets have Filmmaker Mode in every region."
+avoid = ["Dynamic", "Standard", "Eco", "Art Mode"]
+
+[tv.white_balance]
+layout = "Picture > Expert Settings > White Balance 2-Point, 20-Point UNCONFIRMED on The Frame (low-end Samsung QLED may omit 20-Point)"
+
+[tv.hdmi_pc]
+label = "Rename the source to PC (https://gbatemp.net/threads/question-about-a-50-samsung-hdtv-need-to-stop-games-from-auto-dimming.534518/); Input Signal Plus at Settings > All Settings > Connection > External Device Manager (https://www.samsung.com/ca/support/tv-audio-video/use-game-mode-on-your-samsung-smart-tv/)"
+
+[tv.range]
+control = "Picture > Expert Settings > HDMI Black Level (https://mclassic.com.hk/en/input-lag-and-settings/game-mode-settings-by-tv-brand/); labels UNCONFIRMED"

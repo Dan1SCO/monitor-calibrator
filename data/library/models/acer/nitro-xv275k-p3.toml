@@ -1,0 +1,22 @@
+brand = "Acer"
+model = "Nitro XV275K P3"
+aliases = ["XV275KP3", "XV275K P3biipruzx", "UM.HXXAA.301"]
+panel = "auo-M270QAN07.5"
+size_in = 27
+resolution = "3840x2160"
+max_hz = 160
+year = 2023
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "Local dimming (mini-LED, 576 or similar zones): off or use full-screen patches", osd_path = "OSD > Picture > Local Dimming (unverified)" },
+  { feature = "HDR / auto HDR", osd_path = "Windows HDR toggle" },
+  { feature = "Dynamic contrast / adaptive brightness", osd_path = "OSD > Picture (unverified)" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "max_hz approximate/unverified. Panel M270QAN07.5 per displayspecifications.com; mini-LED, 99% sRGB / 99% Adobe RGB / 95.7% DCI-P3. The successor XV275K P5 (2025, 1152 zones) has no confirmed part number."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/68a9349ac6",
+  "https://www.displayspecifications.com/en/comparison/2f38358b4c",
+]

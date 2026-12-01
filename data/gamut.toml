@@ -1,0 +1,37 @@
+# The gamut chart of the report: CIE 1976 u'v' with the standards' triangles and the screen's measured one.
+# Drawn only for readings made with the colorimeter's own observer (CIE 1931, 2 degrees): the spectral locus below is
+# that observer's, so it is not drawn for another one (readings of different observers are never compared).
+
+# Which standards the report shows coverage for in words (the chart draws all of them).
+report = ["srgb", "p3"]
+
+# The spectral locus: wavelength in nm, x, y of the CIE 1931 2 degree standard observer, worked out as X/(X+Y+Z) from
+# the colour-matching functions at http://cvrl.ioo.ucl.ac.uk/database/data/cmfs/ciexyz31_1.csv (each row checked
+# against that file, four places). The line closes the curve from the last point to the first.
+locus = [
+  [380, 0.1741, 0.0050], [400, 0.1733, 0.0048], [420, 0.1714, 0.0051], [440, 0.1644, 0.0109],
+  [450, 0.1566, 0.0177], [460, 0.1440, 0.0297], [470, 0.1241, 0.0578], [475, 0.1096, 0.0868],
+  [480, 0.0913, 0.1327], [485, 0.0687, 0.2007], [490, 0.0454, 0.2950], [495, 0.0235, 0.4127],
+  [500, 0.0082, 0.5384], [505, 0.0039, 0.6548], [510, 0.0139, 0.7502], [515, 0.0389, 0.8120],
+  [520, 0.0743, 0.8338], [525, 0.1142, 0.8262], [530, 0.1547, 0.8059], [540, 0.2296, 0.7543],
+  [550, 0.3016, 0.6923], [560, 0.3731, 0.6245], [570, 0.4441, 0.5547], [580, 0.5125, 0.4866],
+  [590, 0.5752, 0.4242], [600, 0.6270, 0.3725], [610, 0.6658, 0.3340], [620, 0.6915, 0.3083],
+  [630, 0.7079, 0.2920], [640, 0.7190, 0.2809], [650, 0.7260, 0.2740], [660, 0.7300, 0.2700],
+  [680, 0.7334, 0.2666], [700, 0.7347, 0.2653],
+]
+
+# The standards drawn, with the primaries (CIE 1931 xy) of each.
+[[standard]]
+id = "srgb"
+label = "sRGB"
+primaries = [[0.640, 0.330], [0.300, 0.600], [0.150, 0.060]]
+
+[[standard]]
+id = "p3"
+label = "Display P3"
+primaries = [[0.680, 0.320], [0.265, 0.690], [0.150, 0.060]]
+
+[[standard]]
+id = "rec2020"
+label = "Rec. 2020"
+primaries = [[0.708, 0.292], [0.170, 0.797], [0.131, 0.046]]

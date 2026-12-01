@@ -1,0 +1,23 @@
+brand = "Corsair"
+model = "XENEON 27QHD240 OLED"
+aliases = ["CM-9030002-NA", "Xeneon 27QHD240"]
+panel = "lgd-lw270ahq-erg1"   # LG Display 27in QHD WOLED ("OLED META"); shared with ROG PG27AQDM, LG 27GR95QE, KTC G27P6, ViewSonic XG272-2K. Merge later   # was LGD-LW270AHQ
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "Picture > sRGB mode. Tom's: independent colour temp and gamma, calibratable separately (settings R95 G99 B100, gamma 2.2). TechPowerUp: in sRGB mode gamma and colour temp are NOT adjustable and white measured 5989K, so the two reviews disagree; test on the unit and firmware"
+modes_locking_colour = ["sRGB (per TechPowerUp)", "HDR (contrast slider only)"]
+measure_off = [
+  { feature = "OLED care (pixel shift, panel refresh, logo dimming)", osd_path = "OSD > OLED Care: record state" },
+  { feature = "ABL", osd_path = "cannot be disabled; use stable APL" },
+  { feature = "HDR", osd_path = "Windows HDR off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = true
+notes = "Firmware V104 raises brightness 33% (Corsair page); record firmware version in the profile. TechPowerUp calibrated with i1Display Pro + DisplayCAL to dE 0.89 avg."
+sources = [
+  "https://www.tomshardware.com/reviews/corsair-xeneon-27qhd240",
+  "https://www.techpowerup.com/review/corsair-xeneon-27-inch-240-hz-oled/6.html",
+  "https://www.corsair.com/us/en/p/monitors/cm-9030002-na/xeneon-27qhd240-27-inch-oled-2560x14400-240hz-gaming-display-cm-9030002-na",
+]

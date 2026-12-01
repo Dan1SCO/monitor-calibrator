@@ -1,0 +1,13 @@
+# Samsung batch status, written by the Samsung research pass
+# ccss mapping for all Samsung entries: see panels files and the DisplayCAL Samsung listing
+# https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*
+panels_seen = [
+  "samsung-qdoled-gen3-27-qhd-360 (shared with MSI MPG 271QR QD-OLED X50, Alienware AW2725DF, ASUS XG27ACDNG)",
+  "samsung-qdoled-gen4-27-qhd-500 (shared)",
+  "samsung-qdoled-gen3-32-4k-240 (shared with ASUS, MSI, Dell, Gigabyte)",
+  "samsung-qdoled-gen1-34-uwqhd-175 (shared with Alienware AW3423DW, Philips 34M2C8600)",
+  "CY-AC490QLLV1H (shared with ASUS PG49WCD)",
+  "CY-PA490QLHV1H (shared with Acer Predator X49 equivalent)",
+  "LGD-LM270WQA-SSA2, BOE-MV270QHM-NF2, LGD-LM270WF9-SSA1, LGD-LM245WF9-SSD1, BOE-MV315QHM-N50 (all shared IPS panels)"
+]
+not_covered = ["Odyssey G3 G30A/G30D", "G6 G65B 27 VA 360 Hz", "G61SD", "G80SH / G80HS", "G90XF", "G95C", "G91F", "Smart Monitor M5/M7/M8", "ViewFinity S6/S8", "Neo G8 G80NC", "Odyssey OLED G5 G50SD"]

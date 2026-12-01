@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LM270WQA-SSB2", "LM270WQA-SSB1 (suffix reported by a forum list)"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (95% DCI-P3 claimed)"
+native_contrast = "1000:1 (spec)"
+ccss_notes = "WLED family; no exact DisplayCAL database entry verified"
+traps = ["Suffix SSB1 vs SSB2 differs between sources", "10-bit is 8-bit + FRC"]
+used_in = ["Lenovo Legion Y27q-30"]
+sources = ["https://www.displayspecifications.com/en/model/47a72dbf", "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/"]
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+models = ["lenovo/legion-y27q-30"]

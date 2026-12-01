@@ -1,0 +1,15 @@
+# 27 inch QHD 240 Hz Fast IPS (ASUS ROG PG27AQN, AntGamer ANT27VQ MAX)
+maker = "AUO"
+part_numbers = ["M270DAN10.0"]
+tech = "IPS"
+backlight = "KSF/PFS"
+gamut = "~P3 (about 95% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "PFS_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'ASUSTek COMPUTER INC ROG PG27AQN WG (i1 Pro 2)'."
+ccss_family = "PFS_Phosphor"
+ccss_files = ["ccss/asus-pg27aqn-wg.ccss"]
+ccss_sources = ["asus-pg27aqn-wg: https://colorimetercorrections.displaycal.net/hash/58f0de51ca7c1bf9663b244535a1e649/ASUSTek%20COMPUTER%20INC%20ROG%20PG27AQN%20WG%20%28i1%20Pro%202%29.ccss"]
+traps = ["8-bit + FRC", "sRGB mode locks colour channels"]
+used_in = ["ASUS ROG Swift PG27AQN"]
+models = ["asus/pg27aqn"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

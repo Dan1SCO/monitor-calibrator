@@ -1,0 +1,20 @@
+brand = "ViewSonic"
+model = "ELITE XG271QG"
+aliases = ["XG271QG", "VS18520"]
+panel = "generic-ips-wled-wide"   # 27in QHD 240Hz IPS wide gamut (99% Adobe RGB); part number not found   # was unidentified
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2021
+srgb_mode = "Display > SDR Colors sRGB. TRAP: ViewSonic manual wording is inverted: On = disables sRGB colour space (wide gamut), Off = enables sRGB clamp. Windows needs the manual's 'On'; macOS needs wide gamut off. Verify with a measurement, do not trust the label"
+modes_locking_colour = ["sRGB colour temp preset", "HDR signal"]
+measure_off = [
+  { feature = "SDR Variable BL (variable backlight)", osd_path = "Display > SDR Variable BL Off" },
+  { feature = "HDR Variable BL", osd_path = "Display > HDR Variable BL Off; Windows HDR off" },
+  { feature = "ELITE Design Suite 6-axis colour", osd_path = "Display > 6-Axis Color reset to 0 (default)" },
+  { feature = "DP/HDMI YCbCr sRGB gamma", osd_path = "Display > DP YCbCR sRGB / HDMI YCbCR sRGB: only matters for YCbCr output; use RGB full" },
+  { feature = "Peak White Nits (named brightness)", osd_path = "Display > Peak White Nits set for target luminance" },
+]
+ddc = "Not tested. Unverified. Manual shows gamma presets 1.8 to 2.6 in the OSD."
+factory_calibrated = false
+sources = ["https://manuals.viewsonic.com/XG271QG_Full_Guide"]

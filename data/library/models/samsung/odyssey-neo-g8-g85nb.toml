@@ -1,0 +1,27 @@
+# Samsung Odyssey Neo G8 (G85NB), 32" 4K VA mini-LED 240 Hz, 1000R (2022)
+brand = "Samsung"
+model = "Odyssey Neo G8 G85NB"
+aliases = ["S32BG85", "LS32BG850NUXXU", "LS32BG850NUXEN", "LS32BG852NNXGO", "32BG850", "G85NB"]
+# EDID not found for LS32BG85x.
+panel = "CY-PB315GLHV1H"
+size_in = 32
+resolution = "3840x2160"
+max_hz = 240
+year = 2022
+srgb_mode = "Picture Mode = sRGB (7 picture modes incl. a usable sRGB). TFTCentral: 96.1 percent sRGB, 112 percent relative, white point 7044 K, gamma 2.33, dE 3.0 out of the box. Brightness and gamma modes adjustable; colour settings locked."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Local dimming (1196 zones, always on in some form)", osd_path = "Tom's Hardware: Local Dimming is always on in some form; use full-field or large patches" },
+  { feature = "Contrast Enhancer", osd_path = "Picture > Contrast Enhancer off (Tom's: layer of dynamic contrast, leave off)" },
+  { feature = "Quantum HDR 2000 / HDR", osd_path = "off for SDR" },
+  { feature = "Eye Saver", osd_path = "off" },
+  { feature = "Overdrive (Response time)", osd_path = "only selectable with Adaptive Sync off (Standard, Faster, Extreme, Extreme MBR); MBR strobing changes luminance, keep off" }
+]
+ddc = "UNVERIFIED. Custom mode has colour temp User with R/G/B and three gamma modes; Tom's recommended Custom, Gamma Mode 3, RGB 51/51/50 at brightness 53 for 200 nit."
+factory_calibrated = true
+notes = "OSD calibration report: 2.24 gamma, 1.46 dE max. TFTCentral measured default gamma 2.34 average, white 6945 K, greyscale dE 4.3: factory claim is optimistic. 1000R curve; native gamut 98.9 percent sRGB, 94.3 percent DCI-P3 absolute. TFTCentral could not profile the wide gamut back to sRGB better than 1.4 dE average with 4.0 worst-case. The G80NC is the 2023 flat refresh family; not covered."
+sources = [
+  "https://tftcentral.co.uk/reviews/samsung-odyssey-neo-g8",
+  "https://www.tomshardware.com/reviews/samsung-odyssey-neo-g8-review",
+  "https://arkivo.dev/compare/samsung-odyssey-neo-g8-g85nb-vs-samsung-odyssey-neo-g9-g95nc"
+]

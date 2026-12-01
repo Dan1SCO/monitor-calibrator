@@ -1,31 +1,16 @@
-//! Results folder writer: `results/<monitor-id>/<yyyy-mm-dd_hhmm>/` with backup, log, assessment and report.
+//! Working folders and the assessment files: `Displays/<Name>/Work/<YYYY-MM-DD HH.MM>/` holds one run's readings,
+//! curves and `run.log`; the visit's `assessment.json` and report are written by the same helper.
+//!
+//! What was changed on a device, and how to put it back, is not here: that is the safe-change engine's log
+//! (`changes.rs`).
 
-use crate::{ddc::Saved, report::Assessment};
+use crate::report::Assessment;
 use anyhow::{Context, Result};
-use serde::{Deserialize, Serialize};
 use std::{
     fs,
     io::Write,
     path::{Path, PathBuf},
 };
-
-/// What was there before, so everything can be put back.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
-pub struct Backup {
-    pub created: String,
-    pub monitor_id: String,
-    /// The system's connection id for the monitor, kept apart from the id so two identical monitors can be told apart
-    /// without tying the id to a port.
-    #[serde(default)]
-    pub instance: String,
-    pub display_name: String,
-    pub ddc: Vec<Saved>,
-    pub refresh_hz: f64,
-    pub loader_was_on: Option<bool>,
-    /// The user's own profile for this display before the run (a full path), None when it used the system's or the
-    /// factory one.
-    pub previous_profile: Option<String>,
-}
 
 pub struct RunDir {
     pub path: PathBuf,
@@ -36,7 +21,7 @@ pub fn timestamp() -> String {
     chrono::Local::now().format("%Y-%m-%d %H:%M").to_string()
 }
 
-/// Keep a name safe as a folder name.
+/// Keep a name safe as a folder name (letters, digits, `-` and `_`; everything else becomes `_`).
 pub fn safe_name(s: &str) -> String {
     s.chars()
         .map(|c| {
@@ -50,14 +35,13 @@ pub fn safe_name(s: &str) -> String {
 }
 
 impl RunDir {
-    /// Create `<root>/<monitor-id>/<yyyy-mm-dd_hhmm>/`. Nothing existing is touched; a clash gets a suffix.
-    pub fn create(root: &Path, monitor_id: &str) -> Result<RunDir> {
-        let stamp = chrono::Local::now().format("%Y-%m-%d_%H%M").to_string();
-        let base = root.join(safe_name(monitor_id));
-        let mut path = base.join(&stamp);
+    /// Create `<work>/<YYYY-MM-DD HH.MM>/`. Nothing existing is touched; a clash gets " 2", " 3".
+    pub fn create(work: &Path) -> Result<RunDir> {
+        let stamp = chrono::Local::now().format("%Y-%m-%d %H.%M").to_string();
+        let mut path = work.join(&stamp);
         let mut n = 2;
         while path.exists() {
-            path = base.join(format!("{stamp}-{n}"));
+            path = work.join(format!("{stamp} {n}"));
             n += 1;
         }
         fs::create_dir_all(&path).with_context(|| format!("cannot create {}", path.display()))?;
@@ -78,11 +62,6 @@ impl RunDir {
         Ok(())
     }
 
-    pub fn save_backup(&self, b: &Backup) -> Result<()> {
-        fs::write(self.file("backup.json"), serde_json::to_string_pretty(b)?)?;
-        Ok(())
-    }
-
     pub fn save_assessment(&self, a: &Assessment) -> Result<()> {
         fs::write(
             self.file("assessment.json"),
@@ -96,10 +75,6 @@ impl RunDir {
         fs::write(&p, crate::report::render(a))?;
         Ok(p)
     }
-}
-
-pub fn load_backup(path: &Path) -> Result<Backup> {
-    Ok(serde_json::from_str(&fs::read_to_string(path)?)?)
 }
 
 pub fn load_assessment(path: &Path) -> Result<Assessment> {

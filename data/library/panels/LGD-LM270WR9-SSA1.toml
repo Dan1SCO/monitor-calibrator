@@ -1,0 +1,19 @@
+maker = "LG Display"
+part_numbers = ["LM270WR9-SSA1"]
+tech = "IPS"
+backlight = "WLED (wide gamut, phosphor-enhanced, edge)"
+gamut = "~P3 (98% DCI-P3, 100% sRGB)"
+native_contrast = "2000:1 (IPS Black; units measured 1830-2300:1)"
+ccss_notes = "Argyll/DisplayCAL generic: PFS_Phosphor / LCD White LED wide-gamut family (unverified for this panel; no exact database entry found)"
+traps = [
+  "Dell had exclusive early supply of IPS Black (Feb 2022).",
+  "Colour presets (sRGB, Rec.709, DCI-P3) lock RGB gain; Custom Color is native gamut.",
+  "Unit-to-unit contrast variation; some units miss 2000:1.",
+]
+used_in = ["Dell UltraSharp U2723QE", "Dell UltraSharp U3223QE", "Dell U2723QX"]
+sources = ["https://www.displayninja.com/dell-u2723qe-review/", "https://www.displayspecifications.com/en/model/25df2a36", "https://www.dell.com/support/kbdoc/en-us/000201399/dell-launches", "https://4k-monitors.ru/reviews/obzor_i_testirovanie_dell_u2723qe/"]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Dell, DELL U2723QE (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/dell-u2723qe.ccss"]
+ccss_sources = ["dell-u2723qe: https://colorimetercorrections.displaycal.net/hash/4c338cbb9530e1c7bc52871238339432/Dell%2C%20DELL%20U2723QE%20%28i1%20Pro%202%29.ccss"]
+models = ["dell/u2723qe"]

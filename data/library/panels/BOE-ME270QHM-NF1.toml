@@ -1,0 +1,15 @@
+maker = "BOE"
+part_numbers = ["ME270QHM-NF1"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (95% DCI-P3 claimed; native is ~125% sRGB volume)"
+native_contrast = "1000:1"
+ccss_notes = "WLED family; no exact DisplayCAL database entry verified"
+traps = ["Wide gamut: calibrate with sRGB clamp or ICC"]
+used_in = ["Lenovo Legion Y27qf-30"]
+sources = ["https://www.displayspecifications.com/en/comparison/e7b2280005"]
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+models = ["lenovo/legion-y27qf-30"]

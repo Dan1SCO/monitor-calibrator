@@ -1,0 +1,18 @@
+# Day and night profiles: each screen keeps one profile for each time of day, and one click switches. A profile is made
+# the usual way (one calibration per target); the slot a finished calibration fills is the one whose `targets` lists its
+# target. The switch makes the slot's profile the screen's own default and loads its curves now (Windows: default
+# colour profile and a reload; macOS: ColorSync's custom profile). Nothing runs in the background: the switch is a button
+# in the kit, or `monitor-calibrator.exe switch-profile day`.
+
+# Where a screen's choices are kept, inside its Profiles folder.
+file = "Day and night.json"
+
+[[slot]]
+id = "day"
+label_key = "slot_day"
+targets = ["standard", "bright-room"]
+
+[[slot]]
+id = "night"
+label_key = "slot_night"
+targets = ["dark-room"]

@@ -1,0 +1,23 @@
+brand = "ViewSonic"
+model = "XG272-2K-OLED"
+aliases = ["ELITE XG272-2K-OLED", "XG272-2K"]
+panel = "lgd-lw270ahq-erg1"   # LG Display 27in QHD WOLED; shared panel, merge later (same family as ROG XG27AQDMG, PG27AQDM, KTC G27P6, Corsair 27QHD240)   # was LGD-LW270AHQ
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2024
+srgb_mode = "unverified exact path. PCWorld: 100% sRGB / 95% P3 native; ViewSonic offers colour temp and gamma but the controls are awkward"
+modes_locking_colour = ["Vibrant", "Game modes", "HDR picture modes (must pick HDR mode manually, does not auto-detect)"]
+measure_off = [
+  { feature = "OLED care / pixel shift", osd_path = "OSD > OLED care: record state" },
+  { feature = "Energy saving (limits SDR brightness; PCWorld hit only ~200 nits with it off)", osd_path = "OSD > Eco / Energy Saving Off" },
+  { feature = "Black frame insertion", osd_path = "Gaming > Black Frame Insertion Off" },
+  { feature = "HDR", osd_path = "Windows HDR off AND OSD HDR mode off (monitor does not auto-switch)" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+notes = "Glossy? PCWorld says anti-glare finish. Default white ~6900K, gamma ~2.1."
+sources = [
+  "https://www.pcworld.com/article/2358066/viewsonic-xg272-2k-oled-review.html",
+  "https://www.tomshardware.com/monitors/gaming-monitors/viewsonic-xg272-2k-oled-240-hz-gaming-monitor-review/6",
+]

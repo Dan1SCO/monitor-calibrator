@@ -1,0 +1,24 @@
+brand = "MSI"
+model = "MAG 274QRX"
+aliases = ["Optix MAG274QRX"]
+# EDID product not found for this SKU; left out.
+panel = "sharp-LQ270T1JG29"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2021
+srgb_mode = "Not verified. MSI Professional presets list sRGB on most Rapid IPS models; check Professional > Pro Mode."
+modes_locking_colour = ["sRGB", "Adobe RGB", "Premium Color", "Movie", "Anti-Blue", "Office"]
+measure_off = [
+  { feature = "HDR (DisplayHDR 600 edge-lit dimming)", osd_path = "Windows HDR off" },
+  { feature = "Anti Motion Blur backlight strobe", osd_path = "Gaming > Anti Motion Blur = OFF" },
+  { feature = "Night Vision / AI Vision", osd_path = "Gaming > Night Vision = OFF" },
+  { feature = "Low Blue Light", osd_path = "Professional > Low Blue Light = OFF" },
+]
+ddc = "Not verified. Standard MSI DDC/CI expected."
+factory_calibrated = false
+notes = "Different panel maker from the QRF line: Sharp 10-bit IPS (LQ270T1JG29) per forum panel lists; one example of MSI buying the same segment from different makers. Unconfirmed against panelook."
+sources = [
+  "https://ledstrain.org/d/2681-how-to-buy-an-8bit-panel-monitor",
+  "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/",
+]

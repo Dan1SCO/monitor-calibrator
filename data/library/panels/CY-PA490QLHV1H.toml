@@ -1,0 +1,15 @@
+# 49 inch 5120x1440 mini-LED VA (Samsung Odyssey Neo G9 G95NA, Acer sibling)
+maker = "CSOT"
+part_numbers = ["CY-PA490QLHV1H"]
+tech = "mini-LED VA"
+backlight = "mini-LED"
+gamut = "wide (about 95% DCI-P3 with QD film)"
+native_contrast = "~2500:1 native, local dimming adds more"
+ccss = "QD-LED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Samsung LS49AG95 (i1 Pro 2)'."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/samsung-ls49ag95.ccss"]
+ccss_sources = ["samsung-ls49ag95: https://colorimetercorrections.displaycal.net/hash/453a3a6c810be9a1930cd592b2dcf239/Samsung%20LS49AG95%20%28i1%20Pro%202%29.ccss"]
+traps = ["local dimming is always on in some form: use large patches and compare against a grey surround", "sRGB preset locks colour channels"]
+used_in = ["Samsung Odyssey Neo G9 G95NA"]
+models = ["samsung/odyssey-neo-g9-g95na-49"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

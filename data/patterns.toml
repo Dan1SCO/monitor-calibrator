@@ -1,0 +1,107 @@
+# TV mode and the USB pattern pack: the patch window, the white-balance menus, the range and chroma checks, the video
+# encoder and the live meter's arrows. Every number the code uses for them is here. Read by src/tv/{patterns,wb}.rs.
+
+# The folder the pack goes in (under the TV's own folder on the stick) and the size ticked at first.
+folder = "Patterns"
+default_resolution = "Full HD"
+
+[guide]
+# A short bracketed note that holds one of these words is a source ("avpasion page"), taken out of the lines people read.
+source_words = ["avpasion", "avforums", "tftcentral", "jahed.dev", "av magazine", "flatpanelshd", "portrait", "tom's guide", "rtings", "sony usa", "ca page", "same ", "page)", "above"]
+
+[window]
+# A patch covers this share of the screen area, in the screen's own shape, on black (so the picture's average level
+# stays low, as a television expects for a measurement).
+percent = 10.0
+# Argyll's `-P ho,vo,ss` scale is a factor on its default window, which its manual (dispread, -P) says is "sized
+# appropriately for the type of instrument, or 10% of the width of the display if the display size is unknown". Taking the
+# default as 10% of the width, in the screen's own shape, the scale for `percent` of the area is sqrt(percent/100) / this.
+# The instrument-dependent size and the shape are not in the manual: check with a photograph of the first real patch.
+argyll_default_width = 0.10
+# How long the TV is given to settle on a new patch (its own processing and any dimming) before a reading.
+settle_ms = 3000
+
+# Stills and video are written at each of these sizes the person ticks; a 4K TV plays 4K files.
+[[resolution]]
+name = "4K"
+width = 3840
+height = 2160
+[[resolution]]
+name = "Full HD"
+width = 1920
+height = 1080
+
+# The menus of a television's white balance: the grey steps (percent of white) each one adjusts.
+[menu.two_point]
+name = "2-point"
+points = [20.0, 100.0]
+needles = ["2-point", "2 point", "two-point", "2pt", "gain"]
+[menu.ten_point]
+name = "10-point"
+points = [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0]
+needles = ["10-point", "10 point", "10pt", "10 via", "10 in the menu", "multi point", "multi-point"]
+[menu.twenty_point]
+name = "20-point"
+needles = ["20-point", "20 point", "22-point", "22 point", "20pt", "22 points", "22-pt"]
+points = [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 60.0, 65.0, 70.0, 75.0, 80.0, 85.0, 90.0, 95.0, 100.0]
+
+# Colour patches (percent of full, red green blue).
+[[colour]]
+name = "Red"
+rgb = [100.0, 0.0, 0.0]
+[[colour]]
+name = "Green"
+rgb = [0.0, 100.0, 0.0]
+[[colour]]
+name = "Blue"
+rgb = [0.0, 0.0, 100.0]
+[[colour]]
+name = "Cyan"
+rgb = [0.0, 100.0, 100.0]
+[[colour]]
+name = "Magenta"
+rgb = [100.0, 0.0, 100.0]
+[[colour]]
+name = "Yellow"
+rgb = [100.0, 100.0, 0.0]
+
+# HDMI range: the computer sends these full-range codes and a colorimeter reads each. A TV that expects video range
+# (16 to 235) shows every code below 16 as the same black; a TV that expects full range from a computer that sends video
+# range shows black lifted.
+[range]
+codes = [0, 8, 16, 24, 32, 64, 128, 235, 255]
+# Code 16 adds about 19% of what code 32 adds over black on a full-range TV with a 2.4 curve, and nothing on a TV that
+# expects video range. Below this share is "run together".
+crush_share = 0.08
+lift_share = 0.02
+# Bars in the pack for looking: blocks just above black, and just below white.
+bars_dark = [0, 4, 8, 12, 16, 20, 24, 28, 32]
+bars_light = [219, 223, 227, 231, 235, 239, 243, 247, 251, 255]
+
+# Full chroma (4:4:4) check: one-pixel stripes of a colour on its opposite. Subsampled chroma (4:2:0, 4:2:2) smears them
+# into a flat muddy colour; full chroma keeps them crisp.
+[chroma]
+fg = [255, 0, 0]
+bg = [0, 255, 255]
+stripe_px = 1
+
+# The short Rec. 709 video patterns. ffmpeg is looked for on the path and in tools/. The conversion is told the matrix
+# and range outright (the default would be BT.601), and the colour of the result is decoded back and compared.
+[video]
+tools = ["ffmpeg", "/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg"]
+seconds_per_step = 6.0
+fps = 24
+filter = "scale=in_range=full:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"
+encode = ["-c:v", "libx264", "-preset", "medium", "-crf", "8", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv", "-movflags", "+faststart"]
+check_colour = "Red"
+check_tolerance = 3.0
+
+# The live white-balance meter: how far a grey step's colour may be off (percent of that step's luminance in each of red,
+# green, blue against the Rec. 709 white point) before the arrow says "a little", "some" or "a lot".
+[meter]
+luminance_pct = 8.0
+gamma = 2.4
+[meter.bands]
+right = 1.5
+little = 3.5
+some = 7.0

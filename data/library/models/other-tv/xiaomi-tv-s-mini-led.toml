@@ -1,0 +1,45 @@
+# Xiaomi TV S Mini LED 2025 (55, 65, 75 inch); Xiaomi TV A Pro and Q-series not researched
+brand = "Xiaomi"
+model = "TV S Mini LED 2025"
+aliases = ["Xiaomi S Mini LED 55", "Xiaomi S Mini LED 65", "S Mini 2025"]
+# EDID not found.
+panel = "xiaomi-tv-s-minileds-va"
+size_in = [55, 65, 75]
+resolution = "3840x2160"
+max_hz = 144
+year = 2025
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Local dimming (can be switched off)", osd_path = "3CDog measured static contrast with local dimming off (6103:1) and on (11633:1): menu path UNVERIFIED (https://3cdogs.com/2025/01/20/xiaomi-s-mini-led-2025-65-qled-review/)" },
+  { feature = "Backlight PWM", osd_path = "120 Hz PWM at all settings, depth falls as brightness rises (3CDog)" },
+]
+ddc = "No Calman or DDC found for Xiaomi: UNVERIFIED."
+factory_calibrated = false
+notes = "Picture modes include IMAX Enhanced and Filmmaker (Choose.TV). Filmmaker SDR factory: DeltaE 2.8 (Les Numeriques) but red-dominant white balance with a rough gamma (Choose.TV) and white balance DeltaE above 5 (3CDog): sources conflict by unit. 3CDog says its colour management options are complete and that professional calibration reaches DeltaE below 2; Choose.TV calibrated colour errors under 2. Choose.TV: Google TV, 308 zones (22x14) on 55in. Local dimming algorithm is aggressive."
+unverified = ["max_hz (144 per 3CDog, 240 per Choose.TV, 60 per HT Tech for the 2026 unit)", "menu paths", "white balance point count", "HDMI PC mode and 4:4:4", "range", "EDID", "2026 models"]
+sources = [
+  "https://3cdogs.com/2025/01/20/xiaomi-s-mini-led-2025-65-qled-review/",
+  "https://www.choose.tv/us/tv/reviews/xiaomi/xiaomi-s-mini-2025_AEH",
+  "https://www.lesnumeriques.com/tv-televiseur/xiaomi-tv-s-mini-led-65-2025-p77162/test.html",
+  "https://www.hindustantimes.com/technology/xiaomi-s-mini-led-65-inch-tv-review-a-big-and-bright-screen-you-must-consider-101779944787232.html",
+]
+
+[tv]
+class = "tv"
+path_root = "UNVERIFIED"
+
+[tv.picture_mode]
+best = "Filmmaker Mode (Les Numeriques, Choose.TV, 3CDog)"
+avoid = ["Vivid", "Standard"]
+tip = "The Hindustan Times reviewer found Vivid brightest; do not use it for measuring."
+
+[tv.white_balance]
+layout = "UNVERIFIED"
+warning = "Factory white leans red/warm in SDR Filmmaker (Choose.TV)"
+
+[tv.hdmi_pc]
+label = "UNVERIFIED. Game mode with ALLM and DLG exists per Hindustan Times; Filmmaker game-mode DeltaE about 3.2 (Les Numeriques)"
+
+[tv.range]
+control = "UNVERIFIED"

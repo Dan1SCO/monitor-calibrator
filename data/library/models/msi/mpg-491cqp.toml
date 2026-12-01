@@ -1,0 +1,29 @@
+brand = "MSI"
+model = "MPG 491CQP QD-OLED"
+aliases = ["MPG 491CQP", "MPG 491CQPDE QD-OLED (German SKU)", "MPG 491CQPX QD-OLED", "MPG 491C OLED (EDID name)", "9S6-3FA84T-011"]
+# EDID product = 3FA8 (decimal 16296), verified in linuxhw/EDID Digital/MSI/MSI3FA8: name 'MPG 491C OLED', made 2023 wk24, 120 cm x 34 cm.
+edid = [{ pnp = "MSI", product = "0x3FA8" }]
+panel = "samsung-qdoled-gen2-49-dqhd-144"
+size_in = 49
+resolution = "5120x1440"
+max_hz = 144
+year = 2024
+srgb_mode = "OSD > Professional > Pro Mode > sRGB. Mezha measured about 95% sRGB coverage with this preset (not a perfect clamp). Also Adobe RGB and Display P3."
+modes_locking_colour = ["sRGB", "Adobe RGB", "Display P3", "Anti-Blue", "Movie", "Office", "Eco", "Premium Color"]
+measure_off = [
+  { feature = "HDR (True Black 400)", osd_path = "Windows HDR off" },
+  { feature = "MSI OLED Care 2.0: Static Screen Detection, Pixel Shift, Panel Protect", osd_path = "Settings > MSI OLED Care: Static Screen Detection OFF, Pixel Shift OFF" },
+  { feature = "AI Vision", osd_path = "Gaming > AI Vision = OFF" },
+  { feature = "Low Blue Light / Anti-Blue", osd_path = "Professional > avoid Anti-Blue" },
+]
+ddc = "DDC/CI present, Gaming Intelligence supported; KVM plus USB-C PD 90 W. Gain writes expected only in User mode; verify read-back. The 49 inch panel is wide (5120x1440) so a meter at centre reads normally; ABL varies with window size, measure small patches or full-field at fixed APL."
+factory_calibrated = true
+notes = "Mezha: User mode avg dE 0.5, max just over 1; Premium Color avg dE 3.5. Panel is marketed as 'next-gen' but the Sync Computers review calls it 2nd gen Samsung, and TechRadar mentions text fringing from the triangular layout, i.e. 2nd gen. 1800R curve. No fan, graphene film."
+sources = [
+  "https://mezha.ua/en/reviews/msi-mpg-491cqp-qd-oled-review-49-inch-gaming-oled-monitor/",
+  "https://www.techradar.com/computing/monitors/msi-mpg-491cqp-qd-oled",
+  "https://www.msi.com/Monitor/MPG-491CQP-QD-OLED/Specification",
+  "https://de.msi.com/Monitor/MPG-491CQP-QD-OLED/Specification",
+  "https://synccomputers.co.uk/msi-mpg-491cqp-qd-oled-review-49-inches-of-samsung-panel-for-review/",
+  "https://github.com/linuxhw/EDID/tree/master/Digital/MSI/MSI3FA8",
+]

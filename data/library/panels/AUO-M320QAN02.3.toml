@@ -1,0 +1,15 @@
+# 32 inch 4K 144 Hz IPS (BenQ MOBIUZ EX3210U, Dell G3223Q class)
+maker = "AUO"
+part_numbers = ["M320QAN02.3 (M320QAN02.C is a sibling in Dell G3223Q)"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (about 98% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'BenQ EX3210U (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/benq-ex3210u.ccss"]
+ccss_sources = ["benq-ex3210u: https://colorimetercorrections.displaycal.net/hash/a9af53d602f8576428cb87e0c785d4ca/BenQ%20EX3210U%20%28i1%20Pro%202%29.ccss"]
+traps = ["sRGB mode locks colour channels"]
+used_in = ["BenQ MOBIUZ EX3210U"]
+models = ["benq/mobiuz-ex3210u"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

@@ -1,0 +1,34 @@
+# TCL QD mini-LED VA TVs 2023 to 2026 (C74/C84/C85/C7K/C8K, US QM7/QM8/QM7K/QM8K/QM9K, X11L). Module numbers not found.
+maker = "TCL CSOT (UNVERIFIED: not stated in the sources read)"
+part_numbers = ["module numbers not found"]
+tech = "VA LCD with quantum-dot film (QLED) and mini-LED backlight; 2025 QM8K/QM9K use TCL's CrystGlow WHVA panel (wide-viewing-angle VA, https://www.techradar.com/televisions/tcl-qm8k-review, https://www.ce-sphere.com/home/tcl-65-inch-qm9k-qd-mini-led-review-44825575)"
+backlight = "mini-LED full array. Zones depend on size: QM8 2023 65in about 1080 and 85in about 2300 (https://h-m-entertainment.com/tcl-qm8-qm850g-review/); C855 2024 65in 1134 (https://im.com.au/av/tcl-c855-2024-the-best-value-high-performance-qd-mini-led-got-even-better-av-review/); C7K 50in 336 (https://www.choose.tv/de/fernseher/tests/tcl/tcl-c7k-qm7k_AFP); QM8K up to 3800 and QM9K up to 6000 (https://www.theverge.com/tech/843074/tcl-qm9k-mini-led-tv-review)"
+gamut = "wide: QM8 2023 96-97% DCI-P3, 75-76% BT.2020 (https://www.reviewed.com/televisions/content/tcl-qm8-mini-led-tv-review, https://www.techradar.com/reviews/tcl-qm8); QM8K 97% P3 and 78.7% BT.2020 (https://www.techradar.com/televisions/tcl-qm8k-review)"
+native_contrast = "QM9K 65in measured 7855:1 native (https://www.ce-sphere.com/home/tcl-65-inch-qm9k-qd-mini-led-review-44825575)"
+ccss = "QD-LED family. Exact DisplayCAL database entries exist for TCL 55C745 (2023, mini-LED QD C74), TCL 55C7K (2025), Tcl835 (C835, 2022), X11L 75in Native (2026), 85Q9L Pro (2026). Which picture mode each was measured in is not stated in the entry name except X11L, so treat all as UNVERIFIED matches for their own generation, not for the others."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/tcl-55c7k.ccss", "ccss/tcl-55c745.ccss", "ccss/tcl-x11l-75-native.ccss", "ccss/tcl-c835.ccss", "ccss/tcl-85q9l-pro.ccss"]
+ccss_sources = [
+  "tcl-55c7k: https://colorimetercorrections.displaycal.net/hash/b6c2844c2b7aec0e7ab8e0d9dbf2e773/TCL%2055C7K%20%28S%201931-2%29.ccss",
+  "tcl-55c745: https://colorimetercorrections.displaycal.net/hash/f39555ab02318a16719b6a653ade11f9/TCL%2055C745%20%20%28i1%20Pro%202%29.ccss",
+  "tcl-x11l-75-native: https://colorimetercorrections.displaycal.net/hash/57ca6cc32728b791d6bbf2bb68e796b2/TCL%20SMART%20TV%20X11L%2075%20Native%20%28i1%20Pro%202%29.ccss",
+  "tcl-c835: https://colorimetercorrections.displaycal.net/hash/b4cc6db417a104dc76834950c5fd2d5f/Tcl835_Beyond%20TV%20%28i1%20Pro%202%29_GyunHyeong.ccss",
+  "tcl-85q9l-pro: https://colorimetercorrections.displaycal.net/hash/523b997933a803c05aa17f498fc5a2d9/TCL%2085Q9LPro%20%28i1%20Pro%202%29.ccss",
+]
+ccss_notes = "tcl-x11l-75-filmmaker.ccss is on disk but not listed: Filmmaker SDR is a Rec.709-clamped mode, Native is used instead. The X11L and 85Q9L Pro files are 2026 sets and are not mini-LED QD with the same layer as the C7K: the Tom's Guide page calls the QM8L a new SQD TV (https://www.tomsguide.com/tvs/tcl-qm8l-vs-qm9k-is-the-new-sqd-tv-worth-it), so a 2026 SQD set may need its own spectrum (UNVERIFIED). Use the family and check with a spectrometer where one is available."
+traps = [
+  "Local dimming moves white and black with patch size: use large patches and a grey surround (README rule for mini-LED).",
+  "Peak brightness and Dynamic Brightness/Micro Contrast/Local Contrast change white level with window size: set Peak Luminance off and the same local-dimming level you will watch in before measuring (https://www.reviewed.com/televisions/content/tcl-qm8-mini-led-tv-review, https://www.digitaltrends.com/home-theater/tcl-qm7k-review/).",
+  "Very high peak output needs a few minutes of full black first: TCL engineers told one reviewer to run a black screen before measuring the QM9K (https://www.ce-sphere.com/home/tcl-65-inch-qm9k-qd-mini-led-review-44825575).",
+  "2025 QM8K/QM9K have a Peak Brightness setting (Boost) that changes the white level: Filmmaker Mode reached 5844 nits with Boost on the QM9K (https://www.theverge.com/tech/843074/tcl-qm9k-mini-led-tv-review).",
+  "C7K subpixel order is BGR, relevant for PC text only (https://www.choose.tv/de/fernseher/tests/tcl/tcl-c7k-qm7k_AFP).",
+  "TCL EU and US lines differ: the EU C845 is not the US QM8 (https://h-m-entertainment.com/tcl-qm8-qm850g-review/), so do not assume one ccss fits the other.",
+]
+used_in = ["TCL C735/C745/C835/C845 (2022-2023)", "TCL QM8/QM851G (2023-2024)", "TCL C755/C855/C955 (2024)", "TCL C7K/QM7K (2025)", "TCL C8K/QM8K (2025)", "TCL C9K/QM9K (2025)", "TCL QM8L/QM9L/X11L (2026)"]
+models = ["tcl-tv/c7-qm7-series", "tcl-tv/c8-qm8-series", "tcl-tv/c9-qm9-x11-series"]
+sources = [
+  "https://www.techradar.com/televisions/tcl-qm8k-review",
+  "https://www.theverge.com/tech/843074/tcl-qm9k-mini-led-tv-review",
+  "https://www.ce-sphere.com/home/tcl-65-inch-qm9k-qd-mini-led-review-44825575",
+  "https://colorimetercorrections.displaycal.net/",
+]

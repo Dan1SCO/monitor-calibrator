@@ -1,0 +1,20 @@
+brand = "Waveshare"
+model = "Waveshare 7/8 inch HDMI/Type-C capacitive touch displays (7EP-CAPLCD, 8HP-CAPLCD) and 9.3 inch 1600x600"
+aliases = ["7EP-CAPLCD", "8HP-CAPLCD", "9.3inch-1600x600-lcd"]
+# edid: not found. Waveshare boards seen in forum dumps use short vendor ids and the monitor name 'HDMI' (see notes.md). Unverified for these models.
+panel = "generic-wled-ips-small"
+size_in = 8
+resolution = "1280x800 (7 and 8 inch), 1600x600 (9.3 inch)"
+max_hz = 60
+# year omitted: not found in any source
+srgb_mode = "none"
+modes_locking_colour = []
+measure_off = []
+ddc = "VENDOR-CLAIMED: Waveshare product pages say 'Brightness Supports DDC/CI control' (brightness only) and list OSD Menu Brightness/Contrast. Gains: none. Sources: https://www.waveshare.com/8hp-caplcd-monitor.htm and https://www.waveshare.com/7ep-caplcd-monitor.htm. Not verified on hardware."
+factory_calibrated = false
+notes = "IPS 178 degrees, HDMI plus full-featured Type-C, wide colour gamut marketing (no figure on the page), 10-point touch over a separate USB-C. Brightness is the only DDC/CI-reachable control per the vendor, so calibration is brightness plus computer-side curve. Touch makes a glossy bonded glass front: block reflections when measuring."
+sources = [
+  "https://www.waveshare.com/8hp-caplcd-monitor.htm",
+  "https://www.waveshare.com/7ep-caplcd-monitor.htm",
+  "https://www.waveshare.com/9.3inch-1600x600-lcd.htm",
+]

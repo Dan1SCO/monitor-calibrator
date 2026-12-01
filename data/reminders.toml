@@ -1,0 +1,12 @@
+# When the kit opens it says which screens are due a check. It reads the history on the stick; nothing runs in the
+# background. Days since the last passing check, by panel type; OLED drifts faster than LCD.
+default_days = 60
+uniformity_days = 365
+# The colorimeter self-check is offered again after this many days.
+meter_days = 90
+
+[days_by_tech]
+qd-oled = 30
+woled = 30
+oled = 30
+mini-led = 45

@@ -1,0 +1,23 @@
+brand = "LG"
+model = "UltraGear 49GR85DC-B"
+aliases = ["49GR85DC"]
+panel = "generic-va-wled-edge"   # maker not confirmed   # was va-49-dqhd-240-1000r
+size_in = 49
+resolution = "5120x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "Game Mode > sRGB (assumed; unverified)"
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "HDR / DisplayHDR 1000 local dimming", osd_path = "Game Mode > HDR Effect off; Windows HDR off" },
+  { feature = "Smart Energy Saving", osd_path = "General > Smart Energy Saving off" },
+  { feature = "Black Stabilizer", osd_path = "Game Adjust > Black Stabilizer default" },
+]
+unverified = ["panel maker and module", "srgb_mode", "modes_locking_colour", "measure_off OSD paths", "ddc"]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "VA, 3000:1, 95% DCI-P3, 1000R. Panel maker not found, so not assigned."
+sources = [
+  "https://www.lgcorp.com/media/release/26256",
+  "https://www.displayspecifications.com/en/model/dac1322a",
+]

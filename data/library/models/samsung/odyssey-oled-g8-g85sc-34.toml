@@ -1,0 +1,25 @@
+# Samsung Odyssey OLED G8 34" ultrawide QD-OLED (2023 G85SC; 2024 G85SD refresh)
+brand = "Samsung"
+model = "Odyssey OLED G8 G85SC (34 inch)"
+aliases = ["S34BG85", "LS34BG850SU", "LS34BG85", "G85SD (2024 refresh, 175 Hz, same size, differences not verified)"]
+panel = "samsung-qdoled-gen1-34-uwqhd-175"
+size_in = 34
+resolution = "3440x1440"
+max_hz = 175
+year = 2023
+srgb_mode = "Color Space = Auto or Custom gives sRGB; SDR signals auto-use sRGB. Native forces the wide gamut for all content (Tom's Hardware)."
+modes_locking_colour = []   # Only two SDR picture modes in review firmware: Graphic (default, best) and Entertainment.
+measure_off = [
+  { feature = "Eye Saver / Entertainment mode", osd_path = "use Graphic picture mode (Tom's Hardware: default and best)" },
+  { feature = "OLED Care (logo dimming, pixel refresh)", osd_path = "Panel Care: logo dimming off while measuring; do not interrupt Pixel Refresh" },
+  { feature = "HDR", osd_path = "off for SDR" },
+  { feature = "Shadow Detail slider", osd_path = "Picture > Shadow Detail: leave at default for a reference measurement; Tom's used -2 to fix a 10 and 20 percent gamma rise" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = true
+notes = "Tom's Hardware measured 1.09 dE out of the box and 0.71 dE in sRGB mode, 99.08 percent sRGB, 108 percent gamut volume. This is the first-generation 34 inch QD-OLED panel shared with Alienware AW3423DW and Philips 34M2C8600. Smart TV functions."
+sources = [
+  "https://www.tomshardware.com/reviews/samsung-odyssey-oled-g8-gaming-monitor-review/4",
+  "https://tftcentral.co.uk/articles/gen-3-samsung-qd-oled-2024-panels-and-improvements",
+  "https://www.samsung.com/ie/monitors/odyssey-gaming-monitor/"
+]

@@ -1,0 +1,19 @@
+brand = "AOC"
+model = "AGON PRO AG274QXM"
+aliases = ["AG274QXM"]
+panel = "innolux-M270KCJ-Q7E"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 170
+year = 2022
+srgb_mode = "Set the 'Colour Temp' setting to sRGB. Clamps well (98.9% sRGB, dE 1.4) BUT brightness is locked at ~344 nits in this mode, so it is unusable for a 100-120 nit target. Use profile-level correction instead (native mode, 2.2 gamma, 6500K)."
+modes_locking_colour = ["sRGB colour-temp setting (locks brightness)"]
+measure_off = [
+  { feature = "Local dimming (576-zone mini-LED): turn off or measure full-field patches", osd_path = "OSD > Picture > Local Dimming (unverified)" },
+  { feature = "HDR / DisplayHDR 1000 mode", osd_path = "Windows HDR toggle" },
+  { feature = "ECO default preset: change to a mode with free brightness", osd_path = "OSD > Picture mode" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "TFTCentral: IPS cell Innolux M270KCJ-Q7E with TPV/TPM custom mini-LED backlight. Native gamut 145% sRGB, 98% DCI-P3, 97% Adobe RGB; default 356 nits at brightness 70, 992:1 contrast."
+sources = ["https://tftcentral.co.uk/reviews/aoc-agon-pro-ag274qxm"]

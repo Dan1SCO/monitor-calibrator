@@ -1,0 +1,29 @@
+# Samsung Odyssey OLED G9 (G95SC / G93SC), 49" 32:9 QD-OLED 240 Hz, glossy (2023)
+brand = "Samsung"
+model = "Odyssey OLED G9 G95SC"
+aliases = ["G93SC (no Smart TV)", "S49CG95", "LS49CG950SUXEN", "LS49CG950SNXZA", "LS49CG954SNXZA", "S49CG950S"]
+# EDID product code not found for S49CG95; the older LC49G95T SAM7053 and LS49AG95 SAM71AC are different monitors.
+panel = "CY-AC490QLLV1H"
+size_in = 49
+resolution = "5120x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "Color Space = Auto (sRGB emulation); DisplayNinja: sRGB mode is available. DisplayCAL has 'G95SC sRGB Auto' and 'G95SC WG' spectra."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Contrast Enhancer", osd_path = "Picture > Contrast Enhancer off (DisplayNinja: disable for accuracy)" },
+  { feature = "Game mode quirk", osd_path = "Same OSD problem as the G80SD: factory-calibrated preset only reachable outside Game mode; TFTCentral calls the OSD confusing" },
+  { feature = "OLED Care", osd_path = "Panel Care: logo dimming off, do not interrupt Pixel Refresh" },
+  { feature = "HDR", osd_path = "off for SDR" },
+  { feature = "Adaptive sync brightness limit on AMD", osd_path = "DisplayNinja: about 450 nit on AMD unless FreeSync Premium Pro is disabled" }
+]
+ddc = "UNVERIFIED. No hardware calibration (TFTCentral on this OSD family). Dual 5120x1440 over DP 1.4 with DSC."
+factory_calibrated = true
+notes = "Second-generation QD-OLED, DisplayHDR 400 True Black, 250 nit full-field SDR, 1800R. Factory report in OSD. G95SD, G93SD (2024, matte, 240 Hz) and G91SD (144 Hz) are separate models: see odyssey-oled-g9-g95sd.toml."
+sources = [
+  "https://tftcentral.co.uk/reviews/samsung-odyssey-oled-g95sc",
+  "https://www.displayninja.com/samsung-odyssey-oled-g9-review/",
+  "https://www.pcgamer.com/samsung-odyssey-oled-g9/",
+  "https://tftcentral.co.uk/monitor_panel_parts",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"
+]

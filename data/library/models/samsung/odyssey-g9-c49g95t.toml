@@ -1,0 +1,21 @@
+# Samsung Odyssey G9 (2020), 49" 32:9 QLED VA 240 Hz, 1000R, HDR1000
+brand = "Samsung"
+model = "Odyssey G9 C49G95T"
+aliases = ["LC49G95TSSRXXU", "LC49G95TSSUXEN", "C49G95TSSU", "C49G95TSSR", "LC49G97TSSNXDC"]
+edid = [{ pnp = "SAM", product = "0x7053" }]   # linux-hardware.org LC49G95T SAM7053 (158 probes); EDID reports 3840x1080 first, real native 5120x1440
+panel = "samsung-va-odyssey-2020"   # was unknown-samsung-va-g9-2020
+size_in = 49
+resolution = "5120x1440"
+max_hz = 240
+year = 2020
+srgb_mode = "Picture Mode = sRGB (OSD family of the 2020 Odyssey; colour channels locked). Not verified on this model."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Contrast Enhancer / Dynamic Contrast preset", osd_path = "off" },
+  { feature = "Eye Saver", osd_path = "off" },
+  { feature = "HDR", osd_path = "off for SDR" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Edge-lit (not mini-LED), 2500:1 static contrast. 240 Hz at 5120x1440 not reliably available on Linux without a custom EDID. Same colorimetry class as G7 2020."
+sources = ["https://www.displayspecifications.com/en/news/0306323", "https://linux-hardware.org/?id=eisa%3Asamsung-sam7053"]

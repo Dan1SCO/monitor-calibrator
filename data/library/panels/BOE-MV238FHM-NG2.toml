@@ -1,0 +1,15 @@
+maker = "BOE"
+part_numbers = ["MV238FHM-NG2"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "sRGB (98.6% absolute, 104% relative, TFTCentral)"
+native_contrast = "~900:1 measured"
+ccss_notes = "WLED (standard gamut)"
+traps = ["DisplayNinja names Innolux for the same XG2431: panel supplier varies by batch"]
+used_in = ["ViewSonic XG2431"]
+sources = ["https://tftcentral.co.uk/reviews/viewsonic-xg2431", "https://www.displayninja.com/viewsonic-xg2431-review/"]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'ViewSonic XG2431 (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/viewsonic-xg2431.ccss"]
+ccss_sources = ["viewsonic-xg2431: https://colorimetercorrections.displaycal.net/hash/b3bf82091d0daaaf03ed69f45fe96cef/ViewSonic%20XG2431%20%28i1%20Pro%202%29.ccss"]
+models = ["viewsonic/xg2431"]

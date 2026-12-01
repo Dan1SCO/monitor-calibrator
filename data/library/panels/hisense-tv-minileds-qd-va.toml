@@ -1,0 +1,24 @@
+# Hisense ULED mini-LED VA TVs: U7K/U7N/U7QG, U8K/U8N/U8QG (Google TV in the US, VIDAA in Europe)
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "VA LCD with quantum dots and mini-LED. U7N is VA only: earlier sets used a dual IPS/VA mix (https://www.tomsguide.com/tvs/hisense-u7n-review)"
+backlight = "mini-LED full array. U7N 65in 384 zones (https://www.tomsguide.com/tvs/hisense-u7n-review); U8N 65in unconfirmed; U8QG up to 5000 zones at 100in and 2048 at 65in per a YouTube reviewer (https://www.youtube.com/watch?v=Wz04hibF0ec, UNVERIFIED, video not read)"
+gamut = "U8N 96% P3 XY and 98% UV, 75% BT.2020 XY (https://www.avforums.com/reviews/hisense-u8n-65u8nqtuk-4k-uled-review.21915/); U8QG 97.8% P3 and 82.8% BT.2020 in Filmmaker (https://www.techradar.com/televisions/hisense-u8qg-review)"
+native_contrast = "U8N on/off contrast 6825:1 with local dimming High and 5231:1 with local dimming Off (https://www.avforums.com/reviews/hisense-u8n-65u8nqtuk-4k-uled-review.21915/)"
+ccss = "QD-LED. Exact DisplayCAL entries: HISENSE 55U8KQ (U8K) Native and Film (i1 Pro 2), and 55U78Q (JETI spectraval, 2026). The U8KQ entry also lists sRGB, BT.709, DCI-P3 and AdobeRGB variants: those are clamped and not used here."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/hisense-55u8kq-native.ccss", "ccss/hisense-55u78q.ccss", "ccss/hisense-55u8kq-film.ccss"]
+ccss_sources = [
+  "hisense-55u8kq-native: https://colorimetercorrections.displaycal.net/hash/2951695eadacf0567bacf07ead8da475/Hisense%20Electric%20Co.%2C%20HISENSE%2055U8KQ%20Native%20%28i1%20Pro%202%29.ccss",
+  "hisense-55u8kq-film: https://colorimetercorrections.displaycal.net/hash/cc1a8f71eca42ca2f0cd5c6c5c92bdb5/Hisense%20Electric%20Co.%2C%20HISENSE%2055U8KQ%20Film%20%28i1%20Pro%202%29.ccss",
+  "hisense-55u78q: https://colorimetercorrections.displaycal.net/hash/568641294d65959474a8a5dff38f2aa5/55U78Q.ccss",
+]
+ccss_notes = "hisense-55u8kq-film is probably the Filmmaker preset (it sits beside separate BT.709 and DCI-P3 entries) and so may be clamped: keep it last. The 55U78Q entry is named only with the model number, measured Apr 2026 with a JETI spectraval: which Hisense line it is (a 2026 U7) is UNVERIFIED. Hisense 55E76GQ QLED (non mini-LED) entries also exist in the database, not downloaded."
+traps = [
+  "Local dimming changes the reading: U8N contrast is 6825:1 at High and 5231:1 Off (AVForums), so set the level you will watch in and use large patches.",
+  "U8QG Filmmaker Mode SDR peak and fullscreen brightness read low, so a bright SDR target may need Standard or Theater Day/Night (https://www.techradar.com/televisions/hisense-u8qg-review).",
+  "Colour temperature: Warm 1 gave the most accurate grayscale on the U8K, while Warm 2 was far off in one test (https://www.digitaltrends.com/home-theater/hisense-u8k-uled-tv-review/). Other sources use Warm 2 on the U8N (https://www.glitched.online/hisense-u8n-mini-led-uled-4k-tv-vidaa-review/): measure, do not assume.",
+]
+used_in = ["Hisense U7K, U7N, U7QG", "Hisense U8K, U8N, U8QG"]
+models = ["hisense-tv/u7-series", "hisense-tv/u8-series"]
+sources = ["https://www.avforums.com/reviews/hisense-u8n-65u8nqtuk-4k-uled-review.21915/", "https://www.techradar.com/televisions/hisense-u8qg-review", "https://colorimetercorrections.displaycal.net/"]

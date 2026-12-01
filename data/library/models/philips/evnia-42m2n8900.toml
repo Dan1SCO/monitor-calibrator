@@ -1,0 +1,23 @@
+brand = "Philips"
+model = "Evnia 42M2N8900"
+aliases = ["42M2N8900/00", "42M2N8900/69", "42M2C5500W (earlier 138Hz WOLED variant)"]
+panel = "lgd-woled-42-4k-138"
+size_in = 41.5
+resolution = "3840x2160"
+max_hz = 138
+year = 2023
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "OLED care (pixel shift, logo dimming, panel refresh)", osd_path = "OSD (unverified)" },
+  { feature = "ABL: use small patches at low APL; panel behaviour, not switchable", osd_path = "n/a" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "MAX_HZ and EXACT SKU MAPPING UNVERIFIED: OLED-Info says the 42M2C5500W is a 42in 138Hz 4K WOLED; Philips Singapore lists 42M2N8900 as OLED 41.54in 4K. TFTCentral parts list: LG Display LW420AQD-EQG1 41.5in 4K 120Hz WOLED (LG C2-class)."
+sources = [
+  "https://www.oled-info.com/philips-evnia-monitors",
+  "https://www.philips.com.sg/c-m-so/monitors/evnia/all",
+  "https://tftcentral.co.uk/monitor_panel_parts",
+]

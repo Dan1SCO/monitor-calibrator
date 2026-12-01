@@ -1,0 +1,35 @@
+# Apple Pro Display XDR (A2284, 2019)
+brand = "Apple"
+model = "Pro Display XDR"
+aliases = ["Pro Display XDR A2307/A2284", "Pro Display XDR nano-texture"]
+# Product ID 0xAE2F taken from Apple's override icon folder (DisplayVendorID-610/DisplayProductID-ae2f_Landscape) used by the one-key-hidpi script.
+edid = [{ pnp = "APP", product = "0xAE2F" }]
+panel = "apple-pro-display-xdr-ksf-fald"
+size_in = 32
+resolution = "6016x3384"
+max_hz = 60
+year = 2019
+srgb_mode = "Reference mode 'Internet and Web (sRGB)' (brightness locked)"
+modes_locking_colour = [
+  "Pro Display XDR (P3-1600 nits) and Apple Display (P3-500 nits) are the only non-reference modes (True Tone and auto brightness available)",
+  "All others lock brightness/white: HDR Video (P3-ST 2084, fixed 100 nits SDR), NTSC/PAL/HDTV Video, Digital Cinema (P3-DCI, P3-D65), Design and Print (P3-D50), Photography (P3-D65), Internet and Web (sRGB)",
+]
+measure_off = [
+  { feature = "True Tone (dual ALS)", osd_path = "macOS System Settings > Displays > True Tone off" },
+  { feature = "Night Shift", osd_path = "macOS System Settings > Displays > Night Shift off" },
+  { feature = "Automatic brightness", osd_path = "macOS System Settings > Displays > Advanced > Automatically adjust brightness off" },
+  { feature = "Thermal limit", osd_path = "Keep ambient under 25 C: 1000 nit sustained depends on it; menu-bar Reference Status Indicator shows when the mode cannot be sustained" },
+  { feature = "Local dimming (576 zones)", osd_path = "No switch. Use a small 10 to 18 percent window on a dark background for peak, full-field white for sustained, and expect blooming in tests with black surround" },
+]
+ddc = "No DDC/CI RGB gains; settings through macOS only (Thunderbolt 3). Custom reference modes and Fine-Tune white point/luminance are stored in the display. Apple's white paper says colorimeters may lack precision for this panel and recommends a spectroradiometer (Photo Research / Colorimetry Research). The i1 Display Pro is fine for relative checks and white point Fine-Tune, not for the final word."
+factory_calibrated = true
+notes = "Every unit is factory calibrated (including each of the 576 LEDs). Greg Benz (CR-250, 5-year-old unit): factory dE 1.3 avg / 2.6 max in HDR Video, 0.6 avg ColorChecker; 0.8 after fine tune at 1000 nits, 0.8 after full calibration. Backlight is blue LED plus red KSF phosphor film (spectral match to MBP M1 14/16). Use DisplayCAL KSF/PFS-type mini-LED correction; a MacBook Pro M1 mini-LED CCSS is the nearest database entry. 6K 10-bit true panel, oxide TFT."
+ccss_hint = "DisplayCAL DB: 'Apple MacBook Pro 14 inch M1' CCSS 'MacBook Pro 14 inch M1 2021 - Mini Led' (3.3nm 380-730nm, 2025-08-11) as the nearest KSF mini-LED sample; no entry named Pro Display XDR was seen in the Apple list"
+sources = [
+  "https://www.apple.com/pro-display-xdr/pdf/Pro_Display_White_Paper_Feb_2020.pdf",
+  "https://support.apple.com/en-us/111892",
+  "https://gregbenzphotography.com/hdr-photos/apple-xdr-monitor-calibration-accuracy/",
+  "https://uk.pcmag.com/first-looks/124762/apple-pro-display-xdr",
+  "https://github.com/xzhih/one-key-hidpi/blob/master/hidpi.sh",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*",
+]

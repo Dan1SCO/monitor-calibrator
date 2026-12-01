@@ -1,0 +1,23 @@
+brand = "ViewSonic"
+model = "XG2431"
+aliases = ["VS XG2431", "ViewSonic 24 240Hz Fast IPS"]
+panel = "BOE-MV238FHM-NG2"   # per TFTCentral; DisplayNinja says Innolux, so the panel source may vary by batch
+size_in = 23.8
+resolution = "1920x1080"
+max_hz = 240
+year = 2021
+srgb_mode = "Colour Temperature > sRGB. TFTCentral: identical to Native but with brightness preset to 22, so not a real clamp (backlight is already ~sRGB, 98.6% absolute)"
+modes_locking_colour = ["FPS", "RTS", "MOBA", "Mono (ViewMode presets)"]
+measure_off = [
+  { feature = "Black Stabilization (alters gamma curve)", osd_path = "ViewMode / Gaming > Black Stabilization Off" },
+  { feature = "PureXP strobe (motion blur reduction)", osd_path = "Gaming > PureXP Off" },
+  { feature = "Response time overdrive", osd_path = "Response Time > Standard (record level)" },
+  { feature = "Eye/Blue light filter, eco", osd_path = "off" },
+]
+ddc = "Not tested. Unverified. No gamma control in OSD (fixed ~2.16-2.2)."
+factory_calibrated = true
+notes = "TFTCentral: factory dE 1.1 sRGB, white 6716K, gamma 2.16, native 100% brightness default is 356 nits so reduce before measuring. Backlight is standard-gamut W-LED: use a generic WLED ccss."
+sources = [
+  "https://tftcentral.co.uk/reviews/viewsonic-xg2431",
+  "https://www.displayninja.com/viewsonic-xg2431-review/",
+]

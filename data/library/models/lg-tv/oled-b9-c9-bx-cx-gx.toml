@@ -1,0 +1,46 @@
+# LG OLED B9/C9/E9/W9 (2019) and BX/CX/GX (2020), webOS 4.5/5. First-generation WOLED (WBC). Menu structure differs from webOS 22+: see oled-c4-b4 for the canonical section.
+brand = "LG"
+model = "OLED B9 / C9 (2019), BX / CX / GX (2020)"
+aliases = ["OLED55C9", "OLED65C9", "OLED55B9", "OLED48CX", "OLED55CX", "OLED65CX", "OLED77CX", "OLED65GX"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen1-wbc"
+size_in = [48, 55, 65, 77]
+resolution = "3840x2160"
+max_hz = 120   # C9 and CX HDMI 2.1 120 Hz, https://www.tvfindr.com/lg/
+year = 2019
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game", "PC input icon (UNVERIFIED on these years)"]
+measure_off = [
+  { feature = "Energy Saving", osd_path = "webOS 5 (2020 and older): Settings > All Settings > Picture > Energy Saving = Off (https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "Picture Mode eco/APS", osd_path = "Select Mode other than Eco / APS (same page)" },
+  { feature = "Motion Eye Care, Auto Dynamic Contrast, TruMotion, OLED Motion", osd_path = "Picture > Picture Mode Settings > Advanced / Expert Control: Dynamic Contrast Off (https://www.lg.com/ca_en/support/product-support/troubleshoot/help-library/cs-CT52001643-1436490923929/); TruMotion and Motion Eye Care by the same menus, exact 2019-2020 names UNVERIFIED" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable; fixed 10 percent window" }
+]
+ddc = "UNVERIFIED. No DDC/CI over HDMI."
+factory_calibrated = false
+notes = "Two ISF Expert modes (bright, dark) plus Cinema/Game (https://www.lg.com/ca_en/support/product-support/troubleshoot/help-library/cs-CT52001643-1436490923929/). Filmmaker Mode came to LG sets in 2020 (https://www.avforums.com/reviews/panasonic-lz2000-tx-55lz2000b-4k-oled-tv-review.20269/ explains the initiative; per-model LG availability on C9 UNVERIFIED). Calman support for these years: UNVERIFIED here; the Calman LG page lists 2025-2026 only in the text retrieved (https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/). DisplayCAL entries: 'LG 55CX', 'LG TV OLED 48CX', 'LG TV OLED55B9', 'LG OLED55C9 (ColorMunki)' (see panel file)."
+sources = [
+  "https://www.lg.com/ca_en/support/product-support/troubleshoot/help-library/cs-CT52001643-1436490923929/",
+  "https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311",
+  "https://www.tvfindr.com/lg/",
+  "https://colorimetercorrections.displaycal.net/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture > Picture Mode Settings (webOS 5: https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)"
+
+[tv.picture_mode]
+best = "ISF Expert (Dark Room) or Cinema; Filmmaker Mode where present (UNVERIFIED on C9)"
+alternatives = ["Cinema", "ISF Expert (Bright Room)"]
+avoid = ["Vivid", "Standard", "Eco / APS"]
+
+[tv.white_balance]
+layout = "Picture Mode Settings > Advanced Control / Expert Control > White Balance and Color Management System (https://www.lg.com/ca_en/support/product-support/troubleshoot/help-library/cs-CT52001643-1436490923929/); 2-point and 20-point on these years UNVERIFIED"
+
+[tv.hdmi_pc]
+label = "Home Dashboard (Home > Home Dashboard symbol) > top-right gear > Edit > change the input icon to PC (https://gamefaqs.gamespot.com/boards/264562-playstation-5/79369311, a CX/C9 forum post: weak source). 2018 and older: External Input > All Inputs > Edit Icon > PC (https://www.lg.com/us/support/help-library/lg-tv-troubleshooting-poor-video-quality-when-connected-to-a-pc--20153095988301)."
+
+[tv.range]
+control = "Picture Options > Black Level (LG manual wording, https://www.lg.com/ca_en/support/product-support/troubleshoot/help-library/cs-CT52001643-1436490923929/)"
+options = "Auto / Low / High, UNCONFIRMED (forum: https://gamefaqs.gamespot.com/boards/264562-playstation-5/79369311 mentions Low vs Auto on a C9)"

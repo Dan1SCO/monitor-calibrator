@@ -1,0 +1,22 @@
+brand = "Gigabyte"
+model = "AORUS FO32U2 Pro"
+aliases = ["FO32U2P", "AORUS FO32U2P S", "AORUS FO32U2 (non-Pro, same panel, no DP 2.1)"]
+panel = "samsung-qdoled-gen3-32-4k-240"
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 240
+year = 2024
+srgb_mode = "Picture mode 'sRGB' only (factory-calibrated, ships with report: dE 0.89, 6500K, 2.2). Brightness stays adjustable (270-23 nits); gamma, colour temp and RGB gains are locked. 'Colour space' setting offers locked Adobe RGB and DCI-P3 clamps too."
+modes_locking_colour = ["sRGB", "Adobe RGB", "DCI-P3", "ECO (locked brightness 70, default out of box)"]
+measure_off = [
+  { feature = "APL Stabilize (leave on Low for uniform brightness, or Off if available)", osd_path = "OSD > OLED Care > APL Stabilize (path unverified; TFTCentral names the setting)" },
+  { feature = "Screen saver / pixel shift / panel refresh reminders", osd_path = "OSD > OLED Care (unverified)" },
+  { feature = "HDR / auto HDR", osd_path = "OSD > Display / Windows HDR toggle (unverified)" },
+]
+ddc = "Not verified on this unit. No source found describing DDC/CI gain writes or gamma. Treat as unknown; test with msimon/ddc.ps1 before relying on it."
+factory_calibrated = true
+notes = "Same Samsung 3rd-gen QD-OLED panel as MSI MPG 321URX, Asus PG32UCDM, Dell AW3225QF. TFTCentral measured sRGB mode dE 1.6, white 6240K (4% off), 104.8% sRGB coverage, luminance 102 nits at brightness 32."
+sources = [
+  "https://tftcentral.co.uk/reviews/gigabyte-aorus-fo32u2p",
+  "https://www.displayspecifications.com/en/comparison/f75130a320",
+]

@@ -1,0 +1,24 @@
+brand = "BenQ"
+sub_brand = "ZOWIE"
+model = "ZOWIE XL2566K"
+aliases = ["XL2566K"]
+panel = "generic-tn-wled"   # 24.5in 1080p 360Hz TN film; part number not found   # was unidentified
+size_in = 24.5
+resolution = "1920x1080"
+max_hz = 360
+year = 2022
+srgb_mode = "none. Use Standard picture mode (not FPS1); TFTCentral measured 91% absolute sRGB coverage and dE 2.1 in Standard. Gamma preset 3 is about 2.2"
+modes_locking_colour = ["FPS1", "FPS2", "FPS3", "RTS", "Movie", "Game Loop (ungraded presets)"]
+measure_off = [
+  { feature = "ECO mode (must be off to open OSD)", osd_path = "Eco Mode Off" },
+  { feature = "DyAc+ (strobe backlight)", osd_path = "Picture > DyAc+ Off (only selectable with Adaptive-Sync off)" },
+  { feature = "Black eQualizer / Color Vibrance", osd_path = "Picture > Black eQualizer 10, Color Vibrance 10 (neutral)" },
+  { feature = "Adaptive-Sync", osd_path = "Display > Adaptive-Sync Off while testing DyAc" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+notes = "TN film, ~91% sRGB. TFTCentral: backlight flicker free only with DyAc+ off."
+sources = [
+  "https://tftcentral.co.uk/reviews/benq-zowie-xl2566k",
+  "https://www.displayninja.com/benq-zowie-xl2566k-review/",
+]

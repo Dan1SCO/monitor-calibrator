@@ -179,7 +179,8 @@ Before step 1, if the last session did not finish, the program shows **Putting t
   - "Nothing is installed. It runs from this stick."
   - "Every setting it changes is saved first, so you can put it back."
   - "It never needs an administrator password. If one step would, it asks you first."
-- **Buttons**: `Start` (primary). `Open a past report` (secondary; lists the reports on the stick).
+- **Buttons**: `Calibrate` (primary, the one big button of the main path). `Extras` (secondary, opens the Extras screen
+  below). Nothing else is on this screen but the screens due a check.
 - **Working**: while the window appears, the program checks the stick's tools quietly. Start is enabled once done
   (under a second).
 - **Error**: "Part of the kit is missing from the stick: `tools/argyll/bin`. Copy the stick again from the
@@ -232,8 +233,9 @@ Before step 1, if the last session did not finish, the program shows **Putting t
   - **Match my screens to one I trust**: "For example a MacBook, iMac or iPad. The others are set to look like it."
   - **Find the best screen and match the others to it**: "Checks every screen, says which is most accurate and
     why, then matches the rest. You can pick a different one."
-- **Buttons**: `Back`, `Continue`.
+- **Buttons**: `Back`, `Continue`. The first row is already chosen when the screen opens, so Continue works at once.
 - The two matching choices continue in section 6 and rejoin at step 7.
+- The television is not a row here: it is on the Extras screen, which chooses that goal and skips this screen.
 
 ### 5. Your screens `screens`
 
@@ -425,8 +427,9 @@ profile corrects white on its own.
     the colours a little." `Open Displays settings`.
   - "HDR was turned off for calibration." `Turn HDR back on` (only if the program turned it off).
   - OLED: "Turn screen saving features back on in the monitor's menu."
-- **Undo, one tap in** (`Put things back`, a disclosure): `Restore the monitors' old settings` and
-  `Remove the new colour profiles`. Each asks once, then reports "Put back".
+- **Undo, one tap in** (`Put things back`, a disclosure): `Restore the monitors' old settings`,
+  `Remove the new colour profiles` and a text link `Something looks wrong?`. The two buttons only cover this screen's
+  changes of this visit and open the undo sheet (below); nothing goes back until its button is held.
 - **Buttons**: `Quit` (primary).
 
 ## 6. Matching: reference and best-screen flows
@@ -489,12 +492,84 @@ reach the goal, a screen **What can be matched `ref_limits`**:
 - **Buttons**: `Use a different screen` (secondary, makes the list choosable), `Match the others to it`
   (primary). Then R3.
 
+### The Extras screen `extras` (off the main path)
+
+Reached with `Extras` on the welcome screen, left with `Back`; it has no step count. Every row is one extra and comes from
+`data/extras.toml` (scope `start`): a bold name, one line saying what it does, a chevron. `Check my setup` and `Switch day
+or night` open their panels under the list; `Check what a console or streamer sends` opens the signal check below;
+`Set up a television` chooses the television goal and goes to `plug_in`; `Open a past report` appears when there is one.
+At the bottom one `How colours are measured` disclosure holds the observer choice.
+
+**The signal check.** Three numbered steps. 1: `Save the grey steps for a USB stick` (a picture and a Rec. 709 video go to
+`Signal check/` on the stick) and, with two or more screens, `Show them on <name>` for a screen whose output goes into a
+capture device. 2: `Look for capture devices` (ffmpeg lists them, nothing is opened) and a row per device. 3: `Read the
+grey steps` (one frame, in the device's own format). The result is a tick or cross line in words (video range, full range,
+mixed, or not the grey steps), a line each for darkest steps run together and lightest steps run together, the size and
+rate that arrive, a strip of the 16 steps as read, and `Show the numbers` (step, read, what full range would read, what
+video range would read). The limit is stated: it shows what reaches the capture device, not proof of what the source sends,
+and cannot show HDR.
+
+### The card on `screen_done`
+
+`More you can do` is one list of the same kind of rows (scope `screen` in `data/extras.toml`): Fine-tune by eye, Check
+evenness, Save as a reference, Compare before and after (when installed), Numbers for Apple's Fine-Tune (a MacBook Pro or
+XDR screen on a Mac), Measure HDR (an HDR screen), Make a 3D LUT (when there is a profile). A row only shows when its
+condition holds.
+
+### Extras (each one optional step)
+
+- **Check the colorimeter `meter_check`**: only on a screen whose model has a saved reference and only when due
+  (`reminders.toml`). Reads white as the screen is and compares with the reference. `Read white`, `Leave this out`.
+- **Fine-tune by eye `fine_tune`** and **Check evenness `evenness`**: asked for from the card on `screen_done`, which also
+  shows the PASS or FAIL verdict (only the failed checks are listed) and the line "since last time". Fine-tune: a u'v' pad, four step buttons, a wider range, a second
+  viewer. Evenness: pick 3x3 or 5x5, a marked square for each point, then the colour-coded grid (tick, triangle or
+  cross beside the number, never colour alone).
+- **Welcome** lists screens due a check. **Which screen do you trust** also lists saved references. The observer choice
+  is on the Extras screen.
+
+### The television goal ("Set up a television", from the Extras screen)
+
+Its own five steps replace the per-screen steps (`flow.toml`, `skip_goals`); the colorimeter and room steps stay.
+
+- **Your TV `tv_setup`**: a search box and the library's televisions (brand, name cut at the model codes, "network control
+  can be previewed" or "guided steps only"); the chosen TV's guidance card (picture mode to measure in, modes not to use,
+  where the menus are, video range, computer input and 4:4:4 notes in plain words, which white-balance menus it has, a
+  disclosure "facts not yet checked" and one "where this comes from"). Then **Which screen is the TV?**: the computer's
+  screens (a screen the measuring tool did not match is shown but cannot be picked) and "The TV is not plugged into this
+  computer". A screen whose correction is only a curve this computer applies shows the small-screen warning.
+- **Patches `tv_patterns`**: "From this computer" (only with a screen picked): `Check the HDMI range`, `Check full colour
+  (4:4:4)` (stripes drawn on the TV, `Crisp` or `Smeared`), the verdict in words with the TV's own menu path as the fix.
+  "From a USB stick": size, `Also make the video`, `Write the patches`, the folder (`Open the folder`) and a list to step
+  through with the remote.
+- **White balance `tv_meter`**: the menus the TV has (2, 10 or 20 point); the step (black, then 100% down), the picture to
+  show (or "the computer draws this patch"), `Previous step`, `Read it`, `Next step`, `Read every step` (computer
+  patches) or `Keep reading as I turn it` (one colorimeter session stays open); then **What to turn**: an arrow and words
+  for red and blue against green ("Turn red down some", "Leave green"), one for brightness against the curve, the menu
+  control the step belongs to, and each read step as "right" or "colour is off by ...".
+- **Network control `tv_control`** (optional): what the brand needs first, `Show what it would do` (the dry run: backup
+  read, the Changes card for the processing to switch off, each change read back and put back), the settings that are
+  set by the person, and the cleanup split into "The kit does it" and "You do it".
+- **The TV is set up `tv_done`**: the checks in words and a tick list of what the person closes on the TV, each with how to
+  tell it is off.
+
 ## 7. Things that can go wrong, on any screen
 
-- **Putting things back `recover`**, shown at start when the last session stopped mid-way (a marker file on the
-  stick names what was changed). Title "The last session did not finish". Body: "Put back what it changed:" then
-  the list ("Windows calibration loader turned back on", "LG 27GL850 brightness and colour put back"). Each
-  line gets a tick once done. Buttons `Continue`.
+- **Putting things back `recover`**, shown at start when the last session stopped mid-way (the screen's change log
+  on the stick names what was changed). Title "The last session did not finish". One block per screen lists exactly
+  what goes back ("Blue gain: 47 goes back to 50") and a secondary `See what goes back`, which opens the undo sheet
+  (nothing is put back before its button is held). A screen that is not connected is not touched and is offered again
+  next time. A before/after look left on "how it was" is offered as going back to "how it is now". Buttons `Continue`.
+- **The Changes card** (`changes_card`, a modal over any screen): shown by every job before it changes anything. Title
+  "Changes", the intro, then per screen and kind of change "Setting, before to after" (a row set by measuring says so; a
+  linked row says it goes back with its partners; a row the engine refuses says why). `Make these changes` (primary)
+  and `Not now`. A card whose settings moved while it was open is shown again.
+- **The undo sheet** (`undo_sheet`, a modal): "Put these back?" lists each row ("Colour profile: X goes back to Y"),
+  says when rows are there only because they are linked, and has `Hold to put back` (primary: the button must stay
+  pressed for `confirm_hold_ms`, a bar fills while it is held) and `Keep things as they are`.
+- **Something looks wrong?** (`wrong_list`, a modal): the latest changes, newest first, with the time; each row has
+  `How it was` / `How it is now` (shows that side on the screen), a small `Put back` (opens the undo sheet for that
+  row and its linked partners) and, for a row already put back (shown struck through), `Redo` (shows its card first).
+  A text link `Undo all` opens the sheet for everything of this visit on this screen; it is never a primary button.
 - **Colorimeter unplugged** outside measuring: a callout under the title, "The colorimeter was unplugged. Plug it
   back in." The primary button is disabled with that reason beside it.
 - **A screen unplugged**: "The Samsung S27 has gone. Plug it back in, or carry on without it." Buttons

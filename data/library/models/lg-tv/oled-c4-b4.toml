@@ -1,0 +1,71 @@
+# LG OLED C4 and B4 (2024), webOS 24, Alpha 9 Gen7 (C4) / Alpha 8 (B4 UNVERIFIED). Canonical LG tv section: other lg-tv files point here.
+brand = "LG"
+model = "OLED C4 / B4 (OLED42C4 to OLED83C4, OLED48B4 to OLED77B4)"
+aliases = ["OLED65C4PUA", "OLED55C4", "OLED42C4", "OLED48C4", "OLED77C4", "OLED83C4", "OLED65B4", "OLED48B4", "OLED77B4"]
+# EDID not found. LG TVs use PnP GSM (LG Electronics) per the DisplayCAL entry for the C4 (MANUFACTURER_ID "GSM"); product code UNVERIFIED.
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen2-evo-ex"   # C4 = OLED evo with Brightness Booster; B4 lacks evo and Brightness Booster (https://www.techradar.com/televisions/lg-c4-review)
+size_in = [42, 48, 55, 65, 77, 83]
+resolution = "3840x2160"
+max_hz = 144   # https://www.tvfindr.com/lg/
+year = 2024
+srgb_mode = "none (TV; Rec.709 is the SDR target). UNCONFIRMED whether Color Gamut can be forced to sRGB"
+modes_locking_colour = ["Game Optimizer (greys out Contrast, Black Level, Peak Brightness, Super Resolution: https://jahed.dev/2025/03/12/lg-b4-oled-tv-pc-monitor/)", "PC input label (locks many clarity options: https://www.patreon.com/techoptimized/posts/lg-2023-2025-82545589)"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "webOS 24: Settings > All Settings > General > Energy Saving > Energy Saving Step = Off (LG support page, read 2026-12-01: https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311 lists General > Energy Saving for webOS 22 to 25 and System > Energy Saving for webOS 26+; an older path via OLED Care for the C2 is in https://tftcentral.co.uk/reviews/lg-oled-42c2)" },
+  { feature = "AI Brightness and AI Picture Pro (AI Service)", osd_path = "General > AI Service > AI Picture Pro = Off, AI Brightness = Off, AI Recommendation off (https://tftcentral.co.uk/reviews/lg-oled-42c2 and https://www.tomsguide.com/tvs/lg-c4-oled-settings-heres-what-to-change-if-you-just-bought-this-new-oled-tv)" },
+  { feature = "Motion Eye Care", osd_path = "Picture > Advanced Settings > Brightness > Motion Eye Care = Off (https://tftcentral.co.uk/reviews/lg-oled-42c2)" },
+  { feature = "Auto Dynamic Contrast, Dynamic Tone Mapping, Peak Brightness", osd_path = "Picture > Advanced Settings > Brightness: Auto Dynamic Contrast Off, Dynamic Tone Mapping Off, Peak Brightness fixed (https://www.lg.com/us/support/help-library/lg-tv-the-best-picture-settings-for-your-lg-tv--20150577528034 lists the brightness set; Off for accuracy per https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size, a QNED page with the same menu names)" },
+  { feature = "TruMotion and OLED Motion Pro (BFI)", osd_path = "Picture > Advanced Settings > Clarity > TruMotion = Off, OLED Motion Pro = Off (https://www.avpasion.com/guia-configurar-imagen-televisor-lg-oled-2024/)" },
+  { feature = "Super Resolution, Noise Reduction, MPEG Noise Reduction, Smooth Gradation", osd_path = "Picture > Advanced Settings > Clarity, all Off for measurement (same avpasion page)" },
+  { feature = "Filmmaker Mode Auto Start, Reduce Blue Light", osd_path = "Picture > Picture Mode Settings: Filmmaker Mode Auto Start = Off, Reduce Blue Light = Off (avpasion page)" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable; fixed 10 percent window (https://www.portrait.com/resource-center/panasonic-2024-2025-autocal-guide/ for OLED window)" }
+]
+ddc = "UNVERIFIED. TV over HDMI: no DDC/CI. Calman talks to LG TVs over the network (pairing passcode shown on the TV: https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/)."
+factory_calibrated = false
+notes = "Panel generation: 2nd-gen WBE/EX 'OLED evo' (C4). Colorimeter correction: DisplayCAL 'LG TV c4 SSCR2 (i1 Pro 2)' (WOLED, 2025-07-18) is exact for this model; the C5 ccmx for i1 DisplayPro is a second choice. AVForums measured C4 Filmmaker Mode out of the box at greyscale DeltaE 1.2 and recommends it over the Expert modes, which keep enhancements on (https://www.avforums.com/reviews/lg-c4-oled65c4-4k-oled-tv-review.21805/)."
+sources = [
+  "https://www.avforums.com/reviews/lg-c4-oled65c4-4k-oled-tv-review.21805/",
+  "https://www.techradar.com/televisions/lg-c4-review",
+  "https://www.tomsguide.com/tvs/lg-c4-oled-settings-heres-what-to-change-if-you-just-bought-this-new-oled-tv",
+  "https://www.avpasion.com/guia-configurar-imagen-televisor-lg-oled-2024/",
+  "https://tftcentral.co.uk/reviews/lg-oled-42c2",
+  "https://jahed.dev/2025/03/12/lg-b4-oled-tv-pc-monitor/",
+  "https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/",
+  "https://lightillusion.com/lg_manual.html"
+]
+
+[tv]
+class = "tv"
+path_root = "Home > Settings (gear) > All Settings > Picture (webOS 22 and later: https://www.lg.com/us/support/help-library/lg-tv-the-best-picture-settings-for-your-lg-tv--20150577528034). Advanced Settings holds Brightness, Color, Clarity (avpasion page)."
+
+[tv.picture_mode]
+best = "Filmmaker Mode for a no-enhancement reference (AVForums C4/C5). For calibration with Calman use Expert (Dark Space, Night) or Expert (Bright Space, Daytime) as separate memories: each picture mode is its own calibration slot (https://www.portrait.com/resource-center/lg-2025-oled-and-qned-autocal-guide/). Expert Dark has the lower colour temperature (LG manual https://gscs-b2c.lge.com/open/downloadFile?fileId=ulEj2xSwTFYPGV4y6wQ)."
+alternatives = ["Cinema", "Expert (Bright Space, Daytime)", "Game Optimizer (low lag; locks controls)"]
+avoid = ["Vivid", "Standard", "Eco / APS", "AI Picture Pro modes"]
+calman_modes_sdr = ["Cinema", "Expert Bright", "Expert Dark", "Game", "Filmmaker (https://www.portrait.com/resource-center/lg-2025-oled-and-qned-autocal-guide/)"]
+
+[tv.white_balance]
+layout = "Picture > Advanced Settings > Color > White Balance (path from https://techstevehd.com/tv-settings/lg-qned85a-settings-for-every-screen-size, webOS 25; same location on OLED UNVERIFIED). OLED offers colour temperature in steps of 1 plus 22 points (https://www.avpasion.com/guia-configurar-imagen-televisor-lg-oled-2024/)."
+points = "2-point and 22-point IRE (avpasion); Color Management System (6-colour) under the same Color group (https://www.lg.com/ca_en/support/product-support/troubleshoot/help-library/cs-CT52001643-1436490923929/)"
+gamma_menu = "Picture > Advanced Settings > Brightness > Gamma: BT.1886, 2.2, 2.4, S options (avpasion); in HDR gamma is locked at 2.2 (avpasion HDR table)"
+
+[tv.calibration]
+autocal = "Calman AutoCal over the network, 1D LUT greyscale plus 3D LUT colour; 2025 B5/C5/G5/M5 and QNED listed, 2026 C6/G6/M6 listed (https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/). C4 AutoCal used by AVForums (https://www.avforums.com/reviews/lg-c4-oled65c4-4k-oled-tv-review.21805/)."
+lut_upload = "1D and 3D LUT upload to the TV; two slots, 3D normally used alone; Unity Bypass upload puts the TV in calibration mode and disables controls (https://lightillusion.com/lg_manual.html). AVForums: LG is the only brand allowing 1D and 3D LUT at TV level."
+defaults_for_autocal = "SDR Brightness 50 Contrast 85, HDR Contrast 100 (https://www.portrait.com/resource-center/lg-2025-oled-and-qned-autocal-guide/). Full DDC Reset before calibrating. HDR 1D LUT 20 points, SDR 26 points 16-255, HDR 3D uses a matrix LUT; Dolby Vision uses a config file (https://www.portrait.com/resource-center/calibrating-lg-tvs-with-calman/)."
+argyll_note = "ArgyllCMS cannot upload to LG itself. Third-party LG controllers exist (the ColorControl tool is mentioned at https://www.patreon.com/techoptimized/posts/lg-2023-2025-82545589): UNVERIFIED for this kit."
+
+[tv.colorimeter_correction]
+family = "WOLED, 2nd-gen WBE/EX"
+files = "see panels/lgd-tv-woled-gen2-evo-ex.toml"
+
+[tv.hdmi_pc]
+label = "Home Hub (Home button) > Options (three dots, top right) > Edit Inputs > set the HDMI input icon to PC (https://tftcentral.co.uk/reviews/lg-oled-42c2, https://jahed.dev/2025/03/12/lg-b4-oled-tv-pc-monitor/). This gives full RGB 4:4:4; the normal HDMI label is limited to 4:2:2 chroma at 4K (TFTCentral)."
+chroma_444 = "2024 models also have a separate toggle: All Settings > Connection > External Devices > HDMI Settings > 4:4:4 Pass Through (jahed.dev on a B4). Also set HDMI Deep Colour = 4K for that input (TFTCentral; LG support https://www.lg.com/uk/support/product-support/troubleshoot/help-library/cs-CT00008333-20154509119838/ gives General > Devices > HDMI Settings for webOS 6 and later)."
+caveat = "PC label or 4:4:4 locks clarity options and, per one author, raises EOTF and colours so they drift from accuracy (https://www.patreon.com/techoptimized/posts/lg-2023-2025-82545589). For calibration use the same input label you will use daily, and tell Argyll the matching range."
+game_mode = "Game Optimizer (UNVERIFIED path)."
+
+[tv.range]
+control = "Picture > Advanced Settings > Brightness > Video Range (named 'Black Level' on older software). Default Auto (jahed.dev). LG's manual lists Video Range: 'Adjusts the darkness of the screen to display a perfect black' (https://gscs-b2c.lge.com/open/downloadFile?fileId=ulEj2xSwTFYPGV4y6wQ). avpasion describes it as switching between video 16-235 and PC 0-255."
+options = "Auto / Limited (Low) / Full (High): labels UNCONFIRMED. A C9 forum post says Black Level Low vs Auto after setting the PC icon (https://gamefaqs.gamespot.com/boards/264562-playstation-5/79369311)."

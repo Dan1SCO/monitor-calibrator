@@ -1,0 +1,18 @@
+brand = "AOC"
+model = "AGON PRO AG326UD"
+aliases = ["AG326UD", "AGON AG326UD"]
+panel = "samsung-qdoled-gen3-32-4k-240"
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 165
+year = 2024
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "OLED care (pixel shift, screen saver)", osd_path = "OSD (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "displayspecifications.com: Samsung 3rd-gen QD-OLED (EL 2.0), 4K. Refresh capped at 165Hz here vs 240Hz on the same-generation panel in other brands."
+sources = ["https://www.displayspecifications.com/en/comparison/9480355025"]

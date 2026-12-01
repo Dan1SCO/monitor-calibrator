@@ -1,0 +1,21 @@
+brand = "ASUS"
+model = "ROG Swift PG279QM"
+aliases = ["PG279QM"]
+# edid: not found
+panel = "generic-ips-wled-wide"   # was UNVERIFIED-AUO-27-QHD-240Hz-IPS
+# panel hint: 27" QHD IPS with NVIDIA G-sync module, 240Hz, W-LED, ~97% DCI-P3 spec, 8-bit. Maker/part not confirmed. ccss family: WLED.
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2021
+srgb_mode = "GameVisual > sRGB Mode (assumed same ASUS scheme; not verified for this model)."
+modes_locking_colour = ["sRGB (assumed)"]
+measure_off = [
+  { feature = "ELMB / ULMB blur reduction", osd_path = "off" },
+  { feature = "HDR", osd_path = "off" },
+  { feature = "Shadow Boost", osd_path = "off" },
+]
+ddc = "Not verified; G-sync module monitor."
+factory_calibrated = false
+notes = "Spec per displayspecifications: 350 nits, 97% DCI-P3, DisplayHDR 400."
+sources = ["https://www.displayspecifications.com/en/comparison/b3871ab21a"]

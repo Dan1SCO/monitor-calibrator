@@ -1,0 +1,22 @@
+brand = "LG"
+model = "UltraGear 27GP950-B"
+aliases = ["27GP950", "27GP95B", "27GP95R"]
+panel = "LGD-LM270WR8-SSA1"     # DisplayNinja calls it the HDMI 2.1 version of the 27GN950; panel part not independently confirmed
+size_in = 27
+resolution = "3840x2160"
+max_hz = 160
+year = 2021
+srgb_mode = "Game Mode > sRGB (adjustable brightness; ~100% sRGB emulation per DisplayNinja)"
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "HDR Effect / HDR (DisplayHDR 600 local dimming)", osd_path = "Game Mode > HDR Effect off; Windows HDR off" },
+  { feature = "Smart Energy Saving", osd_path = "General > Smart Energy Saving off" },
+  { feature = "Black Stabilizer", osd_path = "Game Adjust > Black Stabilizer default" },
+]
+ddc = "DDC/CI via OnScreen Control (same firmware family as 27GN950). Hardware calibration via LG Calibration Studio into Calibration 1/2 (manual lists both modes). Details not verified on hardware."
+factory_calibrated = true
+notes = "Same family as 27GN950 with HDMI 2.1 (4K120 console). EDID product code not found (0x7766 seen online is a different LG UltraGear, 1440p 165Hz)."
+sources = [
+  "https://www.displayninja.com/lg-27gp950-review/",
+  "https://gscs-b2c.lge.com/open/downloadFile?fileId=SAxGbJIMNIzpPpPRWvGJGg",
+]

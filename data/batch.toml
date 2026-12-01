@@ -1,0 +1,5 @@
+# Batch mode: with this many screens or more ticked, the kit offers to do them all in one go. The colorimeter is moved
+# from screen to screen and the person is asked only for that; the steps in between carry on by themselves.
+min_screens = 2
+# Ticked at first when offered.
+default_on = true

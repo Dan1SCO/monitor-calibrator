@@ -1,0 +1,61 @@
+# Samsung S90 series OLED TV (S90C 2023, S90D 2024, S90F 2025, plus S85F 2025), QD-OLED or WOLED depending on size and region
+brand = "Samsung"
+model = "S90 series (S90C, S90D, S90F, S85F)"
+aliases = ["QN55S90DAFXZA", "QE65S90D", "QE65S92D", "QE65S93D", "QE65S94D", "S85F"]
+# EDID not found.
+panel = "samsung-tv-qdoled-4k-55-65-77"   # default for 55/65/77 inch where QD-OLED. WOLED sizes and regions use lgd-tv-woled-4k, see notes
+size_in = [42, 48, 55, 65, 77, 83]
+resolution = "3840x2160"
+max_hz = 144   # S90F Motion Xcelerator 144 Hz, S85F 120 Hz (https://www.samsung.com/us/tvs/)
+year = 2023
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game"]
+measure_off = [
+  { feature = "Energy Saving Solution", osd_path = "Settings > All Settings > General & Privacy > Power and Energy Saving > Energy Saving Solution = Off (https://www.samsung.com/in/support/tv-audio-video/how-to-adjust-picture-settings-on-your-samsung-smart-tv/)" },
+  { feature = "Brightness Optimization (ambient light sensor)", osd_path = "General & Privacy > Power and Energy Saving > Brightness Optimization = Off (same source)" },
+  { feature = "Motion Lighting and Brightness Reduction", osd_path = "General & Privacy > Power and Energy Saving > Motion Lighting, Brightness Reduction = Off (https://www.samsung.com/au/support/tv-audio-video/how-to-troubleshoot-when-the-screen-brightness-of-your-samsung-tv-changes-automatically/); disabled when Intelligent Mode (Adaptive Picture) is on" },
+  { feature = "Contrast Enhancer", osd_path = "Picture > Expert Settings > Contrast Enhancer = Off (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/)" },
+  { feature = "Color Booster", osd_path = "Picture > Expert Settings > Color Booster = Off (same source)" },
+  { feature = "Auto HDR Remastering", osd_path = "Picture > Expert Settings > Auto HDR Remastering = Off (same source)" },
+  { feature = "HDR Tone Mapping", osd_path = "Picture > Expert Settings > HDR Tone Mapping = Static (https://techstevehd.com/tv-settings/samsung-s95d-settings-for-every-screen-size, S95D)" },
+  { feature = "Picture Clarity, Film Mode, noise reduction", osd_path = "Picture > Expert Settings > Picture Clarity Settings = Off, Film Mode off (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/)" },
+  { feature = "Colour Tone", osd_path = "Picture > Expert Settings > Color Tone = Warm2 (https://www.digitaltrends.com/home-theater/samsung-s95d-qd-oled-tv-review-2024/, S95D)" }
+]
+ddc = "UNVERIFIED. TV over HDMI: use the menu."
+factory_calibrated = false
+notes = "Panel lottery: S90C used QD-OLED in 55/65/75 and WOLED only in 83 inch (https://www.thelec.net/news/articleView.html?idxno=4750). S90D 55/65/77 shipped with either QD-OLED or WOLED by region and 42/48/83 are WOLED (same source; What Hi-Fi confirms Samsung would not say which: https://www.whathifi.com/advice/samsung-2024-tv-lineup-everything-you-need-to-know). S90F uses QD-OLED only in 55/65/77, the rest W-RGB; S85F QD-OLED only in 55/65 in North America (https://www.digitaltrends.com/home-theater/samsung-2025-tv-buying-guide/). Tell them apart by the colorimeter's primaries: QD-OLED green is much more saturated (README.md rule). Same menu structure as S95: see samsung-tv/s95-series-qdoled for the full tv section."
+sources = [
+  "https://www.thelec.net/news/articleView.html?idxno=4750",
+  "https://www.whathifi.com/advice/samsung-2024-tv-lineup-everything-you-need-to-know",
+  "https://www.digitaltrends.com/home-theater/samsung-2025-tv-buying-guide/",
+  "https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture > Expert Settings (https://www.samsung.com/us/support/answer/ANS10006970/)"
+
+[tv.picture_mode]
+best = "FILMMAKER MODE (preserves the director's intent, no changes to picture settings: https://www.samsung.com/in/support/tv-audio-video/how-to-adjust-picture-settings-on-your-samsung-smart-tv/). A 2024 S90D 55 inch EU calibration was done for HDR with a limited-range 4:2:2 YPrPb input and 2-point white balance in the user menu (https://payhip.com/b/RBFtx)."
+alternatives = ["Movie", "Game or PC-labelled input"]
+avoid = ["Dynamic", "Standard", "Eco"]
+
+[tv.white_balance]
+layout = "Picture > Expert Settings > White Balance: 2-Point and 20-Point (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/). The S90D document uses 2-point (bright and dark) values, with separate values for Game mode (https://payhip.com/b/RBFtx)."
+points = "2-point and 20-point; ranges as on the S95: -50 to +50 reported (https://hub.displaycal.net/forums/topic/samsung-qled-tv-calibration/)"
+
+[tv.gamma]
+options = ["BT.1886", "2.2", "ST.2084", "HLG"]
+source = "http://www.tvfindr.com/guides/samsung-picture-settings/"
+
+[tv.colour_space]
+settings = "Picture > Expert Settings > Color Space Settings (Auto, Custom): https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/"
+
+[tv.hdmi_pc]
+label = "Rename the HDMI source to PC (hold select on the source: https://gbatemp.net/threads/question-about-a-50-samsung-hdtv-need-to-stop-games-from-auto-dimming.534518/)"
+input_signal_plus = "Settings > All Settings > Connection > External Device Manager > Input Signal Plus (https://www.samsung.com/ca/support/tv-audio-video/use-game-mode-on-your-samsung-smart-tv/)"
+game_mode = "Quick Settings > Game Mode > On (same source)"
+
+[tv.range]
+control = "Picture > Expert Settings > HDMI Black Level (https://mclassic.com.hk/en/input-lag-and-settings/game-mode-settings-by-tv-brand/)"
+options = "UNCONFIRMED labels, see samsung-tv/s95-series-qdoled"

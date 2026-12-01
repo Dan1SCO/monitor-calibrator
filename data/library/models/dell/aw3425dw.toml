@@ -1,0 +1,22 @@
+brand = "Dell"
+model = "Alienware AW3425DW"
+aliases = ["AW3425DW", "Alienware 34 240 Hz QD-OLED Gaming Monitor AW3425DW"]
+# edid: PnP "DEL"; product code not found
+panel = "samsung-qdoled-gen1-34-uwqhd-175"   # was samsung-qdoled-gen1-34-wqhd
+size_in = 34.18
+resolution = "3440x1440"
+max_hz = 240
+year = 2025
+srgb_mode = "Expected: Creator preset > Color Space sRGB, as on other 2022+ Alienware QD-OLEDs (not confirmed for this model in the sources read; check on hardware)."
+modes_locking_colour = ["Creator: no RGB gain (assumed from family)", "Standard: brightness and contrast only (assumed)"]
+measure_off = [
+  { feature = "HDR (True Black 400 caps at 450 nits, Peak 1000 dims whole panel in bright scenes)", osd_path = "Windows HDR off; OSD HDR off" },
+  { feature = "OLED care functions", osd_path = "OSD > Others > OLED care (path not verified)" },
+]
+ddc = "DDC/CI toggle in OSD (family). Not verified for gains or gamma 0x72."
+factory_calibrated = true
+notes = "TechSpot: still a first-generation QD-OLED panel composition (triangle subpixels, glossy); SDR brightness uniform 246 nits full screen, min 20 nits. displayspecifications lists it as EL Gen 2 emissive material, so it may be a revised Samsung Display 34-inch part: panel part number not found."
+sources = [
+  "https://www.techspot.com/review/2999-dell-alienware-aw3425dw/",
+  "https://www.displayspecifications.com/en/comparison/c3eb306c91",
+]

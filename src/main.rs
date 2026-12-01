@@ -3,14 +3,20 @@
 use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
 use monitor_calibrator::{
-    analyse, argyll, data,
+    analyse, argyll,
+    changes::{
+        Applier, Card, ChangeLog, Class, Device, Plan, Proposal, Rules, Snapshot, Value, WriterSet,
+    },
+    comfort_cli, data,
     ddc::{self, DEFAULT_READS, Ddc},
     display::{self, Display},
-    loader, paths, prechecks, prepare, profile,
+    extras_cli, loader, naming, paths, prechecks, prepare, profile,
     report::{Assessment, DisplayResult},
     results::{self, RunDir},
     solve,
     ti3::Ti3,
+    undo,
+    writers::{DdcWriter, LoaderWriter},
 };
 use std::path::{Path, PathBuf};
 
@@ -136,6 +142,286 @@ enum Cmd {
     },
     /// Show the state of the Windows calibration loader (read-only).
     LoaderState,
+    /// Write a title into a colour profile's description, in place (the calibration does this to its finished
+    /// profile so the title can carry a middle dot). Touches only the file named.
+    ProfileTitle { profile: PathBuf, title: String },
+    /// Check the monitor library: how many models, panels and corrections, every problem found, and which model
+    /// each connected screen is matched to. Reads files only.
+    Library,
+    /// Show the change log of one screen: the recent changes (newest first) and what a start-up check would offer to
+    /// put back. Reads the log only; nothing is put back.
+    Changes {
+        /// Display number from `detect` (1 is the first).
+        #[arg(long, default_value_t = 1)]
+        display: usize,
+    },
+    /// The observers, and what each does with each kind of correction file (reads data only).
+    Observers,
+    /// The saved references (the kit's and the ones on the stick) and what each costs with the given observer and
+    /// correction file (reads files only).
+    References {
+        #[arg(long, default_value = "1931_2")]
+        observer: String,
+        /// The correction file's name.
+        #[arg(long, default_value = "")]
+        correction: String,
+    },
+    /// PASS or FAIL of one measurement (.ti3) against a target (reads the file only).
+    Validate {
+        ti3: PathBuf,
+        /// power, bt1886 or srgb.
+        #[arg(long, default_value = "bt1886")]
+        curve: String,
+        #[arg(long, default_value_t = 2.4)]
+        gamma: f64,
+        /// Goal white as "x,y" (default D65).
+        #[arg(long)]
+        white: Option<String>,
+        /// Brightness goal in cd/m2.
+        #[arg(long)]
+        nits: Option<f64>,
+        #[arg(long, default_value = "1931_2")]
+        observer: String,
+    },
+    /// The points of the evenness grid with their dispread positions; with --readings, the colour-coded result of a
+    /// JSON list of readings (reads files only).
+    Evenness {
+        #[arg(long)]
+        grid: Option<String>,
+        #[arg(long)]
+        readings: Option<PathBuf>,
+    },
+    /// Which screens on the stick are due a check today, from their history (reads files only).
+    Reminders,
+    /// The room-light bands, and with --lux which target a reading suggests (numbers only; measures nothing).
+    Ambient {
+        #[arg(long)]
+        lux: Option<f64>,
+        /// The computer's name for a built-in screen, for example "MacBook Air Apple M5".
+        #[arg(long)]
+        computer: Option<String>,
+    },
+    /// Check my setup: for every screen, whether its calibration is loaded (a read-back), its refresh rate, the
+    /// calibration loader, and on a Mac the pre-checks. Reads only.
+    CheckSetup,
+    /// A saved .ti3: the screen's coverage of each standard in u'v' (reads the file only).
+    Gamut { ti3: PathBuf },
+    /// The white to type into Apple's Fine-Tune Calibration (numbers only).
+    AppleFineTune {
+        #[arg(long)]
+        xy: String,
+        #[arg(long)]
+        nits: f64,
+        /// The computer's name for a built-in screen, or the external screen's own name.
+        #[arg(long, default_value = "MacBook Pro Apple M4 Max")]
+        computer: String,
+    },
+    /// The day and night profiles each connected screen holds (reads the stick only).
+    DayNight,
+    /// Each screen's HDR state and the HDR profile Windows holds for it (reads only).
+    HdrInfo,
+    /// The HDR measurement's patches for a made-up screen (numbers only).
+    HdrPlan,
+    /// What a JSON list of HDR readings says (peak per window size, PQ tracking, clip point, console numbers).
+    HdrAnalyse {
+        readings: PathBuf,
+        /// The colorimeter's top reading in cd/m2 (default from data/hdr.toml).
+        #[arg(long)]
+        meter_max: Option<f64>,
+    },
+    /// Write the Windows HDR profile for a JSON list of readings as a new file (installs nothing).
+    HdrProfile {
+        readings: PathBuf,
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Open the HDR patch window for a moment over a small rectangle, to check that it works. Shows one dim patch.
+    HdrWindow {
+        #[arg(long, default_value_t = 200)]
+        x: i32,
+        #[arg(long, default_value_t = 200)]
+        y: i32,
+        #[arg(long, default_value_t = 480)]
+        width: u32,
+        #[arg(long, default_value_t = 270)]
+        height: u32,
+        #[arg(long, default_value_t = 20.0)]
+        nits: f64,
+        #[arg(long, default_value_t = 2)]
+        seconds: u64,
+    },
+    /// The televisions in the library, or the picture guidance for one (reads the library only).
+    TvGuide {
+        /// Part of a model name or its library name.
+        model: Option<String>,
+        #[arg(long)]
+        json: bool,
+    },
+    /// Write the USB pattern pack (PNG stills, and the Rec. 709 video when ffmpeg is found) to a folder. Touches no screen.
+    TvPatterns {
+        #[arg(long)]
+        out: PathBuf,
+        /// A size from data/patterns.toml ("4K" or "Full HD").
+        #[arg(long)]
+        size: Option<String>,
+        #[arg(long)]
+        video: bool,
+    },
+    /// The live white-balance meter's advice for one reading of a grey step (numbers only).
+    TvWb {
+        /// The reading's chromaticity "x,y".
+        #[arg(long)]
+        xy: String,
+        /// Its luminance in cd/m2.
+        #[arg(long)]
+        nits: f64,
+        /// The grey step in percent of white.
+        #[arg(long)]
+        ire: f64,
+        /// The TV's white and black in cd/m2, for the brightness arrow.
+        #[arg(long)]
+        white: f64,
+        #[arg(long, default_value_t = 0.0)]
+        black: f64,
+        #[arg(long, default_value_t = 2.4)]
+        gamma: f64,
+        /// two_point, ten_point or twenty_point: which control of that menu the step belongs to.
+        #[arg(long, default_value = "ten_point")]
+        menu: String,
+    },
+    /// The HDMI range verdict for readings "code:cd/m2,code:cd/m2,..." of full-range grey codes (numbers only).
+    TvRange { readings: String },
+    /// A whole TV session against a model TV in memory: backup, plan, the Changes card, apply with read-back, put back,
+    /// cleanup. Sends nothing to any device.
+    TvPlan {
+        /// lg, sony or samsung.
+        #[arg(long)]
+        brand: String,
+        /// A folder for the files it writes.
+        #[arg(long)]
+        work: PathBuf,
+        /// Changes as setting=value, for example picture.backlight=40.
+        #[arg(long = "set")]
+        set: Vec<String>,
+        /// A setting the model TV ignores writes to (shows the stop and put-back).
+        #[arg(long)]
+        ignore: Vec<String>,
+        /// Put the changes back afterwards.
+        #[arg(long)]
+        put_back: bool,
+        /// Also open the pattern tools of the brand on the model TV and close them at the end.
+        #[arg(long)]
+        tools: bool,
+    },
+    /// What the guard allows and refuses to send to each brand (no connection is made).
+    TvGuard,
+    /// The USB capture devices this computer has (lists them with ffmpeg; opens none).
+    SignalDevices,
+    /// Write the grey steps picture (and its Rec. 709 video when ffmpeg is found) to a folder. Touches no screen.
+    SignalWedge {
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// What the signal check says about a raw frame file, or about a made-up capture (video, full, cut, lifted, flat).
+    SignalAnalyse {
+        #[arg(long)]
+        raw: Option<PathBuf>,
+        #[arg(long, default_value = "1920x1080")]
+        size: String,
+        #[arg(long, default_value = "yuyv422")]
+        format: String,
+        #[arg(long)]
+        synthetic: Option<String>,
+    },
+    /// Open one capture device, read one frame and say what arrives (the only signal command that opens a device).
+    SignalCapture { device: String },
+    /// What each brand's session closes at the end (reads data only).
+    TvCleanup { brand: Option<String> },
+    /// How a screen of this size, that nothing else matches, is treated.
+    SmallCheck {
+        #[arg(long)]
+        inches: Option<f64>,
+        /// A library model such as dell/c1422h.
+        #[arg(long)]
+        model: Option<String>,
+    },
+    /// The 3D LUT choices and presets (reads data/lut.toml only).
+    LutOptions,
+    /// Make a 3D LUT from a screen's measured profile and check it. Writes only new files (the table in --out, scratch
+    /// files in --work); changes no screen.
+    Lut {
+        /// The screen's measured profile (.icm).
+        profile: PathBuf,
+        /// The screen's friendly name, for the file name.
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        preset: Option<String>,
+        #[arg(long)]
+        input: Option<String>,
+        #[arg(long)]
+        curve: Option<String>,
+        #[arg(long)]
+        range: Option<String>,
+        #[arg(long)]
+        format: Option<String>,
+        #[arg(long)]
+        size: Option<u32>,
+        /// The screen's .cal file; with --baked the table carries these curves.
+        #[arg(long)]
+        cal: Option<PathBuf>,
+        #[arg(long)]
+        baked: bool,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        work: PathBuf,
+    },
+    /// Make a screen's day or night profile its own and load its curves. Without --apply it only says what it
+    /// would do. This is the one command here that changes a screen.
+    SwitchProfile {
+        slot: String,
+        /// Display number from `detect` (1 is the first).
+        #[arg(long, default_value_t = 1)]
+        display: usize,
+        #[arg(long)]
+        apply: bool,
+    },
+    /// Compare a reading of a screen with the saved reference of its own model (numbers only; measures nothing).
+    MeterCheck {
+        #[arg(long, default_value = "msi/mpg-271qr-x50")]
+        library: String,
+        /// The reading's white as "x,y".
+        #[arg(long)]
+        xy: String,
+        #[arg(long)]
+        nits: f64,
+    },
+    /// What a by-eye nudge would do: the new white, how it is applied and the matched patches (numbers only).
+    FineTune {
+        /// The screen's goal white as "x,y".
+        #[arg(long, default_value = "0.3127,0.3290")]
+        base: String,
+        #[arg(long, default_value_t = 0.0)]
+        du: f64,
+        #[arg(long, default_value_t = 0.0)]
+        dv: f64,
+        /// The monitor has colour gains it can be nudged with.
+        #[arg(long)]
+        gains: bool,
+        /// White brightness of this screen and of the one it is compared with, in cd/m2.
+        #[arg(long, default_value_t = 127.6)]
+        nits: f64,
+        #[arg(long, default_value_t = 100.0)]
+        other_nits: f64,
+        #[arg(long, default_value_t = 2.4)]
+        gamma: f64,
+        /// This screen's primaries "rx,ry,gx,gy,bx,by", to work out the colour of its patch.
+        #[arg(long)]
+        primaries: Option<String>,
+    },
 }
 
 fn parse_hex(s: &str) -> Result<u8> {
@@ -161,6 +447,8 @@ fn detect(json: bool) -> Result<()> {
     }
     let panels = data::panel_types().unwrap_or_default();
     let texts = data::Texts::load().ok();
+    // Read-only: the names are worked out as the window works them out, and nothing is kept.
+    let friendly_names = naming::cli_names(&displays, &monitors, false);
     for (i, d) in displays.iter().enumerate() {
         println!(
             "{}. {}{}",
@@ -214,9 +502,25 @@ fn detect(json: bool) -> Result<()> {
         }
         let m = data::monitor_for(&monitors, d);
         match m {
-            Some(m) => println!("   data file: {} ({})", m.name, m.panel_tech),
-            None => println!("   data file: none for this model yet"),
+            Some(m) => {
+                println!(
+                    "   library: {} [{}], panel {} ({})",
+                    m.name,
+                    m.slug,
+                    m.panel_id.as_deref().unwrap_or("not named"),
+                    if m.panel_tech.is_empty() {
+                        "type unknown"
+                    } else {
+                        &m.panel_tech
+                    }
+                );
+                if let Some(n) = &m.pick_note {
+                    println!("   correction pick: {n}");
+                }
+            }
+            None => println!("   library: no match for this model; the panel type is asked for"),
         }
+        println!("   friendly name: {}", friendly_names[i]);
         match data::ccss_for(m, &panels) {
             Some(c) => println!(
                 "   colorimeter correction: {}",
@@ -310,12 +614,181 @@ fn ddc_write(code: &str, value: u32, n: usize, apply: bool) -> Result<()> {
         );
         return Ok(());
     }
+    // The same route as the window's: snapshot, plan, card, then one write with a read-back, all in the change log.
     let mut ddc = Ddc::open(d)?;
     ddc.load_caps()?;
-    let saved = ddc.backup(allowed.as_deref());
-    println!("saved current values: {saved:?}");
-    ddc.write_checked(code, value, allowed.as_deref())?;
-    println!("wrote 0x{code:02X}={value} and read it back");
+    let (rules, nm) = (Rules::load(), naming::Naming::load());
+    let name = naming::cli_names(&displays, &monitors, true)[n - 1].clone();
+    let device = Device {
+        key: format!("{}#{}", d.monitor_id(), d.instance),
+        name: name.clone(),
+    };
+    let dirs = naming::DisplayDirs::new(&nm, &name);
+    dirs.create()?;
+    let mut set = WriterSet::new().with(DdcWriter { ddc, allowed });
+    let snap = Snapshot::take(&rules, "ddc write", &device, &mut set);
+    println!(
+        "saved {} settings to {}",
+        snap.settings.len(),
+        snap.save(&dirs, &nm)?.display()
+    );
+    let plan = Plan::build(
+        &rules,
+        &mut set,
+        "ddc write",
+        &device,
+        vec![Proposal::ddc(&rules, code, value)],
+    );
+    let texts = data::Texts::load()?;
+    let card = Card::of(&[&plan], &rules, &texts);
+    print_card(&card);
+    if plan.is_empty() {
+        println!("nothing to change");
+        return Ok(());
+    }
+    let mut log = ChangeLog::for_display(&dirs);
+    // `--apply` on the command line is the confirm button of the card printed above.
+    let mut ap = Applier::new(&mut log, &mut set, "command line", "ddc write", &device)?;
+    let out = ap.apply(plan.confirm(&card.confirmed())?);
+    if let Some(s) = out.stopped {
+        bail!("{} was not kept: {}", s.label, s.why);
+    }
+    println!(
+        "wrote 0x{code:02X}={value} and read it back; logged in {}",
+        log.path().display()
+    );
+    Ok(())
+}
+
+fn print_card(card: &Card) {
+    for dev in &card.devices {
+        println!("Changes for {}", dev.name);
+        for kind in &dev.kinds {
+            println!("  {}", kind.title);
+            for r in &kind.rows {
+                match &r.refused {
+                    Some(why) => println!("    {}: not allowed ({why})", r.setting),
+                    None => println!("    {}: {} -> {}", r.setting, r.before, r.after),
+                }
+            }
+        }
+    }
+}
+
+/// `enable-loader`: switch the Windows calibration loader on, through the same engine and log as every other change.
+fn enable_loader() -> Result<()> {
+    let (rules, nm) = (Rules::load(), naming::Naming::load());
+    let device = Device {
+        key: "computer".into(),
+        name: "This computer".into(),
+    };
+    let dirs = naming::DisplayDirs::new(&nm, &device.name);
+    dirs.create()?;
+    let mut set = WriterSet::new().with(LoaderWriter);
+    let plan = Plan::build(
+        &rules,
+        &mut set,
+        "loader",
+        &device,
+        vec![Proposal::set(
+            Class::OsLoader,
+            "loader",
+            "Windows calibration loader",
+            Value::Switch(true),
+        )],
+    );
+    if plan.is_empty() {
+        println!("Windows calibration loader: already on (or not applicable)");
+        return Ok(());
+    }
+    let card = Card::of(&[&plan], &rules, &data::Texts::load()?);
+    print_card(&card);
+    let mut log = ChangeLog::for_display(&dirs);
+    let mut ap = Applier::new(&mut log, &mut set, "command line", "loader", &device)?;
+    let out = ap.apply(plan.confirm(&card.confirmed())?);
+    if let Some(s) = out.stopped {
+        bail!("{} was not kept: {}", s.label, s.why);
+    }
+    println!("Windows calibration loader: on");
+    Ok(())
+}
+
+fn library_check() -> Result<()> {
+    let lib = data::library();
+    let screens = lib.models.iter().filter(|m| !m.is_tv).count();
+    let tvs = lib.models.len() - screens;
+    println!(
+        "library: {screens} screen models, {tvs} TV models, {} panels, {} correction picks",
+        lib.panels.len(),
+        lib.picks.len()
+    );
+    let ccss = monitor_calibrator::library::ccss_files().len();
+    println!("correction files in the library: {ccss}");
+    let problems = monitor_calibrator::library::problems(lib);
+    for p in &problems {
+        println!("! {p}");
+    }
+    println!("problems: {}", problems.len());
+    let (monitors, bad) = data::monitors()?;
+    for b in &bad {
+        println!("! {b}");
+    }
+    println!("records built: {}", monitors.len());
+    for d in display::list()? {
+        let m = data::monitor_for(&monitors, &d);
+        println!(
+            "{} -> {}",
+            d.name,
+            m.map_or("no library match".to_string(), |m| format!(
+                "{} [{}], correction {}",
+                m.name,
+                m.slug,
+                data::ccss_for(Some(m), &data::panel_types().unwrap_or_default())
+                    .and_then(|p| p.file_name().map(|f| f.to_string_lossy().into_owned()))
+                    .unwrap_or_else(|| "none".into())
+            ))
+        );
+    }
+    Ok(())
+}
+
+fn changes_cmd(n: usize) -> Result<()> {
+    let displays = display::list()?;
+    pick(&displays, n)?;
+    let (monitors, _) = data::monitors()?;
+    let (nm, rules) = (naming::Naming::load(), Rules::load());
+    let name = naming::cli_names(&displays, &monitors, false)[n - 1].clone();
+    let dirs = naming::DisplayDirs::new(&nm, &name);
+    let log = ChangeLog::for_display(&dirs);
+    let texts = data::Texts::load()?;
+    println!("{name}: change log {}", log.path().display());
+    for r in undo::recent(&log, &rules, &texts) {
+        println!(
+            "  {} {}: {} {} -> {}{}",
+            r.at,
+            r.device,
+            r.label,
+            r.before,
+            r.after,
+            if r.reverted {
+                "  (put back)"
+            } else if r.failed {
+                "  (not kept)"
+            } else {
+                ""
+            }
+        );
+    }
+    let sheet = undo::UndoSheet::build(&log, &undo::Scope::Unfinished, &texts);
+    if sheet.is_empty() {
+        println!("nothing was left unfinished");
+    }
+    for r in &sheet.rows {
+        println!(
+            "  would offer to put back: {} {} -> {}",
+            r.label, r.now, r.back_to
+        );
+    }
     Ok(())
 }
 
@@ -412,6 +885,12 @@ fn report_cmd(
                 notes: vec![],
                 drift: None,
                 goal_xy: None,
+                validation: None,
+                evenness: None,
+                meter: None,
+                observer: None,
+                correction: None,
+                gamut_chart: true,
             }],
         }
     };
@@ -443,11 +922,153 @@ fn main() -> Result<()> {
         Cmd::Gui { shot, size } => gui(shot, size),
         Cmd::FlowCheck => flow_check(),
         Cmd::ProgressReplay { log } => progress_replay(&log),
-        Cmd::EnableLoader => {
-            loader::enable()?;
-            println!("Windows calibration loader: on");
+        Cmd::EnableLoader => enable_loader(),
+        Cmd::Library => library_check(),
+        Cmd::ProfileTitle { profile, title } => {
+            profile::set_description(&profile, &title)?;
+            println!("title written to {}", profile.display());
             Ok(())
         }
+        Cmd::Changes { display } => changes_cmd(display),
+        Cmd::Observers => extras_cli::observers(),
+        Cmd::References {
+            observer,
+            correction,
+        } => extras_cli::references(&observer, &correction),
+        Cmd::Validate {
+            ti3,
+            curve,
+            gamma,
+            white,
+            nits,
+            observer,
+        } => extras_cli::validate_cmd(&ti3, &curve, gamma, white.as_deref(), nits, &observer),
+        Cmd::Evenness { grid, readings } => {
+            extras_cli::evenness(grid.as_deref(), readings.as_deref())
+        }
+        Cmd::Reminders => extras_cli::reminders(),
+        Cmd::Ambient { lux, computer } => {
+            monitor_calibrator::ambient::describe(lux, computer.as_deref())
+        }
+        Cmd::CheckSetup => comfort_cli::check_setup(),
+        Cmd::Gamut { ti3 } => comfort_cli::gamut(&ti3),
+        Cmd::TvGuide { model, json } => {
+            monitor_calibrator::tv_cli::tv_guide(model.as_deref(), json)
+        }
+        Cmd::TvPatterns { out, size, video } => {
+            monitor_calibrator::tv_cli::tv_patterns(&out, size.as_deref(), video)
+        }
+        Cmd::TvWb {
+            xy,
+            nits,
+            ire,
+            white,
+            black,
+            gamma,
+            menu,
+        } => monitor_calibrator::tv_cli::tv_wb(&xy, nits, ire, white, black, gamma, &menu),
+        Cmd::TvRange { readings } => monitor_calibrator::tv_cli::tv_range(&readings),
+        Cmd::TvPlan {
+            brand,
+            work,
+            set,
+            ignore,
+            put_back,
+            tools,
+        } => monitor_calibrator::tv_cli::tv_plan(&brand, &work, &set, &ignore, put_back, tools),
+        Cmd::TvGuard => monitor_calibrator::tv_cli::tv_guard(),
+        Cmd::SignalDevices => monitor_calibrator::signal_cli::devices(),
+        Cmd::SignalWedge { out } => monitor_calibrator::signal_cli::wedge(&out),
+        Cmd::SignalAnalyse {
+            raw,
+            size,
+            format,
+            synthetic,
+        } => monitor_calibrator::signal_cli::analyse(
+            raw.as_deref(),
+            &size,
+            &format,
+            synthetic.as_deref(),
+        ),
+        Cmd::SignalCapture { device } => monitor_calibrator::signal_cli::capture(&device),
+        Cmd::TvCleanup { brand } => monitor_calibrator::tv_cli::tv_cleanup(brand.as_deref()),
+        Cmd::SmallCheck { inches, model } => {
+            monitor_calibrator::tv_cli::small_check(inches, model.as_deref())
+        }
+        Cmd::HdrInfo => monitor_calibrator::hdr_cli::info(),
+        Cmd::HdrPlan => monitor_calibrator::hdr_cli::plan(),
+        Cmd::HdrAnalyse {
+            readings,
+            meter_max,
+        } => monitor_calibrator::hdr_cli::analyse(&readings, meter_max),
+        Cmd::HdrProfile {
+            readings,
+            name,
+            out,
+        } => monitor_calibrator::hdr_cli::write_profile(&readings, &name, &out),
+        Cmd::HdrWindow {
+            x,
+            y,
+            width,
+            height,
+            nits,
+            seconds,
+        } => monitor_calibrator::hdr_cli::window((x, y, width, height), nits, seconds),
+        Cmd::LutOptions => monitor_calibrator::output_cli::lut_options(),
+        Cmd::Lut {
+            profile,
+            name,
+            preset,
+            input,
+            curve,
+            range,
+            format,
+            size,
+            cal,
+            baked,
+            out,
+            work,
+        } => monitor_calibrator::output_cli::lut(monitor_calibrator::output_cli::LutArgs {
+            profile,
+            name,
+            preset,
+            input,
+            curve,
+            range,
+            format,
+            size,
+            cal,
+            baked,
+            out,
+            work,
+        }),
+        Cmd::AppleFineTune { xy, nits, computer } => comfort_cli::apple(&xy, nits, &computer),
+        Cmd::DayNight => comfort_cli::day_night(),
+        Cmd::SwitchProfile {
+            slot,
+            display,
+            apply,
+        } => comfort_cli::switch_profile(&slot, display, apply),
+        Cmd::MeterCheck { library, xy, nits } => extras_cli::meter_check(&library, &xy, nits),
+        Cmd::FineTune {
+            base,
+            du,
+            dv,
+            gains,
+            nits,
+            other_nits,
+            gamma,
+            primaries,
+        } => extras_cli::fine_tune(
+            &base,
+            du,
+            dv,
+            gains,
+            nits,
+            other_nits,
+            gamma,
+            primaries.as_deref(),
+        ),
         Cmd::Detect { json } => detect(json),
         Cmd::DdcRead {
             display,
@@ -542,7 +1163,7 @@ fn flow_check() -> Result<()> {
     let flow = monitor_calibrator::flow::Flow::new(data::flow_steps()?);
     let texts = data::Texts::load()?;
     let mut missing = 0;
-    for goal in ["accurate", "match", "best"] {
+    for goal in ["accurate", "match", "best", "tv"] {
         let list = flow.list(&CheckCtx(goal));
         println!(
             "{goal}: {} steps: {}",

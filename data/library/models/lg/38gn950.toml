@@ -1,0 +1,22 @@
+brand = "LG"
+model = "UltraGear 38GN950-B"
+aliases = ["38GN950", "38GN95B", "38GL950G (G-Sync module variant)"]
+panel = "lgd-nano-ips-ultrawide"   # part number not verified   # was lgd-nano-ips-38-uwqhd-plus-160
+size_in = 37.5
+resolution = "3840x1600"
+max_hz = 160    # 144 native, 160 OC
+year = 2020
+srgb_mode = "Game Mode > sRGB (calibrated 100% sRGB profile; brightness stays adjustable per DisplayNinja)"
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "HDR Effect / HDR (DisplayHDR 600, edge-lit variable backlight)", osd_path = "Game Mode > HDR Effect off; Windows HDR off" },
+  { feature = "Smart Energy Saving", osd_path = "General > Smart Energy Saving off" },
+  { feature = "Black Stabilizer", osd_path = "Game Adjust > Black Stabilizer default" },
+]
+ddc = "Not verified. LG Calibration Studio hardware calibration is listed (Color Calibrated, True Color Pro features)."
+factory_calibrated = true
+notes = "FreeSync version of 38GL950G. 98% DCI-P3."
+sources = [
+  "https://www.displayninja.com/lg-38gn950-review/",
+  "https://www.displayspecifications.com/en/comparison/191516d533",
+]

@@ -1,0 +1,17 @@
+brand = "Corsair"
+model = "XENEON 32QHD165"
+aliases = ["Xeneon 32QHD165"]
+panel = "AUO-M320DAN02.2"
+size_in = 32
+resolution = "2560x1440"
+max_hz = 165
+year = 2021
+srgb_mode = "sRGB preset (emulation). TFTCentral: 98.7% sRGB coverage, dE 1.6, but RGB and other controls locked; brightness still adjustable; default white a little cool (6924K)"
+modes_locking_colour = ["sRGB preset"]
+measure_off = [
+  { feature = "HDR / dynamic contrast", osd_path = "off" },
+]
+ddc = "Not tested. Unverified. Scaler adds FRC for 10-bit up to 120Hz over DP (TFTCentral)."
+factory_calibrated = false
+notes = "Native gamut is very wide (142.5% sRGB relative): quantum dot film W-LED. TFTCentral profiled in Standard mode vs sRGB and offers an ICC."
+sources = ["https://tftcentral.co.uk/reviews/corsair-xeneon-32qhd165"]

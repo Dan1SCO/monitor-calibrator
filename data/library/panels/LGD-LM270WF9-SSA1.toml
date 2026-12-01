@@ -1,0 +1,15 @@
+# 27 inch 1080p IPS (Samsung Odyssey G4 S27BG40)
+maker = "LG Display"
+part_numbers = ["LM270WF9-SSA1"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "sRGB (about 99% sRGB)"
+native_contrast = "~1000:1"
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Samsung Odyssey G40B (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/samsung-odyssey-g40b.ccss"]
+ccss_sources = ["samsung-odyssey-g40b: https://colorimetercorrections.displaycal.net/hash/3518364ff2301d5626ebbaa40dc59862/Samsung%20Odyssey%20G40B%20%28i1%20Pro%202%29.ccss"]
+traps = ["G4 series sRGB-class IPS: standard white LED matrix fits"]
+used_in = ["Samsung Odyssey G4 G40B"]
+models = ["samsung/odyssey-g4-s27bg40"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

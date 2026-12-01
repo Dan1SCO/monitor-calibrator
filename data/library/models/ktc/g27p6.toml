@@ -1,0 +1,21 @@
+brand = "KTC"
+model = "G27P6"
+aliases = ["KTC G27P6 OLED 240Hz"]
+panel = "lgd-lw270ahq-erg1"   # forum list: LG LW270AHQ-ERG2 (same as ASUS PG27AQDM); GamesRadar confirms an LG Display panel. Shared, merge later   # was LGD-LW270AHQ
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2024
+srgb_mode = "unverified (Corsair/ASUS siblings have sRGB modes; KTC firmware differs, GamesRadar notes weaker HDR from different firmware)"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "OLED care / pixel shift / logo dimming", osd_path = "OSD > OLED care: record state" },
+  { feature = "ABL", osd_path = "cannot be disabled; use stable APL" },
+  { feature = "HDR", osd_path = "Windows HDR off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+sources = [
+  "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/",
+  "https://www.gamesradar.com/hardware/tvs-monitors/one-of-my-top-oled-monitors-just-reached-a-record-low-price-but-theres-a-cheaper-alternative-id-recommend/",
+]

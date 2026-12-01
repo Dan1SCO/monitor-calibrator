@@ -238,6 +238,8 @@ pub struct DispcalSpec {
     pub display: u32,
     pub instrument: u32,
     pub ccss: Option<PathBuf>,
+    /// The `-Q` observer (see `observer.rs`); None is the colorimeter's own, CIE 1931 2 degrees.
+    pub observer: Option<String>,
     pub white_xy: [f64; 2],
     pub curve: Curve,
     pub nits: Option<f64>,
@@ -255,10 +257,17 @@ fn s(v: impl ToString) -> String {
     v.to_string()
 }
 
-fn ccss_args(ccss: &Option<PathBuf>) -> Vec<String> {
-    ccss.as_ref()
+/// The correction file (`-X`) and, with it, the observer (`-Q`): Argyll only applies an observer to a colorimeter that
+/// works from a spectral correction, so none is sent without one.
+fn ccss_args(ccss: &Option<PathBuf>, observer: &Option<String>) -> Vec<String> {
+    let mut a: Vec<String> = ccss
+        .as_ref()
         .map(|c| vec![s("-X"), s(c.display())])
-        .unwrap_or_default()
+        .unwrap_or_default();
+    if let (Some(_), Some(o)) = (ccss, observer) {
+        a.extend([s("-Q"), o.clone()]);
+    }
+    a
 }
 
 /// `dispcal` arguments for a full calibration: the set in `calibrate-srgb.ps1` and `calibrate-pg.ps1`.
@@ -268,7 +277,7 @@ pub fn dispcal_args(p: &DispcalSpec) -> Vec<String> {
         format!("-d{}", p.display),
         format!("-c{}", p.instrument),
     ];
-    a.extend(ccss_args(&p.ccss));
+    a.extend(ccss_args(&p.ccss, &p.observer));
     // -Iw and -P: the colorimeter sits in the middle of the display, the patch is drawn there.
     a.extend([
         s("-Iw"),
@@ -302,11 +311,12 @@ pub fn dispcal_update_args(
     display: u32,
     instrument: u32,
     ccss: &Option<PathBuf>,
+    observer: &Option<String>,
     quality: char,
     base: &Path,
 ) -> Vec<String> {
     let mut a = vec![s("-v"), format!("-d{display}"), format!("-c{instrument}")];
-    a.extend(ccss_args(ccss));
+    a.extend(ccss_args(ccss, observer));
     a.extend([
         s("-Iw"),
         s("-P"),
@@ -328,6 +338,10 @@ pub struct ReadOpts {
     pub cal: Option<PathBuf>,
     /// Patch size in percent of the screen.
     pub patch_size: f64,
+    /// Where the patch is drawn (`-P`): 0 is left or top, 1 is right or bottom. The middle by default.
+    pub position: (f64, f64),
+    /// The `-Q` observer; None is the colorimeter's own, CIE 1931 2 degrees.
+    pub observer: Option<String>,
 }
 
 impl Default for ReadOpts {
@@ -336,6 +350,8 @@ impl Default for ReadOpts {
             fill_black: true,
             cal: None,
             patch_size: 1.5,
+            position: (0.5, 0.5),
+            observer: None,
         }
     }
 }
@@ -349,8 +365,12 @@ pub fn dispread_args(
     o: &ReadOpts,
 ) -> Vec<String> {
     let mut a = vec![format!("-d{display}"), format!("-c{instrument}")];
-    a.extend(ccss_args(ccss));
-    a.extend([s("-Iw"), s("-P"), format!("0.5,0.5,{}", o.patch_size)]);
+    a.extend(ccss_args(ccss, &o.observer));
+    a.extend([
+        s("-Iw"),
+        s("-P"),
+        format!("{},{},{}", o.position.0, o.position.1, o.patch_size),
+    ]);
     if o.fill_black {
         a.push(s("-F"));
     }

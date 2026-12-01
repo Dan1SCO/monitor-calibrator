@@ -1,0 +1,24 @@
+brand = "ASUS"
+model = "ProArt Display PA32UCG"
+aliases = ["PA32UCG", "PA32UCG-K", "PA32UCX-P / PA32UCX-PK (sibling, panel M320QAN02.5)"]
+# edid: not found
+panel = "AUO-M320QAN02.6"
+# panel hint: AUO 4K AHVA IPS, 1152-zone mini-LED, quantum dot. ccss family: mini-LED QD (no exact DisplayCAL entry verified).
+size_in = 32
+resolution = "3840x2160"
+max_hz = 120
+year = 2019
+srgb_mode = "ProArt preset sRGB (supported colour spaces: DCI-P3, Rec.2020, AdobeRGB, sRGB); hardware calibration via ProArt Calibration 2.0 / Calman / ColourSpace."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Local dimming", osd_path = "OSD - off for flat-field SDR work (presets may force it)" },
+  { feature = "HDR / Dolby Vision", osd_path = "off" },
+  { feature = "Uniformity compensation", osd_path = "OSD - off if measuring raw panel" },
+]
+ddc = "Not verified. Has hardware calibration: prefer ProArt LUT workflow over DDC gains."
+factory_calibrated = true
+notes = "Factory calibrated dE<1 per ASUS."
+sources = [
+  "https://www.asus.com/displays-desktops/monitors/proart/proart-display-pa32ucg/",
+  "https://www.displayspecifications.com/en/comparison/1e63350337",
+]

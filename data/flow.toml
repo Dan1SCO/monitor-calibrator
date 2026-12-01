@@ -1,6 +1,6 @@
 # The order of screens. The program reads this and builds the step list for the chosen goal and screens.
-# goals: which goals include the step (empty = all). per_display: repeat for every screen being worked on.
-# when: a named condition the program evaluates for that screen (see flow.rs).
+# goals: which goals include the step (empty = all). skip_goals: goals that leave it out. per_display: repeat for every
+# screen being worked on. when: a named condition the program evaluates for that screen (see flow.rs).
 [[step]]
 id = "welcome"
 
@@ -10,11 +10,36 @@ id = "plug_in"
 [[step]]
 id = "room"
 
+# The television goal is chosen from the Extras screen, so the goal screen is left out for it.
 [[step]]
 id = "goal"
+skip_goals = ["tv"]
+
+# The television goal (src/app/tv.rs): the computer or a USB stick shows the patches, the colorimeter reads them, the
+# person turns the TV's own menu by the arrows. Network control is one optional step.
+[[step]]
+id = "tv_setup"
+goals = ["tv"]
+
+[[step]]
+id = "tv_patterns"
+goals = ["tv"]
+
+[[step]]
+id = "tv_meter"
+goals = ["tv"]
+
+[[step]]
+id = "tv_control"
+goals = ["tv"]
+
+[[step]]
+id = "tv_done"
+goals = ["tv"]
 
 [[step]]
 id = "screens"
+skip_goals = ["tv"]
 
 [[step]]
 id = "target"
@@ -38,18 +63,30 @@ all_screens = true
 id = "best_pick"
 goals = ["best"]
 
+# prepare: needs no colorimeter, so batch mode does it for every screen before the colorimeter is moved around.
 [[step]]
 id = "monitor_setup"
 per_display = true
+prepare = true
+skip_goals = ["tv"]
 
 [[step]]
 id = "hang"
 per_display = true
+skip_goals = ["tv"]
+
+# One optional extra: only on a screen that has a saved reference of its own model and is due a check of the colorimeter.
+[[step]]
+id = "meter_check"
+per_display = true
+when = "meter_check_due"
+skip_goals = ["tv"]
 
 [[step]]
 id = "dimming_check"
 per_display = true
 when = "needs_dimming_check"
+skip_goals = ["tv"]
 
 [[step]]
 id = "ref_limits"
@@ -59,23 +96,68 @@ per_display = true
 [[step]]
 id = "brightness"
 per_display = true
+skip_goals = ["tv"]
 
 [[step]]
 id = "white"
 per_display = true
 when = "has_white_control"
+skip_goals = ["tv"]
 
 [[step]]
 id = "measure"
 per_display = true
+skip_goals = ["tv"]
 
 [[step]]
 id = "verify"
 per_display = true
+skip_goals = ["tv"]
 
+# Extras the person asks for on the "This screen is done" screen; each is one optional step.
+[[step]]
+id = "fine_tune"
+per_display = true
+when = "wants_fine_tune"
+skip_goals = ["tv"]
+
+[[step]]
+id = "evenness"
+per_display = true
+when = "wants_evenness"
+skip_goals = ["tv"]
+
+[[step]]
+id = "compare"
+per_display = true
+when = "wants_compare"
+skip_goals = ["tv"]
+
+[[step]]
+id = "apple_fine_tune"
+per_display = true
+when = "wants_apple"
+skip_goals = ["tv"]
+
+[[step]]
+id = "hdr"
+per_display = true
+when = "wants_hdr"
+skip_goals = ["tv"]
+
+[[step]]
+id = "lut"
+per_display = true
+when = "wants_lut"
+skip_goals = ["tv"]
+
+# skip_in_batch: in batch mode the finish screen sums every screen up instead.
 [[step]]
 id = "screen_done"
 per_display = true
+skip_in_batch = true
+skip_goals = ["tv"]
 
 [[step]]
 id = "finish"
+skip_goals = ["tv"]

@@ -1,0 +1,22 @@
+maker = "Apple-designed (panel fab not published)"
+part_numbers = []
+tech = "mini-LED IPS"
+backlight = "mini-LED"   # quantum-dot film replaces KSF from the M4 generation (Greg Benz SPD)
+gamut = "~P3 (99.8 percent measured)"
+native_contrast = "Very high with local dimming; black 0.01 nit class"
+ccss_notes = "QD-LED / QD mini-LED. Exact: DisplayCAL DB display 'Apple MacBook Pro 14 M4 Nano-Texture (QD Mini-LED)' -> 'CCSS Apple MacBook Pro 14 M4 Nano-Texture (QD Mini-LED) (i1 Pro 3)' 3.3nm 380-730nm (2025-04-15) and the '(Use x 0.3087 y 0.3290 whitepoint)' variant. URL https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*"
+traps = [
+  "Do not use KSF CCSS from M1-M3 on this panel",
+  "Nano-texture variant has its own CCSS; standard glass may differ slightly (unverified)",
+  "Reference modes lock brightness",
+]
+used_in = ["Apple MacBook Pro 14/16 Liquid Retina XDR (2024-2026, QD mini-LED)"]
+sources = [
+  "https://gregbenzphotography.com/hdr-photos/apple-xdr-monitor-calibration-accuracy/",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*",
+]
+ccss = "QD-LED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Apple MacBook Pro 14 M4 Nano-Texture (QD Mini-LED) (i1 Pro 3)'."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/apple-macbook-pro-14-m4-nano.ccss"]
+ccss_sources = ["apple-macbook-pro-14-m4-nano: https://colorimetercorrections.displaycal.net/hash/07bb05ea2f5746c92c1957736224d70f/Apple%20MacBook%20Pro%2014%20M4%20Nano-Texture%20%28QD%20Mini-LED%29%20%28i1%20Pro%203%29.ccss"]
+models = ["apple/macbook-pro-14-16-m4-m5-xdr"]

@@ -1,0 +1,19 @@
+brand = "Sony"
+model = "INZONE M9"
+aliases = ["SDM-U27M90", "U27M90", "INZONE M9 II (2024 successor, check separately)"]
+panel = "generic-ips-minileds-wled"   # 27in 4K 144Hz IPS FALD; part number not found   # was unidentified
+size_in = 27
+resolution = "3840x2160"
+max_hz = 144
+year = 2022
+srgb_mode = "unverified; ComputerBase notes strong colour accuracy in Game 1 with factory settings"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "Local dimming (FALD) - set Off for SDR measurement; default Game 1 uses High", osd_path = "OSD > Local Dimming Off" },
+  { feature = "HDR", osd_path = "Windows HDR off" },
+  { feature = "Colour temperature default Neutral", osd_path = "keep, record" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = true
+notes = "ComputerBase: centre 415 nits, corners 306 nits (26% drop), peak 835 nits."
+sources = ["https://www.computerbase.de/artikel/monitore/sony-inzone-m9-u27m90-monitor-test.86240/"]

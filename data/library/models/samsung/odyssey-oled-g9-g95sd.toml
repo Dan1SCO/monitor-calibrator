@@ -1,0 +1,24 @@
+# Samsung Odyssey OLED G9 (G95SD / G93SD / G91SD), 49" 32:9 QD-OLED, matte (2024)
+brand = "Samsung"
+model = "Odyssey OLED G9 G95SD"
+aliases = ["G93SD (no Smart TV, 240 Hz, matte)", "G91SD (144 Hz, glossy)", "S49DG95", "LS49DG950"]
+panel = "CY-AC490QLLV1H"   # same 49 inch 5120x1440 QD-OLED family as G95SC; exact module for the matte 2024 revision not verified
+size_in = 49
+resolution = "5120x1440"
+max_hz = 240
+unverified = ["panel module for the matte 2024 revision", "srgb_mode on this exact model"]
+year = 2024
+srgb_mode = "Color Space = Auto, same OSD family as G95SC and G80SD (unverified on this exact model)."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Contrast Enhancer", osd_path = "Picture > Contrast Enhancer off" },
+  { feature = "OLED Care (logo dimming, Pixel Refresh)", osd_path = "Panel Care" },
+  { feature = "HDR", osd_path = "off for SDR" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = true
+notes = "DisplayNinja table: G95SD 240 Hz matte Tizen; G93SD 240 Hz matte no Tizen; G91SD 144 Hz glossy; G93SC and G95SC 240 Hz glossy. DisplayCAL has 'Samsung Odyssey G93SD' CCSS and CCMX (2025-01-27)."
+sources = [
+  "https://www.displayninja.com/samsung-odyssey-oled-g9-review/",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"
+]

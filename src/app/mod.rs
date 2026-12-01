@@ -1,29 +1,42 @@
 //! The window: the shell every screen shares (step strip, progress, content column, action bar), the session state, and
 //! the worker events. The screens themselves are in `screens.rs`; the order they come in is `data/flow.toml`.
 
+mod changes_ui;
+mod comfort;
+mod extras;
+mod extras_screen;
+mod output;
 mod screens;
 mod shot;
 pub mod theme;
+mod tvmode;
 
 use crate::{
     analyse::Analysis,
     data::{self, KnownModel, MonitorFile, PanelType, Pipeline, ReferenceKind, Target, Texts},
     display::Display,
+    finetune::{self, Nudge},
     flow::{Flow, FlowContext, Pos},
+    history,
     jobs::{
-        self, DdcInfo, Detected, Emit, Event, GainRules, Goal, Job, Outcome, Reading, Request,
-        UndoWhat, Unit,
+        self, DdcInfo, Detected, Emit, Event, GainRules, Goal, Job, Outcome, Reading, Request, Unit,
     },
+    matching,
+    naming::{self, DisplayDirs, Naming, UserNames},
+    observer::{self, CorrectionKind, Observers},
     paths,
     progress::Progress,
+    references::{self, Reference as SavedReference},
     report::{Assessment, Change, DisplayResult},
     results::{self, RunDir},
-    sys,
+    sys, uniformity, validate,
 };
 use anyhow::Result;
+use comfort::Comfort;
 use eframe::egui::{
-    self, Align, Layout, Margin, RichText, Vec2, ViewportBuilder, ViewportId, vec2,
+    self, Align, Layout, Margin, RichText, Vec2, ViewportBuilder, ViewportId, pos2, vec2,
 };
+use output::Output;
 use std::{
     collections::BTreeMap,
     path::PathBuf,
@@ -35,6 +48,7 @@ use std::{
     time::{Duration, Instant},
 };
 use theme::{primary_button, secondary_button, text_button};
+use tvmode::Tv;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Dimming {
@@ -56,6 +70,11 @@ pub enum QuickFor {
 
 pub struct DState {
     pub d: Display,
+    /// The friendly name people see (a name they gave it, else the library's, else the system's), unique among the
+    /// screens connected now.
+    pub friendly: String,
+    /// `Displays/<friendly>/{Profiles,Backups,Reports,Work}` on the stick.
+    pub dirs: Option<DisplayDirs>,
     pub monitor: Option<usize>,
     pub argyll_no: Option<u32>,
     pub ticked: bool,
@@ -85,11 +104,60 @@ pub struct DState {
     pub matched_to: Option<String>,
     pub rounds: u32,
     pub undone: Vec<String>,
+    /// PASS or FAIL of the finished screen, and the line comparing it with the last check.
+    pub validation: Option<validate::Validation>,
+    pub drift: Option<String>,
+    /// The white found by eye (xy), used as the goal instead of the preset's.
+    pub fine_xy: Option<[f64; 2]>,
+    pub wants_fine_tune: bool,
+    pub wants_evenness: bool,
+    pub even: EvenRun,
+    pub meter: Option<validate::SelfCheck>,
+    pub meter_skipped: bool,
+    /// Whites found by eye and kept for this screen, and its history, read when its folders are made.
+    pub stored: Vec<finetune::Stored>,
+    pub history: Vec<history::Entry>,
+}
+
+/// The evenness check of one screen: the grid, the points read so far and the result.
+#[derive(Default)]
+pub struct EvenRun {
+    /// Key of the grid in `data/uniformity.toml` ("3x3", "5x5").
+    pub grid: String,
+    pub readings: Vec<uniformity::Reading>,
+    pub summary: Option<uniformity::Summary>,
+}
+
+/// Where the by-eye fine-tune is.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum FinePhase {
+    /// The person is looking and nudging.
+    Nudging,
+    /// The white is being moved with the monitor's gains.
+    Applying,
+    /// The white is being measured again.
+    Measuring,
+    Done,
+}
+
+pub struct FineState {
+    pub idx: usize,
+    pub nudge: Nudge,
+    pub extended: bool,
+    /// What each viewer settled on.
+    pub viewers: Vec<Nudge>,
+    pub phase: FinePhase,
+    /// The goal white before the nudge.
+    pub base_xy: [f64; 2],
+    /// A line saying how it ended (a text key).
+    pub result: Option<&'static str>,
 }
 
 impl DState {
     fn new(d: Display) -> DState {
         DState {
+            friendly: d.name.clone(),
+            dirs: None,
             d,
             monitor: None,
             argyll_no: None,
@@ -119,6 +187,16 @@ impl DState {
             matched_to: None,
             rounds: 0,
             undone: vec![],
+            validation: None,
+            drift: None,
+            fine_xy: None,
+            wants_fine_tune: false,
+            wants_evenness: false,
+            even: EvenRun::default(),
+            meter: None,
+            meter_skipped: false,
+            stored: vec![],
+            history: vec![],
         }
     }
 }
@@ -126,6 +204,8 @@ impl DState {
 /// The trusted screen of the "match" and "best" goals.
 #[derive(Default)]
 pub struct Reference {
+    /// A saved reference (on the stick or shipped with the kit), by its place in `App::refs`.
+    pub saved: Option<usize>,
     /// A connected screen, or None for another device's screen (an iPad).
     pub idx: Option<usize>,
     pub unconnected: bool,
@@ -158,6 +238,16 @@ pub enum OverlayKind {
     Circle,
     /// A white surround, for the black-on-white test of automatic dimming.
     White,
+    /// A thin ring where the next point of the evenness grid is (thousandths across and down).
+    Spot(u16, u16),
+    /// The two patches of the by-eye fine-tune: white and grey, each as the colour to draw.
+    Patches([u8; 3], [u8; 3]),
+    /// The picture of the before and after toggle.
+    Scene,
+    /// One-pixel stripes of two colours, for the television's full-chroma (4:4:4) check.
+    Chroma,
+    /// The signal check's 16 grey steps, full screen, for a screen whose output goes into a capture device.
+    Wedge,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -177,6 +267,22 @@ pub enum Act {
     UseDifferent,
     Remeasure,
     FinishScreen,
+    /// Read the next point of the evenness grid.
+    EvenMeasure,
+    /// Ask for the fine-tune or the evenness check from the "done" screen.
+    WantFineTune,
+    WantEvenness,
+    /// Read white for the colorimeter self-check, or leave the check out.
+    MeterRead,
+    MeterSkip,
+    /// The person is happy with the patches as they are (one viewer's choice).
+    FineSame,
+    /// Use the viewers' choice.
+    FineApply,
+    /// Leave the fine-tune without changing anything.
+    FineSkip,
+    /// Open the Extras screen from the welcome screen.
+    OpenExtras,
 }
 
 #[derive(Default)]
@@ -188,7 +294,10 @@ pub struct Bar {
 }
 
 pub struct RecoverItem {
-    pub dir: PathBuf,
+    /// The screen's change log and the rows a visit left unfinished.
+    pub pending: crate::undo::Pending,
+    /// Exactly what a put-back would change, as the undo sheet lists it.
+    pub sheet: crate::undo::UndoSheet,
     pub name: String,
     pub result: Option<Result<Vec<String>, String>>,
 }
@@ -202,6 +311,31 @@ pub struct App {
     pub panels: BTreeMap<String, PanelType>,
     pub kinds: Vec<ReferenceKind>,
     pub known: Vec<KnownModel>,
+    /// The observer readings are worked out with, and the ones on offer.
+    pub observers: Observers,
+    pub observer_id: String,
+    /// Saved references: the kit's and the person's own.
+    pub refs: Vec<SavedReference>,
+    pub val_limits: Option<validate::Limits>,
+    pub uni_cfg: Option<uniformity::Config>,
+    pub fine_rules: Option<finetune::Rules>,
+    pub match_cfg: Option<matching::Config>,
+    pub rem_rules: Option<history::ReminderRules>,
+    /// Screens due a check, worked out from the history on the stick when the kit opened.
+    pub reminders: Vec<history::Reminder>,
+    /// The fine-tune in progress.
+    pub fine: Option<FineState>,
+    /// The comfort extras: room light, batch mode, set-up check, day and night, before and after, Apple Fine-Tune.
+    pub comfort: Comfort,
+    /// The HDR and 3D LUT extras.
+    pub output: Output,
+    /// Television mode.
+    pub tv: Tv,
+    /// Every extra, from `data/extras.toml`: the Extras screen and the card on a finished screen are drawn from it.
+    pub extras: Vec<extras_screen::ExtraDef>,
+    /// The signal check (a USB capture device reads a grey wedge).
+    pub signal: extras_screen::SignalState,
+    pub signal_open: bool,
     pub load_error: Option<String>,
     /// Data problems that do not stop the program: a monitor file that could not be read, a correction file that is
     /// not on the stick. Shown on the welcome screen.
@@ -245,10 +379,20 @@ pub struct App {
     pub hdr_turned_off: Vec<usize>,
 
     pub session_dir: PathBuf,
+    /// This visit's id in the change logs.
+    pub session_id: String,
+    /// Names people gave their screens, kept on the stick.
+    pub user_names: UserNames,
+    pub naming: Naming,
     pub report_path: Option<PathBuf>,
     pub undo_open: bool,
+    /// The Changes card, the undo sheet and "Something looks wrong?" (`changes_ui.rs`).
+    pub card_view: Option<changes_ui::CardView>,
+    pub sheet: Option<changes_ui::SheetView>,
+    pub wrong: Option<changes_ui::WrongView>,
     pub more_open: bool,
     pub where_open: bool,
+    pub observer_open: bool,
 
     tx: Sender<Event>,
     rx: Receiver<Event>,
@@ -319,7 +463,24 @@ impl App {
         keep(problem(&known));
         keep(problem(&monitors));
         // One bad monitor file only loses that monitor: the others stay, and the bad one is named.
-        let (monitors, data_warnings) = monitors.unwrap_or_default();
+        let (monitors, mut data_warnings) = monitors.unwrap_or_default();
+        // The extras' own data: a file that cannot be read turns that extra off and is named on the welcome screen.
+        let observers = observer::load().unwrap_or_else(|e| {
+            data_warnings.push(format!("{e:#}"));
+            observer::load_or_default()
+        });
+        let val_limits = validate::limits()
+            .inspect_err(|e| data_warnings.push(format!("{e:#}")))
+            .ok();
+        let uni_cfg = uniformity::config()
+            .inspect_err(|e| data_warnings.push(format!("{e:#}")))
+            .ok();
+        let fine_rules = finetune::rules()
+            .inspect_err(|e| data_warnings.push(format!("{e:#}")))
+            .ok();
+        let match_cfg = matching::config()
+            .inspect_err(|e| data_warnings.push(format!("{e:#}")))
+            .ok();
         let pipe_ok = pipe.is_ok();
         if crate::paths::translocated() {
             load_error.get_or_insert_with(|| crate::paths::TRANSLOCATED_STEPS.to_string());
@@ -335,27 +496,42 @@ impl App {
                 .unwrap_or(std::cmp::Ordering::Equal)
                 .then(a.1.title.cmp(&b.1.title))
         });
-        let stamp = chrono::Local::now().format("%Y-%m-%d_%H%M").to_string();
-        let computer = std::env::var("COMPUTERNAME")
-            .or_else(|_| std::env::var("HOSTNAME"))
-            .unwrap_or_default();
-        let session_dir =
-            paths::results_dir().join(results::safe_name(&format!("session-{stamp}-{computer}")));
+        // One visit = one start of the program. Its changes are one session in each screen's change log; its own files
+        // (the visit report, working files of a screen that is not calibrated) go in `Displays/Visits/<date time>`.
+        let stamp = chrono::Local::now().format("%Y-%m-%d %H.%M").to_string();
+        let session_dir = paths::displays_dir().join("Visits").join(&stamp);
+        let session_id = format!("visit {stamp}");
         let pending = crate::undo::pending();
         let recover = (!pending.is_empty()).then(|| {
             pending
                 .into_iter()
-                .map(|dir| RecoverItem {
-                    name: results::load_backup(&dir.join("backup.json"))
-                        .map(|b| b.display_name)
-                        .unwrap_or_default(),
-                    dir,
+                .map(|p| RecoverItem {
+                    name: p.device_name.clone(),
+                    sheet: crate::undo::UndoSheet::build(
+                        &crate::changes::ChangeLog::open(&p.log_path),
+                        &crate::undo::Scope::Rows(p.ids.clone()),
+                        &texts,
+                    ),
+                    pending: p,
                     result: None,
                 })
                 .collect()
         });
         let shot = opts.shot.as_ref().map(|(_, p)| (p.clone(), 0));
+        let comfort = Comfort::load(&mut data_warnings);
+        let output = Output::load(&mut data_warnings);
+        let tv = Tv::load(&mut data_warnings);
+        let extras = extras_screen::load().unwrap_or_else(|e| {
+            data_warnings.push(format!("{e:#}"));
+            vec![]
+        });
         let mut app = App {
+            comfort,
+            output,
+            tv,
+            extras,
+            signal: extras_screen::SignalState::default(),
+            signal_open: false,
             texts,
             flow: flow.unwrap_or_else(|_| Flow::new(vec![])),
             // Only a placeholder to build the window with: nothing measures or changes a screen without the real
@@ -367,6 +543,16 @@ impl App {
             panels: panels.unwrap_or_default(),
             kinds: kinds.unwrap_or_default(),
             known: known.unwrap_or_default(),
+            observer_id: observers.default.clone(),
+            observers,
+            refs: references::load_all(),
+            val_limits,
+            uni_cfg,
+            fine_rules,
+            match_cfg,
+            rem_rules: history::reminder_rules().ok(),
+            reminders: history::all_due(chrono::Local::now().date_naive()),
+            fine: None,
             load_error,
             data_warnings,
             ccss_warnings: vec![],
@@ -400,10 +586,17 @@ impl App {
             loader_admin_needed: false,
             hdr_turned_off: vec![],
             session_dir,
+            session_id,
+            user_names: UserNames::load(),
+            naming: Naming::load(),
             report_path: None,
             undo_open: false,
+            card_view: None,
+            sheet: None,
+            wrong: None,
             more_open: false,
             where_open: false,
+            observer_open: false,
             tx,
             rx,
             ctx: ctx.clone(),
@@ -422,7 +615,22 @@ impl App {
                 .iter()
                 .any(|s| s.id == step && s.per_display);
             app.pos = Pos::new(&step, per.then_some(0));
-            app.goal = Some("accurate".into());
+            // The card, the sheet and the list of changes are windows over a screen, filled with made-up rows.
+            if app.changes_shot_fill(&step) {
+                app.pos = Pos::new("welcome", None);
+            }
+            // The goal the step belongs to, so the step count in the picture is that path's.
+            let goal = if step.starts_with("tv_") {
+                "tv"
+            } else if step.starts_with("ref_") {
+                "match"
+            } else if matches!(step.as_str(), "quick_check" | "best_pick") {
+                "best"
+            } else {
+                "accurate"
+            };
+            app.goal = Some(goal.into());
+            app.signal_shot_fill();
         }
         app
     }
@@ -447,11 +655,23 @@ impl App {
     /// Start one job. Only one runs at a time: there is one colorimeter.
     pub fn spawn(&mut self, req: Request) {
         let job = req.job();
+        // A screenshot run only looks: it starts nothing that reaches a colorimeter, a monitor, a profile, a capture
+        // device or the Windows loader. Only looking for the screens and the colorimeter may run.
+        if self.shot.is_some() && !matches!(job, Job::Detect | Job::Instruments) {
+            return;
+        }
         // Without the real pipeline settings (refinement rounds and the like) nothing measures or changes a screen.
         if !self.pipe_ok
             && !matches!(
                 job,
-                Job::Detect | Job::Instruments | Job::Undo | Job::EnableLoader
+                Job::Detect
+                    | Job::Instruments
+                    | Job::Undo
+                    | Job::EnableLoader
+                    | Job::Ambient
+                    | Job::SetupCheck
+                    | Job::Fix
+                    | Job::Lut
             )
         {
             self.note = Some(self.t("pipeline_unreadable"));
@@ -500,10 +720,27 @@ impl App {
         }
     }
 
+    /// The friendly name of a screen.
     pub fn name_of(&self, idx: usize) -> String {
         self.displays
             .get(idx)
-            .map(|d| d.d.name.clone())
+            .map(|d| d.friendly.clone())
+            .unwrap_or_default()
+    }
+
+    /// The `-Q` value for readings through this correction file, or None for the colorimeter's own observer. An
+    /// observer that cannot be used with the correction (it needs a spectral one) falls back to the standard.
+    pub fn observer_flag(&self, ccss: Option<&std::path::Path>) -> Option<String> {
+        self.observers
+            .argyll_flag(&self.observer_id, CorrectionKind::of(ccss))
+            .ok()
+            .flatten()
+    }
+
+    /// The correction file's name for this screen, as the references and stored targets key it ("" for none).
+    pub fn correction_name(&self, idx: usize) -> String {
+        self.ccss_of(idx)
+            .and_then(|p| p.file_name().map(|n| n.to_string_lossy().to_string()))
             .unwrap_or_default()
     }
 
@@ -516,6 +753,7 @@ impl App {
             argyll_no: d.argyll_no.unwrap_or(0),
             instrument: self.instruments.first().map_or(1, |i| i.0),
             ccss: self.ccss_of(idx),
+            observer: self.observer_flag(self.ccss_of(idx).as_deref()),
             // Never empty: a screen with no folder of its own (a trusted screen that is not calibrated) works in the
             // session folder, not in whatever folder the program was started from.
             run_dir: d
@@ -528,19 +766,33 @@ impl App {
                 nominal: self.monitor_of(idx).and_then(|m| m.gain_nominal),
                 need_preset: self.monitor_of(idx).and_then(|m| m.gains_need_preset),
             },
+            ctx: jobs::Ctx {
+                name: d.friendly.clone(),
+                key: d.d.monitor_id(),
+                dirs: d.dirs.clone(),
+                session: self.session_id.clone(),
+                target: self.target().map(|t| t.title.clone()).unwrap_or_default(),
+                gate: jobs::Gate::default(),
+                tone_note: self.tone_note(idx),
+            },
         }
     }
 
-    /// Make the results folder of every ticked screen that has none yet, before anything measures or changes it.
-    /// A folder that cannot be made is shown, and that screen's jobs are not started.
+    /// Make the folders of every ticked screen that has none yet (`Displays/<Name>/...` and this run's working
+    /// folder), before anything measures or changes it. A folder that cannot be made is shown, and that screen's jobs
+    /// are not started.
     fn ensure_run_dirs(&mut self) {
-        let root = paths::results_dir();
         for i in 0..self.displays.len() {
+            let dirs = DisplayDirs::new(&self.naming, &self.displays[i].friendly);
             let d = &mut self.displays[i];
             if !d.ticked || d.run_dir.is_some() {
                 continue;
             }
-            match RunDir::create(&root, &d.d.monitor_id()) {
+            let made = dirs.create().and_then(|()| RunDir::create(&dirs.work()));
+            d.stored = finetune::load(&dirs);
+            d.history = history::load(&dirs);
+            d.dirs = Some(dirs);
+            match made {
                 Ok(r) => d.run_dir = Some(r.path),
                 Err(e) => {
                     let why = format!("{e:#}");
@@ -560,7 +812,78 @@ impl App {
     }
 
     /// The goal of the calibration for one screen: the chosen preset, or the trusted screen's measured white and tone.
-    pub fn goal_for(&self, _idx: usize) -> Goal {
+    pub fn goal_for(&self, idx: usize) -> Goal {
+        let mut g = self.goal_base();
+        if let Some(xy) = self.fine_white(idx) {
+            g.white_xy = xy;
+        }
+        // The tone curve is decided per screen (`[[tone]]` in data/ambient.toml): a MacBook Air is always 2.2, and a
+        // MacBook Pro's 2.4 goes through its preset or Fine-Tune, so its profile keeps 2.2.
+        if let Some(r) = self.tone_rule(idx, &g) {
+            g.curve = crate::argyll::Curve::Power(r.power);
+        }
+        g
+    }
+
+    fn tone_rule(&self, idx: usize, g: &Goal) -> Option<&crate::ambient::ToneRule> {
+        let d = &self.displays.get(idx)?.d;
+        let bt = matches!(g.curve, crate::argyll::Curve::Bt1886(_));
+        self.comfort
+            .ambient
+            .as_ref()?
+            .tone_for(&d.computer, bt, g.gamma())
+    }
+
+    /// The sentence that says why this screen's curve is not the one asked for, when a tone rule changed it.
+    pub fn tone_note(&self, idx: usize) -> Option<String> {
+        let r = self.tone_rule(idx, &self.goal_base_with_white(idx))?;
+        Some(self.t(&r.note_key))
+    }
+
+    fn goal_base_with_white(&self, idx: usize) -> Goal {
+        let mut g = self.goal_base();
+        if let Some(xy) = self.fine_white(idx) {
+            g.white_xy = xy;
+        }
+        g
+    }
+
+    /// The pair a stored by-eye white belongs to: the reference's name when matching, else the standard white.
+    pub fn pair_key(&self) -> String {
+        if self.goal.as_deref() == Some("accurate") {
+            return String::new();
+        }
+        match (self.reference.saved, self.reference.idx) {
+            (Some(i), _) => self.refs.get(i).map(|r| r.name.clone()).unwrap_or_default(),
+            (None, Some(i)) if !self.reference.unconnected => self.name_of(i),
+            _ => "other".into(),
+        }
+    }
+
+    /// The white found by eye for this screen: this visit's, else the one kept for this observer, correction and pair.
+    pub fn fine_white(&self, idx: usize) -> Option<[f64; 2]> {
+        let d = self.displays.get(idx)?;
+        d.fine_xy.or_else(|| {
+            finetune::lookup(
+                &d.stored,
+                &self.observer_id,
+                &self.correction_name(idx),
+                &self.pair_key(),
+            )
+            .map(|s| s.white_xy)
+        })
+    }
+
+    fn goal_base(&self) -> Goal {
+        if self.goal.as_deref() != Some("accurate")
+            && let Some(r) = self.reference.saved.and_then(|i| self.refs.get(i))
+        {
+            return Goal {
+                white_xy: r.white_xy,
+                curve: r.curve_kind(),
+                nits: Some(r.nits),
+            };
+        }
         if self.goal.as_deref() != Some("accurate")
             && let Some(a) = &self.reference.analysis
         {
@@ -617,7 +940,7 @@ impl App {
         } else {
             self.t("target_matched")
         };
-        format!(
+        let line = format!(
             "{name}: white {:.4},{:.4}, gamma {:.2}, {}",
             g.white_xy[0],
             g.white_xy[1],
@@ -626,12 +949,41 @@ impl App {
                 .map_or("the screen's own brightness".to_string(), |n| format!(
                     "{n:.0} cd/m2"
                 ))
-        )
+        );
+        match self.tone_note(idx) {
+            Some(n) => format!("{line}. {n}"),
+            None => line,
+        }
     }
 
     // ---- flow ---------------------------------------------------------------------------------------------------
 
     pub fn go(&mut self, pos: Pos) {
+        // The before and after toggle puts the calibration back as soon as its step is left.
+        if pos.step != "compare" {
+            self.comfort.end_preview();
+        }
+        if pos.step == "room" {
+            self.read_mac_marks();
+        }
+        // The main path starts from the welcome screen: a television chosen on the Extras screen does not stay chosen.
+        if pos.step == "welcome" && self.goal.as_deref() == Some("tv") {
+            self.goal = None;
+        }
+        // A goal is already chosen when the goal screen opens: the person only has to change it.
+        if pos.step == "goal" && self.goal.is_none() {
+            self.goal = Some("accurate".into());
+        }
+        if pos.step != "extras" {
+            self.overlays.retain(|o| o.kind != OverlayKind::Wedge);
+        }
+        if pos.step == "hdr" {
+            self.refresh_hdr_state();
+        }
+        // The live meter's colorimeter session ends when the television steps are left.
+        if !pos.step.starts_with("tv_") {
+            self.tv.stop_spot();
+        }
         self.pos = pos;
         self.note = None;
         self.confirm_stop = false;
@@ -669,6 +1021,22 @@ impl App {
             }
             "hang" => {
                 self.overlay_circle(idx);
+            }
+            "fine_tune" => self.start_fine(idx),
+            "brightness" | "white" => self.batch_enter(idx),
+            // The picture goes on the screen being compared; nothing changes until a button is pressed. A screenshot
+            // run opens no extra window.
+            "compare" if self.shot.is_none() => self.compare_overlay(idx),
+            "evenness" => {
+                let d = &mut self.displays[idx];
+                if d.even.summary.is_none() && d.even.readings.is_empty() {
+                    d.even.grid = self
+                        .uni_cfg
+                        .as_ref()
+                        .map(|c| c.default_grid.clone())
+                        .unwrap_or_default();
+                }
+                self.even_spot(idx);
             }
             "dimming_check" if self.displays[idx].dimming == Dimming::Idle => {
                 self.start_dimming(idx);
@@ -716,6 +1084,10 @@ impl App {
     }
 
     pub fn back(&mut self) {
+        if self.pos.step == "extras" {
+            self.go(Pos::new("welcome", None));
+            return;
+        }
         if let Some(p) = self.flow.prev(&*self, &self.pos) {
             self.go(p);
         }
@@ -737,6 +1109,7 @@ impl App {
 
     fn on_event(&mut self, e: Event) {
         match e {
+            Event::Card(ask) => self.on_card(*ask),
             Event::Progress { idx: _, progress } => self.progress = Some(progress),
             Event::Note { idx, key } => {
                 let line = self.texts.get(key);
@@ -772,6 +1145,7 @@ impl App {
     }
 
     fn on_done(&mut self, job: Job, idx: usize, result: Result<Outcome, String>) {
+        self.drop_job_card();
         if self.busy == Some(job) {
             self.busy = None;
             self.progress = None;
@@ -795,12 +1169,46 @@ impl App {
                         self.fail(idx, e);
                     }
                     Job::EnableLoader => self.note = Some(e),
+                    Job::Ambient => self.comfort.ambient_error = Some(e),
+                    Job::SetupCheck | Job::Fix => self.comfort.error = Some(e),
+                    Job::Lut => self.output.error = Some(e),
+                    Job::Tv => self.tv_on_error(if self.cancel.load(Ordering::Relaxed) {
+                        self.t("stopped_by_you")
+                    } else {
+                        e
+                    }),
+                    Job::Hdr => {
+                        self.output.error = Some(if self.cancel.load(Ordering::Relaxed) {
+                            self.t("stopped_by_you")
+                        } else {
+                            e
+                        })
+                    }
                     Job::DimmingBlack | Job::DimmingWhite => {
                         self.displays[idx].dimming = Dimming::Idle;
                         self.fail(idx, e);
                     }
                     Job::Read => {
                         self.auto_read = false;
+                        self.fail(idx, e);
+                    }
+                    // The white could not be measured again: the nudge is applied but not stored as a target.
+                    Job::Meter
+                        if self
+                            .fine
+                            .as_ref()
+                            .is_some_and(|f| f.phase == FinePhase::Measuring) =>
+                    {
+                        self.finish_fine("fine_not_measured");
+                        self.fail(idx, e);
+                    }
+                    Job::White
+                        if self
+                            .fine
+                            .as_ref()
+                            .is_some_and(|f| f.phase == FinePhase::Applying) =>
+                    {
+                        self.finish_fine("fine_not_applied");
                         self.fail(idx, e);
                     }
                     Job::Calibrate => {
@@ -825,7 +1233,24 @@ impl App {
                 let d = &mut self.displays[idx];
                 d.setup_done = true;
                 d.ddc = Some(info);
+                self.batch_done(idx, true);
             }
+            Outcome::Ambient(lux) => self.on_ambient(lux),
+            Outcome::Lut(done) => self.on_lut(idx, *done),
+            Outcome::Hdr(m) => self.on_hdr(idx, *m),
+            Outcome::Tv(v) => self.on_tv(v),
+            Outcome::Checked(report) => self.comfort.report = Some(*report),
+            Outcome::Fixed(lines) => {
+                self.comfort.lines = lines;
+                // What was changed is looked at again, so the screen of the check shows how it stands now.
+                if self.pos.step == "screens" {
+                    self.spawn(Request::Detect);
+                } else if self.comfort.tool == Some(comfort::Tool::Setup) {
+                    self.start_setup_check();
+                }
+            }
+            Outcome::Reading(r) if job == Job::Meter => self.on_meter(idx, r),
+            Outcome::Point(rd) => self.on_point(idx, rd),
             Outcome::Reading(r) => {
                 if self.pos.step == "ref_measure" {
                     self.reference.reading = Some(r);
@@ -859,6 +1284,18 @@ impl App {
                 if let Some(n) = note {
                     self.note = Some(self.texts.get(&n));
                 }
+                if self.fine.is_none() {
+                    self.batch_done(idx, reached);
+                }
+                // By-eye fine-tune, gains route: the white has moved, so read it again and keep what it reads.
+                if job == Job::White
+                    && let Some(f) = &mut self.fine
+                    && f.phase == FinePhase::Applying
+                {
+                    f.phase = FinePhase::Measuring;
+                    let unit = self.unit(idx);
+                    self.spawn(Request::Meter(unit));
+                }
             }
             Outcome::Calibrated { profile, cal } => {
                 let d = &mut self.displays[idx];
@@ -880,14 +1317,30 @@ impl App {
                 if !installed {
                     d.notes.push(self.texts.get("note_not_installed"));
                 }
+                self.record_check(idx);
+                if installed {
+                    self.assign_slot(idx);
+                }
+                // Batch mode skips each screen's "done" screen, so the screen is closed here.
+                if self.is_batch() {
+                    self.displays[idx].finished = true;
+                    if let Some(dirs) = self.displays[idx].dirs.clone() {
+                        let _ = crate::changes::ChangeLog::for_display(&dirs)
+                            .complete_session(&self.session_id);
+                    }
+                }
                 sys::chime();
                 self.next();
+                if self.pos.step == "finish" {
+                    self.write_report();
+                }
             }
             Outcome::Undone(lines) => {
                 if let Some(d) = self.displays.get_mut(idx) {
                     d.undone.extend(lines);
                     d.error = None;
                 }
+                self.refresh_wrong();
             }
             Outcome::Loader(state) => {
                 for d in &mut self.displays {
@@ -931,6 +1384,37 @@ impl App {
                 s
             })
             .collect();
+        // Friendly names: the person's own, else the library's, else the system's; two alike get "2".
+        // The name is kept the first time a screen is seen (by its key, which includes the connection for monitors
+        // that share a serial), so two identical monitors keep their own names whatever order they are listed in.
+        let library_names: Vec<Option<String>> = self
+            .displays
+            .iter()
+            .map(|s| {
+                s.monitor
+                    .and_then(|m| self.monitors.get(m))
+                    .map(|m| m.name.clone())
+            })
+            .collect();
+        let shown = self.shot.is_none();
+        let discs: Vec<Display> = self.displays.iter().map(|s| s.d.clone()).collect();
+        let names = naming::assign_names(
+            &discs,
+            &library_names,
+            &mut self.user_names,
+            &self.naming,
+            shown,
+        );
+        for (s, n) in self.displays.iter_mut().zip(names) {
+            s.friendly = n;
+            // A screen the kit does not know starts with the panel type its colours suggest, if they say anything.
+            if s.monitor.is_none()
+                && s.tech.is_none()
+                && let Some(e) = &s.d.edid
+            {
+                s.tech = data::library().infer_tech(&e.primaries);
+            }
+        }
         self.ccss_warnings = self
             .displays
             .iter()
@@ -1006,11 +1490,18 @@ impl App {
                 continue;
             }
             let Some(a) = &d.before else { continue };
-            let known = self
-                .known
-                .iter()
-                .find(|k| d.d.name.to_lowercase().contains(&k.model.to_lowercase()));
-            let (s, why) = crate::matching::score(a, known);
+            let known = data::known_for(&self.known, self.monitor_of(i), &d.d.name)
+                .into_iter()
+                .find(|k| k.accuracy_score.is_some());
+            // Evenness: this visit's check, else the last one kept in the screen's history.
+            let evenness = d.even.summary.as_ref().map(|s| s.score).or_else(|| {
+                history::last(&d.history, "evenness")
+                    .and_then(|e| e.evenness.as_ref())
+                    .map(|s| s.score)
+            });
+            let Some(cfg) = &self.match_cfg else { continue };
+            let gamma = self.goal_for(i).gamma();
+            let (s, why) = matching::score(cfg, a, known, evenness, gamma);
             rows.push((i, s, why));
         }
         rows.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
@@ -1020,8 +1511,18 @@ impl App {
     // ---- bar ----------------------------------------------------------------------------------------------------
 
     fn long_job_running(&self) -> bool {
-        self.busy
-            .is_some_and(|j| !matches!(j, Job::Detect | Job::Instruments | Job::Setup | Job::Undo))
+        self.busy.is_some_and(|j| {
+            !matches!(
+                j,
+                Job::Detect
+                    | Job::Instruments
+                    | Job::Setup
+                    | Job::Undo
+                    | Job::SetupCheck
+                    | Job::Fix
+                    | Job::Lut
+            )
+        })
     }
 
     fn bar(&self) -> Bar {
@@ -1046,9 +1547,13 @@ impl App {
                         && self.argyll_error.is_none()
                         && !paths::translocated(),
                 ));
-                if self.latest_report().is_some() {
-                    b.secondary = Some((self.t("btn_open_past_report"), Act::OpenReport));
+                if !paths::translocated() {
+                    b.secondary = Some((self.t("btn_extras"), Act::OpenExtras));
                 }
+            }
+            "extras" => {
+                b.back = Some("btn_back");
+                b.primary = None;
             }
             "plug_in" => {
                 b.primary = Some((
@@ -1066,8 +1571,9 @@ impl App {
                 }
             }
             "ref_pick" => {
-                let ok = self.reference.kind.is_some()
-                    && (self.reference.idx.is_some() || self.reference.unconnected);
+                let ok = self.reference.saved.is_some()
+                    || (self.reference.kind.is_some()
+                        && (self.reference.idx.is_some() || self.reference.unconnected));
                 b.primary = Some((self.t("btn_continue"), Act::Next, ok));
             }
             "ref_measure" => {
@@ -1113,7 +1619,52 @@ impl App {
                 Some(Dimming::Passed | Dimming::Skipped) => {}
                 _ => b.primary = None,
             },
+            "meter_check" => {
+                if d.is_some_and(|d| d.meter.is_some()) {
+                    b.primary = Some((self.t("btn_continue"), Act::Next, !busy));
+                } else {
+                    b.primary = Some((self.t("btn_read_it"), Act::MeterRead, !busy));
+                    b.secondary = Some((self.t("btn_leave_out"), Act::MeterSkip));
+                }
+            }
+            "fine_tune" => match self.fine.as_ref().map(|f| (f.phase, f.viewers.is_empty())) {
+                Some((FinePhase::Nudging, true)) | None => {
+                    b.primary = Some((self.t("btn_looks_same"), Act::FineSame, !busy));
+                    b.secondary = Some((self.t("btn_leave_as_is"), Act::FineSkip));
+                }
+                Some((FinePhase::Nudging, false)) => {
+                    b.primary = Some((self.t("btn_apply_change"), Act::FineApply, !busy));
+                    b.secondary = Some((self.t("btn_leave_as_is"), Act::FineSkip));
+                }
+                Some((FinePhase::Applying | FinePhase::Measuring, _)) => b.primary = None,
+                Some((FinePhase::Done, _)) => {}
+            },
+            "evenness" => {
+                if d.is_some_and(|d| d.even.summary.is_some()) {
+                    b.primary = Some((self.t("btn_continue"), Act::Next, !busy));
+                } else {
+                    b.primary = Some((self.t("btn_it_is_there"), Act::EvenMeasure, !busy));
+                    if d.is_some_and(|d| d.even.readings.is_empty()) {
+                        b.secondary = Some((self.t("btn_skip_step"), Act::Next));
+                    }
+                }
+            }
             "ref_limits" => b.primary = Some((self.t("btn_match_possible"), Act::Next, !busy)),
+            "hdr" | "lut" => b.primary = Some((self.t("btn_done"), Act::Next, !busy)),
+            "tv_setup" => {
+                b.primary = Some((self.t("btn_continue"), Act::Next, self.tv.chosen.is_some()));
+                if self.tv.chosen.is_none() {
+                    b.hint = Some(self.t("tv_pick_hint"));
+                }
+            }
+            "tv_patterns" | "tv_meter" => {
+                b.primary = Some((self.t("btn_continue"), Act::Next, !busy))
+            }
+            "tv_control" => b.primary = Some((self.t("btn_continue"), Act::Next, !busy)),
+            "tv_done" => {
+                b.back = None;
+                b.primary = Some((self.t("btn_quit"), Act::Quit, true));
+            }
             "brightness" | "white" => {
                 b.primary = Some((self.t("btn_continue"), Act::Next, !busy));
             }
@@ -1160,6 +1711,7 @@ impl App {
         match a {
             Act::Next => self.next(),
             Act::Back => self.back(),
+            Act::OpenExtras => self.go(Pos::new("extras", None)),
             Act::Quit => self.ctx.send_viewport_cmd(egui::ViewportCommand::Close),
             Act::Stop => self.confirm_stop = true,
             Act::OpenReport => {
@@ -1188,20 +1740,23 @@ impl App {
                 self.quick_for = QuickFor::Reference;
                 let i = self.reference.idx.unwrap_or(0);
                 if self.reference.unconnected || self.displays.get(i).is_none() {
+                    let ccss = self
+                        .reference
+                        .kind
+                        .and_then(|k| self.kinds.get(k))
+                        .and_then(|k| data::ccss_for_tech(&k.tech, &self.panels));
                     let mut unit = Unit {
                         idx: 0,
                         display: Display::default(),
                         argyll_no: 1,
                         instrument: self.instruments.first().map_or(1, |x| x.0),
-                        ccss: self
-                            .reference
-                            .kind
-                            .and_then(|k| self.kinds.get(k))
-                            .and_then(|k| data::ccss_for_tech(&k.tech, &self.panels)),
+                        observer: self.observer_flag(ccss.as_deref()),
+                        ccss,
                         run_dir: self.session_dir.clone(),
                         allowed: None,
                         caps: None,
                         gains: GainRules::default(),
+                        ctx: jobs::Ctx::default(),
                     };
                     unit.idx = 0;
                     self.spawn(Request::Spot(unit));
@@ -1209,6 +1764,7 @@ impl App {
                     let mut unit = self.unit(i);
                     if let Some(k) = self.reference.kind.and_then(|k| self.kinds.get(k)) {
                         unit.ccss = data::ccss_for_tech(&k.tech, &self.panels).or(unit.ccss);
+                        unit.observer = self.observer_flag(unit.ccss.as_deref());
                     }
                     let pipe = self.pipe.clone();
                     self.spawn(Request::Quick(unit, pipe));
@@ -1242,18 +1798,67 @@ impl App {
                     d.profile = None;
                     d.cal = None;
                     d.after = None;
+                    d.validation = None;
+                    d.wants_evenness = false;
+                    d.wants_fine_tune = false;
                     d.installed = false;
+                    self.comfort.reset(i);
+                    self.output.reset(i);
                     d.error = None;
                     d.finished = false;
                     d.rounds += 1;
                     self.go(Pos::new("measure", Some(i)));
                 }
             }
+            Act::EvenMeasure => {
+                if let Some(i) = idx {
+                    self.even_measure(i);
+                }
+            }
+            Act::WantFineTune => {
+                if let Some(i) = idx {
+                    self.displays[i].wants_fine_tune = true;
+                    self.fine = None;
+                    self.go(Pos::new("fine_tune", Some(i)));
+                }
+            }
+            Act::WantEvenness => {
+                if let Some(i) = idx {
+                    let d = &mut self.displays[i];
+                    d.wants_evenness = true;
+                    d.even = EvenRun::default();
+                    self.go(Pos::new("evenness", Some(i)));
+                }
+            }
+            Act::MeterRead => {
+                if let Some(i) = idx {
+                    self.displays[i].error = None;
+                    let unit = self.unit(i);
+                    self.spawn(Request::Meter(unit));
+                }
+            }
+            Act::MeterSkip => {
+                if let Some(i) = idx {
+                    self.displays[i].meter_skipped = true;
+                    self.next();
+                }
+            }
+            Act::FineSame => self.fine_same(),
+            Act::FineApply => self.fine_apply(),
+            Act::FineSkip => {
+                if let Some(i) = idx {
+                    self.finish_fine("fine_skipped");
+                    self.displays[i].wants_fine_tune = false;
+                    self.next();
+                }
+            }
             Act::FinishScreen => {
                 if let Some(i) = idx {
                     self.displays[i].finished = true;
-                    if let Some(dir) = self.displays[i].run_dir.clone() {
-                        let _ = crate::undo::mark_finished(&dir);
+                    // The visit for this screen is closed: quitting from here on is not a crash.
+                    if let Some(dirs) = self.displays[i].dirs.clone() {
+                        let _ = crate::changes::ChangeLog::for_display(&dirs)
+                            .complete_session(&self.session_id);
                     }
                 }
                 self.next();
@@ -1309,11 +1914,19 @@ impl App {
         if let Some(p) = &self.report_path {
             return Some(p.clone());
         }
+        // The newest report of any screen: `Displays/<Name>/Reports/<date> <Target>.html` sorts by date.
         let mut best: Option<PathBuf> = None;
-        for e in std::fs::read_dir(paths::results_dir()).ok()?.flatten() {
-            let p = e.path().join("report.html");
-            if p.is_file() && best.as_ref().is_none_or(|b| &p > b) {
-                best = Some(p);
+        for e in std::fs::read_dir(paths::displays_dir()).ok()?.flatten() {
+            let Ok(rd) = std::fs::read_dir(e.path().join("Reports")) else {
+                continue;
+            };
+            for r in rd.flatten() {
+                let p = r.path();
+                if p.extension().is_some_and(|x| x == "html")
+                    && best.as_ref().is_none_or(|b| &p > b)
+                {
+                    best = Some(p);
+                }
             }
         }
         best
@@ -1342,13 +1955,16 @@ impl App {
         } else {
             skipped(r.night_off, "note_room_night");
         }
+        if let Some(lux) = self.comfort.room_lux {
+            room_notes.push(self.tf("note_room_lux", &[("lux", format!("{lux:.0}"))]));
+        }
         let displays: Vec<DisplayResult> = self
             .displays
             .iter()
             .enumerate()
             .filter(|(_, d)| d.ticked && d.setup_done)
             .map(|(i, d)| DisplayResult {
-                name: d.d.name.clone(),
+                name: d.friendly.clone(),
                 monitor_id: d.d.monitor_id(),
                 target: self.target_words(i),
                 before: d.before.clone(),
@@ -1359,10 +1975,20 @@ impl App {
                     .filter(|r| *r != i)
                     .map(|r| self.tf("matched_to_line", &[("name", self.name_of(r))])),
                 notes: d.notes.iter().chain(room_notes.iter()).cloned().collect(),
-                drift: None,
+                drift: d.drift.clone(),
                 goal_xy: (self.goal.as_deref() != Some("accurate")
                     && self.ref_connected() != Some(i))
                 .then(|| self.goal_for(i).white_xy),
+                validation: d.validation.clone(),
+                evenness: d.even.summary.clone(),
+                meter: d.meter.clone(),
+                observer: self
+                    .observers
+                    .get(&self.observer_id)
+                    .map(|o| o.label.clone()),
+                correction: Some(references::correction_label(&self.correction_name(i)))
+                    .filter(|c| !c.is_empty()),
+                gamut_chart: self.observers.default == self.observer_id,
             })
             .collect();
         let a = Assessment {
@@ -1377,44 +2003,97 @@ impl App {
             let _ = dir.save_assessment(&a);
             self.report_path = dir.write_report(&a).ok();
         }
+        // Every calibrated screen also keeps the visit's report in its own Reports folder:
+        // `<YYYY-MM-DD> <Target>.html` (" 2" when there already is one).
+        if let Some(src) = self.report_path.clone() {
+            let target = self.target().map(|t| t.title.clone()).unwrap_or_default();
+            for d in self.displays.iter().filter(|d| d.ticked) {
+                let Some(dirs) = &d.dirs else { continue };
+                let name = self
+                    .naming
+                    .report_file(chrono::Local::now().date_naive(), &target);
+                let stem = name.trim_end_matches(".html").to_string();
+                let dir = dirs.reports();
+                let file = self.naming.unique_file(&[&dir], &stem, "html");
+                if std::fs::create_dir_all(&dir).is_ok() {
+                    let _ = std::fs::copy(&src, dir.join(file));
+                }
+            }
+        }
     }
 
-    pub fn start_undo(&mut self, idx: usize, what: UndoWhat) {
-        let unit = self.unit(idx);
-        self.spawn(Request::Undo { unit, what });
-    }
-
-    pub fn do_recover(&mut self) {
+    /// Put back one start-up recovery item, after its sheet's confirm was held for `held_ms`. A screen that is not
+    /// connected is not touched: its item says so and stays for the next start.
+    pub(super) fn recover_item(&mut self, item: usize, held_ms: u32) {
         let displays = crate::display::list().unwrap_or_default();
         let argyll = crate::argyll::list_displays().unwrap_or_default();
         let monitors = &self.monitors;
-        let Some(items) = &mut self.recover else {
+        let Some(it) = self.recover.as_mut().and_then(|r| r.get_mut(item)) else {
             return;
         };
-        for it in items.iter_mut().filter(|i| i.result.is_none()) {
-            let backup = results::load_backup(&it.dir.join("backup.json")).ok();
-            let disp = backup
-                .as_ref()
-                .and_then(|b| crate::display::find_saved(&displays, &b.monitor_id, &b.instance));
-            let no = disp.and_then(|d| crate::argyll::match_display(&argyll, d));
-            // The monitor's own data file narrows which settings may be written back, as in a normal undo.
-            let allowed = disp
-                .and_then(|d| data::monitor_for(monitors, d))
-                .and_then(|m| m.ddc_allowed.clone());
-            // A run that finished and installed its profile only has the loader left to look at.
-            let what = if crate::undo::is_complete(&it.dir) {
-                UndoWhat::Loader
-            } else {
-                UndoWhat::Both
-            };
-            let r = jobs::undo_run(&it.dir, disp, no, what, allowed.as_deref())
-                .map_err(|e| format!("{e:#}"))
-                .and_then(jobs::UndoReport::into_result);
-            if r.is_ok() {
-                let _ = crate::undo::mark_finished(&it.dir);
-            }
-            it.result = Some(r);
+        if it.result.is_some() {
+            return;
         }
+        let (id, instance) = it
+            .pending
+            .device_key
+            .split_once('#')
+            .unwrap_or((it.pending.device_key.as_str(), ""));
+        // The same screen, never another one that only looks like it: more than one candidate on another
+        // connection is not a match.
+        let Some(disp) = crate::display::find_saved(&displays, id, instance) else {
+            it.result = Some(Err(self.texts.get("recover_not_connected")));
+            return;
+        };
+        let Some(no) = crate::argyll::match_display(&argyll, disp) else {
+            it.result = Some(Err(self.texts.get("recover_not_connected")));
+            return;
+        };
+        // The monitor's own data file narrows which settings may be written back, as in a normal undo.
+        let allowed = data::monitor_for(monitors, disp).and_then(|m| m.ddc_allowed.clone());
+        let unit = Unit {
+            idx: 0,
+            display: disp.clone(),
+            argyll_no: no,
+            instrument: 1,
+            ccss: None,
+            observer: None,
+            run_dir: std::path::PathBuf::new(),
+            allowed,
+            caps: None,
+            gains: GainRules::default(),
+            ctx: jobs::Ctx {
+                name: it.pending.device_name.clone(),
+                key: id.to_string(),
+                dirs: None,
+                session: "recovery".to_string(),
+                target: String::new(),
+                gate: jobs::Gate::default(),
+                tone_note: None,
+            },
+        };
+        let log = crate::changes::ChangeLog::open(&it.pending.log_path);
+        let scope = crate::undo::Scope::Rows(it.pending.ids.clone());
+        let mut r = if it.pending.ids.is_empty() {
+            Ok(Vec::new())
+        } else {
+            jobs::undo_log(&unit, log, &scope, held_ms)
+                .map_err(|e| format!("{e:#}"))
+                .and_then(jobs::UndoReport::into_result)
+        };
+        // A before/after look that was left showing "how it was" goes back to "how it is now".
+        if let Some(p) = it.pending.preview {
+            let log = crate::changes::ChangeLog::open(&it.pending.log_path);
+            match jobs::show_after(&unit, log, p) {
+                Ok(l) => {
+                    if let Ok(v) = &mut r {
+                        v.extend(l);
+                    }
+                }
+                Err(e) => r = Err(format!("{e:#}")),
+            }
+        }
+        it.result = Some(r);
     }
 }
 
@@ -1472,8 +2151,19 @@ impl FlowContext for App {
                 None => d.d.hdr.as_ref().is_some_and(|h| h.supported) && !d.d.built_in,
             },
             "has_white_control" => d.ddc.as_ref().is_some_and(DdcInfo::has_gains),
+            "wants_fine_tune" => d.wants_fine_tune,
+            "wants_evenness" => d.wants_evenness,
+            "wants_compare" => self.comfort.wants_compare.contains(&display),
+            "wants_apple" => self.comfort.wants_apple.contains(&display),
+            "wants_lut" => self.output.wants_lut.contains(&display),
+            "wants_hdr" => self.output.wants_hdr.contains(&display),
+            "meter_check_due" => self.meter_check_due(display),
             _ => true,
         }
+    }
+
+    fn batch(&self) -> bool {
+        self.is_batch()
     }
 }
 
@@ -1505,6 +2195,9 @@ impl eframe::App for App {
             });
         }
         self.poll(ctx);
+        if self.shot.is_some() && self.displays.first().is_some_and(|d| d.after.is_none()) {
+            self.done_shot_fill();
+        }
         self.shot_step(ctx);
 
         let p = theme::palette(ui.visuals().dark_mode);
@@ -1520,6 +2213,7 @@ impl eframe::App for App {
                         .auto_shrink([false, false])
                         .show(ui, |ui| self.recover_screen(ui));
                 });
+            self.changes_windows(ctx);
             return;
         }
         let (n, total) = self.step_count();
@@ -1533,24 +2227,36 @@ impl eframe::App for App {
             .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
                     let name = self.t(&format!("{}_step", self.pos.step));
-                    ui.label(
-                        RichText::new(self.tf(
+                    // The Extras screen is not a step of the path: no count.
+                    // On a phone the screen's name takes the room, and the title below says what the step is.
+                    let crowded = ui.available_width() < 520.0
+                        && self.pos.display.is_some()
+                        && self.displays.len() > 1;
+                    let text = if self.pos.step == "extras" {
+                        name
+                    } else if crowded {
+                        self.tf(
+                            "strip_step_short",
+                            &[("n", n.to_string()), ("total", total.to_string())],
+                        )
+                    } else {
+                        self.tf(
                             "strip_step",
                             &[
                                 ("n", n.to_string()),
                                 ("total", total.to_string()),
                                 ("name", name),
                             ],
-                        ))
-                        .size(16.0),
-                    );
+                        )
+                    };
+                    ui.label(RichText::new(text).size(16.0));
                     if let Some(i) = self.pos.display
                         && self.displays.len() > 1
                         && let Some(d) = self.displays.get(i)
                     {
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             ui.label(
-                                RichText::new(format!("{}  ({})", d.d.name, i + 1))
+                                RichText::new(format!("{}  ({})", d.friendly, i + 1))
                                     .size(16.0)
                                     .color(p.text2),
                             );
@@ -1562,12 +2268,19 @@ impl eframe::App for App {
             .exact_size(6.0)
             .frame(egui::Frame::new().fill(p.page))
             .show(ui, |ui| {
-                theme::progress_bar(ui, "step_progress", n as f32 / total.max(1) as f32);
+                let f = if self.pos.step == "extras" {
+                    0.0
+                } else {
+                    n as f32 / total.max(1) as f32
+                };
+                theme::progress_bar(ui, "step_progress", f);
             });
         let bar = self.bar();
         let mut action: Option<Act> = None;
+        // On a phone, Back would be crowded out by two buttons: it goes on a row of its own under them.
+        let stacked = ui.available_width() < 520.0 && bar.secondary.is_some() && bar.back.is_some();
         egui::Panel::bottom("actions")
-            .exact_size(72.0)
+            .exact_size(if stacked { 120.0 } else { 72.0 })
             .frame(
                 egui::Frame::new()
                     .fill(p.page)
@@ -1576,6 +2289,35 @@ impl eframe::App for App {
             .show(ui, |ui| {
                 theme::hairline(ui);
                 ui.add_space(4.0);
+                if stacked {
+                    ui.horizontal(|ui| {
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            if let Some((label, act, on)) = &bar.primary
+                                && primary_button(ui, label, *on).clicked()
+                            {
+                                action = Some(*act);
+                            }
+                            if let Some((label, act)) = &bar.secondary
+                                && secondary_button(ui, label, true).clicked()
+                            {
+                                action = Some(*act);
+                            }
+                            if let Some(h) = &bar.hint {
+                                theme::meta(ui, h);
+                            }
+                        });
+                    });
+                    if let Some(k) = bar.back
+                        && text_button(ui, &self.t(k)).clicked()
+                    {
+                        action = Some(if k == "btn_stop" {
+                            Act::Stop
+                        } else {
+                            Act::Back
+                        });
+                    }
+                    return;
+                }
                 ui.horizontal(|ui| {
                     if let Some(k) = bar.back
                         && text_button(ui, &self.t(k)).clicked()
@@ -1646,7 +2388,13 @@ impl eframe::App for App {
                     });
                 });
         }
+        // A card or sheet in front takes the key presses: Enter must not press a button behind it.
+        let modal = self.changes_ui_open();
+        self.changes_windows(ctx);
         ctx.input(|i| {
+            if modal {
+                return;
+            }
             if i.key_pressed(egui::Key::Enter)
                 && let Some((_, act, true)) = &bar.primary
             {
@@ -1769,11 +2517,25 @@ impl App {
                 .with_inner_size(vec2(w, h));
             let kind = o.kind;
             let num = o.idx + 1;
+            let scene = self.comfort.compare.clone();
+            let wedge_codes = self
+                .signal
+                .cfg
+                .as_ref()
+                .map(|c| c.wedge.codes.clone())
+                .unwrap_or_default();
+            let chroma = self
+                .tv
+                .pat
+                .as_ref()
+                .map(|p| (p.chroma.fg, p.chroma.bg, p.chroma.stripe_px));
             ctx.show_viewport_immediate(id, builder, move |ui, _| {
-                let fill = if kind == OverlayKind::White {
-                    egui::Color32::WHITE
-                } else {
-                    egui::Color32::from_gray(0x20)
+                let fill = match kind {
+                    OverlayKind::White => egui::Color32::WHITE,
+                    OverlayKind::Chroma => egui::Color32::BLACK,
+                    // A neutral dark surround for judging the patches, as dark as the colorimeter's own.
+                    OverlayKind::Patches(..) => egui::Color32::from_gray(0x10),
+                    _ => egui::Color32::from_gray(0x20),
                 };
                 egui::CentralPanel::default()
                     .frame(egui::Frame::new().fill(fill))
@@ -1797,6 +2559,48 @@ impl App {
                                 );
                             }
                             OverlayKind::White => {}
+                            OverlayKind::Chroma => {
+                                if let Some((fg, bg, px)) = chroma {
+                                    tvmode::paint_chroma(ui.painter(), r, s, fg, bg, px);
+                                }
+                            }
+                            OverlayKind::Wedge => {
+                                extras_screen::paint_wedge(ui.painter(), r, &wedge_codes);
+                            }
+                            OverlayKind::Scene => {
+                                if let Some(c) = &scene {
+                                    comfort::paint_scene(ui.painter(), r, c);
+                                }
+                            }
+                            OverlayKind::Spot(ho, vo) => {
+                                // The patch is drawn at (ho, vo) of the room left beside it; the ring is about its size.
+                                let (ho, vo) = (f32::from(ho) / 1000.0, f32::from(vo) / 1000.0);
+                                let side = r.width().min(r.height()) * 0.08;
+                                let c = pos2(
+                                    r.left() + side + ho * (r.width() - 2.0 * side),
+                                    r.top() + side + vo * (r.height() - 2.0 * side),
+                                );
+                                ui.painter().circle_stroke(
+                                    c,
+                                    side,
+                                    egui::Stroke::new(2.0, egui::Color32::from_gray(0xe0)),
+                                );
+                            }
+                            OverlayKind::Patches(white, grey) => {
+                                // Two big patches side by side, white on the left and grey on the right.
+                                let h = r.height() * 0.5;
+                                let w = r.width() * 0.4;
+                                let top = r.center().y - h / 2.0;
+                                for (x, c) in
+                                    [(r.center().x - w - 4.0, white), (r.center().x + 4.0, grey)]
+                                {
+                                    ui.painter().rect_filled(
+                                        egui::Rect::from_min_size(pos2(x, top), vec2(w, h)),
+                                        0.0,
+                                        egui::Color32::from_rgb(c[0], c[1], c[2]),
+                                    );
+                                }
+                            }
                         }
                     });
             });

@@ -1,0 +1,22 @@
+brand = "Dell"
+model = "Dell S3225QC"
+aliases = ["S3225QC", "Dell 32 Plus 4K QD-OLED Monitor"]
+# edid: PnP "DEL"; product code not found
+panel = "samsung-qdoled-gen3-32-4k-240"   # was samsung-qdoled-gen3-32-4k
+size_in = 31.6
+resolution = "3840x2160"
+max_hz = 120
+year = 2025
+srgb_mode = "Not found in sources read; check the OSD preset list on hardware."
+modes_locking_colour = []
+measure_off = [
+  { feature = "HDR", osd_path = "Windows HDR off" },
+  { feature = "OLED care functions (Dell lists fan on its OLED monitors)", osd_path = "OSD (path not verified)" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Cheaper Dell 32-inch 4K QD-OLED (USB-C 65-90 W, HDMI 2.1) using the same Gen 3 32-inch Samsung panel as the AW3225QF per displayspecifications (QD-OLED, 3rd gen). Refresh rate 120 Hz in the table shown is not confirmed; displayspecifications row did not list it, treat max_hz as unverified."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/fe4035c266",
+  "https://www.dell.com/support/kbdoc/en-us/000198740/alienware-aw3423dw-monitor-fan-noise",
+]

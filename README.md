@@ -15,8 +15,11 @@ cargo run --release -- prepare-stick --dest E:\        # colour tools, data, ins
 ```
 
 `prepare-stick` downloads the pinned ArgyllCMS builds (`data/tools.toml`: version, URL, SHA-256), refuses a file whose
-SHA-256 does not match, and unpacks `tools/win`, `tools/mac-arm64` and `tools/mac-x64`. It copies `data/`,
-`stick/README.txt`, `stick/OPEN-ON-MAC.txt`, makes an empty `results/` and copies `monitor-calibrator.exe`.
+SHA-256 does not match, and unpacks `tools/win`, `tools/mac-arm64` and `tools/mac-x64`. It also fetches the pinned
+Windows ffmpeg (for the signal check and the television video) into `tools/win`, with its licence and notice; on a Mac
+the program uses Homebrew's ffmpeg (`brew install ffmpeg`). It copies `data/`, `stick/README.txt`,
+`stick/OPEN-ON-MAC.txt`, writes the signal check's grey steps into `Signal check/`, makes an empty `Displays/` and copies
+`monitor-calibrator.exe`.
 Downloaded archives are kept in the project's `tools/downloads`, not on the stick, so the next stick needs no download.
 `--only win` (or `mac-arm64`, `mac-x64`) limits it to one platform.
 
@@ -38,15 +41,23 @@ The finished stick:
 
 ```
 monitor-calibrator.exe     Monitor Calibrator.app     README.txt     OPEN-ON-MAC.txt
-data/    tools/win  tools/mac-arm64  tools/mac-x64     results/
+data/    tools/win  tools/mac-arm64  tools/mac-x64     Displays/     Signal check/
 ```
 
 ## Use it at someone's house
 
 1. Plug the colorimeter into the computer, then open the program (Windows: double-click the `.exe`; Mac: see below).
-2. Follow the steps. Choose what to do for each screen: calibrate to a target, use one screen as the trusted
-   reference, or match the others to the best-looking screen.
-3. The last screen has the report (`results/<monitor>/<date>/report.html`, readable on a phone) and an Undo.
+2. Press **Calibrate** and follow the steps. Choose what to do for each screen: calibrate to a target, use one screen as
+   the trusted reference, or match the others to the best-looking screen. The first choice is already made for you.
+3. The last screen has the report (`Displays/<Name>/Reports/<date> <Target>.html`, readable on a phone) and an Undo.
+
+The other button on the first screen is **Extras**: check that each screen's calibration is still on, switch a screen
+between day and night, check what a console or streamer sends through a USB capture device, set up a television, and
+how colours are measured. A finished screen also offers fine-tune by eye, evenness, saving it as a reference, before and
+after, Apple's Fine-Tune numbers, HDR and a 3D LUT. Pictures of every screen are in [`docs/screens/`](docs/screens)
+(desktop, and `-phone` for a 360 px wide window); the design is in `docs/ui-flow.md`.
+
+![The first screen](docs/screens/welcome.png) ![The Extras screen](docs/screens/extras.png)
 
 No administrator or password is asked for. Windows: the profile is installed for the current user only
 (`dispwin -S u -I`). A step that needs an administrator (pausing the display calibration loader) shows a button with the

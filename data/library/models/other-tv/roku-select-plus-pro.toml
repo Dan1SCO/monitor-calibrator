@@ -1,0 +1,50 @@
+# Roku-branded TVs (Roku Select, Plus, Pro Series; 2023-2026). Roku TV OS menus are shared with TCL Roku TVs.
+brand = "Roku"
+model = "Roku TV Select / Plus / Pro Series"
+aliases = ["Roku Select Series", "Roku Plus Series", "Roku Pro Series", "55R8C5", "65R8C5", "75R8C5"]
+# EDID not found.
+panel = "roku-tv-qled-fald-va"
+size_in = [50, 55, 65, 75, 85]
+resolution = "3840x2160"
+max_hz = 60
+year = 2023
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Local dimming", osd_path = "Press Star > Advanced picture settings > Local dimming (or local contrast): Off, Low, Medium, High, on Plus and Pro only; turning it on disables Dynamic contrast (https://support.roku.com/article/improve-contrast-with-local-dimming). Pro Series: Off makes measurements accurate (https://www.digitaltrends.com/home-theater/roku-pro-series-tv-review/)" },
+  { feature = "TV brightness (Auto, Darker ... Brighter)", osd_path = "Roku's own brightness shortcut: Auto adjusts to room light; fix it before measuring (https://www.digitaltrends.com/home-theater/roku-plus-series-tv-review/)" },
+  { feature = "Micro Contrast, motion options", osd_path = "TechRadar kept Micro Contrast High on the Plus (https://www.techradar.com/reviews/roku-plus-series-review); there are also motion and HDR controls per the Pro 2025 review" },
+]
+ddc = "No Calman or DDC found for Roku TV: UNVERIFIED."
+factory_calibrated = false
+notes = "Plus 65in: Movie mode warm still blue-heavy at peak white, DeltaE 3-4 (TechRadar); 2-point white balance is available and was easy to calibrate (Digital Trends). Pro (2024): Movie SDR and Dark HDR modes are most accurate but read overbright, with peak 750 nits at Brighter and 300 nits at Normal in SDR (Digital Trends). Pro (2025): Filmmaker Mode and Standard, color DeltaE 2.6 (TechRadar). Roku TV main Settings > TV picture settings, and per input via the Star key (Roku TV User Guide v15, https://image.roku.com/c3VwcG9ydC1B/RokuTVUserGuide-15-0-US.pdf)."
+unverified = ["max_hz (60 assumed; Pro not read)", "size_in (Select 50-85, Plus and Pro 55-75 per thedroidguy)", "EDID", "white balance path on Select and Plus", "range option", "whether Select has Filmmaker Mode", "11-point or 20-point on Pro"]
+sources = [
+  "https://support.roku.com/article/improve-contrast-with-local-dimming",
+  "https://www.digitaltrends.com/home-theater/roku-pro-series-tv-review/",
+  "https://www.digitaltrends.com/home-theater/roku-plus-series-tv-review/",
+  "https://www.techradar.com/televisions/roku-pro-series-2025-review",
+  "https://www.techradar.com/reviews/roku-plus-series-review",
+  "https://image.roku.com/c3VwcG9ydC1B/RokuTVUserGuide-15-0-US.pdf",
+  "https://thedroidguy.com/which-roku-tv-select-plus-pro-1302902",
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > TV picture settings, or the Star key on an input > Picture settings (https://image.roku.com/c3VwcG9ydC1B/RokuTVUserGuide-15-0-US.pdf)"
+
+[tv.picture_mode]
+best = "Movie (SDR) and Dark (HDR) on the 2023-2024 sets (Digital Trends); Filmmaker Mode on the 2025 Pro (TechRadar)"
+avoid = ["Standard", "Vivid", "Sports"]
+tip = "Each HDMI input and streaming keeps its own settings (Roku TV User Guide v15)."
+
+[tv.white_balance]
+layout = "2-point white balance exists on the Plus Series (Digital Trends); path UNVERIFIED"
+warning = "Pro Series needs local dimming Off to make grayscale accuracy meaningful"
+
+[tv.hdmi_pc]
+label = "Roku's own guidance for a computer is Game mode on for that input: Star > Picture settings > Customize picture > Game mode > On (Roku support, as summarised at https://bitcritiq.com/use-a-tv-as-a-pc-monitor/, secondary source). TCL Roku TVs: name the HDMI input 'computer' under Settings > TV Inputs and set HDMI mode to 2.0 (TCL support answer, https://www.bestbuy.com/site/questions/tcl-55-class-5-series-led-4k-uhd-smart-roku-tv/6358918, a 2019-era Roku TV, so UNVERIFIED for 2023+)."
+game_mode = "Game mode: Certain models. HDMI and AV inputs only; the TV does less image processing (Roku TV User Guide v15)"
+
+[tv.range]
+control = "UNVERIFIED"

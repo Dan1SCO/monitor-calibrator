@@ -1,0 +1,15 @@
+maker = "unconfirmed (not found in sources read)"
+part_numbers = []
+tech = "IPS"
+backlight = "WLED, likely KSF/PFS phosphor (DisplayCAL forum opinion, unconfirmed)"
+gamut = "~P3 (95% DCI-P3, 100% sRGB)"
+native_contrast = "1000:1"
+ccss_notes = "Argyll/DisplayCAL generic: PFS_Phosphor (WLED PFS). Community i1Pro2-measured file reportedly matches the built-in PFS Phosphor curve."
+traps = ["Panel part number not found: confirm with panelook or an EDID dump before relying on this entry."]
+used_in = ["Dell Alienware AW2723DF"]
+sources = ["https://hub.displaycal.net/forums/topic/alienware-aw2723df-which-correction-to-use/", "https://www.dell.com/en-us/shop/alienware-27-gaming-monitor-aw2723df/apd/210-bfek/computer-monitors"]
+ccss = "RG_Phosphor. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Dell, DELL AW2723DF Standard (i1 Pro 2)'."
+ccss_family = "RG_Phosphor"
+ccss_files = ["ccss/dell-aw2723df.ccss"]
+ccss_sources = ["dell-aw2723df: https://colorimetercorrections.displaycal.net/hash/d8c65f0d6d2998e759496e3240c323f8/Dell%2C%20DELL%20AW2723DF%20Standard%20%28i1%20Pro%202%29.ccss"]
+models = ["dell/aw2723df"]

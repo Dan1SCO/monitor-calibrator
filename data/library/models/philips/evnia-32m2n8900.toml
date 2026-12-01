@@ -1,0 +1,21 @@
+brand = "Philips"
+model = "Evnia 32M2N8900"
+aliases = ["32M2N8900/00", "Evnia 8000 32M2N8900"]
+panel = "samsung-qdoled-gen3-32-4k-240"
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 240
+year = 2024
+srgb_mode = "sRGB mode exists (same SmartImage structure as 27M2N8500); details unverified for this model."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "OLED care", osd_path = "OSD (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Trusted Reviews measured SDR peak 217.7 nits, white 5800K out of box (too warm), 100% sRGB / 98% DCI-P3."
+sources = [
+  "https://www.trustedreviews.com/reviews/philips-evnia-32m2n8900",
+  "https://www.oled-info.com/philips-evnia-27m2n8500-32m2n8900",
+]

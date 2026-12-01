@@ -1,0 +1,19 @@
+# Samsung Odyssey G4 (G40B), 27" FHD IPS 240 Hz flat (2022)
+brand = "Samsung"
+model = "Odyssey G4 G40B"
+aliases = ["S27BG40", "LS27BG400", "S27BG400", "G27BG40", "S25BG40 (25 inch G40B)"]
+panel = "LGD-LM270WF9-SSA1"
+size_in = 27
+resolution = "1920x1080"
+max_hz = 240
+year = 2022
+srgb_mode = "99 percent sRGB native; no emulation mode confirmed."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Eye Saver Mode", osd_path = "off" },
+  { feature = "HDR10", osd_path = "off" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Panel LM270WF9-SSA1 confirmed by displayspecifications for the 27 inch; the 24 inch G4 uses LM245WF9-SSD1 per a forum list (the 25 inch G40B panel is not verified). 8-bit, 400 nit."
+sources = ["https://www.displayspecifications.com/en/comparison/f94d359dbe", "https://technopat.net/sosyal/konu/monitor-panel-arsiv-listesi.3972721/"]

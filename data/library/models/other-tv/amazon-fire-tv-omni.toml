@@ -1,0 +1,54 @@
+# Amazon Fire TV Omni QLED (2022-2025) and Omni Mini-LED (2024-2025); the 4-Series and Omni 43in have no local dimming
+brand = "Amazon"
+model = "Fire TV Omni QLED / Omni Mini-LED"
+aliases = ["QL65F601A", "QL65F602U", "ML65F700", "Omni QLED", "Omni Mini-LED", "Fire TV Omni Series"]
+# EDID not found.
+panel = "amazon-tv-omni-fald"
+size_in = [43, 50, 55, 65, 75, 85]
+resolution = "3840x2160"
+max_hz = 60
+year = 2023
+srgb_mode = "none"
+modes_locking_colour = ["Filmmaker (What Hi-Fi: Filmmaker disables many manual controls on the Mini-LED and QLED). TechRadar nevertheless used the TV's calibration tools in Filmmaker SDR on the Mini-LED. Conflict: UNVERIFIED which firmware allowed it"]
+measure_off = [
+  { feature = "Dynamic Contrast, Local Contrast Enhancement", osd_path = "Display and Sounds > Picture Settings > (input) > Brightness Settings, Off (Fire TV Omni manual, https://m.media-amazon.com/images/I/B1FvRCB0kmL.pdf)" },
+  { feature = "Ambient Experience, Dolby Vision IQ", osd_path = "Ambient Experience page in the same manual; DV IQ adjusts for room light" },
+  { feature = "Local dimming level", osd_path = "Low, Medium, High: Digital Trends and What Hi-Fi set High; TechRadar Medium gave the best contrast; menu path UNVERIFIED" },
+  { feature = "Motion setting", osd_path = "What Hi-Fi: motion handling reduced to 1; Natural Cinema cannot be changed in Dolby Vision Filmmaker (TechRadar)" },
+]
+ddc = "No Calman or DDC found for Fire TV: UNVERIFIED."
+factory_calibrated = false
+notes = "Menu: Settings (gear) > Display and Sounds > Picture Settings > input, or hold Home for Quick Settings > Picture. Picture modes: Standard, Dolby Vision IQ, Movie Bright, Movie Dark, Vivid, Sport, Natural, Game, PC, Custom, plus Filmmaker (Omni Mini-LED) (manual). Picture settings are stored per input and per signal type (SDR, HDR10, DV). Color Temperature: Cool, Standard, Warm, Warm 1, Warm 2; Warm and Warm 2 match the TV standard, Warm 1 slightly blue (manual). Color Space: Auto or Native. Calibration controls: White Balance, 2-Point Calibration, 11-Point Calibration, Color Grading (manual). Gamma slider 0 is accurate for most rooms. Omni QLED Movie Dark gave DeltaE 1.99 colour and 4.3 grayscale (TechRadar). Omni Mini-LED Filmmaker 2.9 colour and 4.8 grayscale, 1.7 and 2.5 after in-TV calibration (TechRadar)."
+unverified = ["max_hz (60 is the Omni QLED only)", "size_in", "EDID","range option", "whether the 11-point and 2-point controls are open in Filmmaker"]
+sources = [
+  "https://m.media-amazon.com/images/I/B1FvRCB0kmL.pdf",
+  "https://www.techradar.com/televisions/amazon-fire-tv-omni-mini-led-tv-review",
+  "https://www.digitaltrends.com/home-theater/amazon-fire-tv-omni-mini-led-review/",
+  "https://www.whathifi.com/tv-home-cinema/televisions/amazon-fire-tv-omni-mini-led-ml65f700",
+  "https://www.whathifi.com/tv-home-cinema/televisions/amazon-fire-tv-omni-qled-ql65f602u",
+  "https://www.techradar.com/televisions/amazon-fire-tv-omni-qled-review",
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > Display and Sounds > Picture Settings > input (https://m.media-amazon.com/images/I/B1FvRCB0kmL.pdf)"
+
+[tv.picture_mode]
+best = "Movie Dark (Omni QLED, TechRadar) or Filmmaker (Omni Mini-LED, Digital Trends and TechRadar); Movie Bright where Filmmaker locks controls (What Hi-Fi)"
+avoid = ["Standard", "Vivid", "Sport", "Natural"]
+tip = "Settings follow input and signal type: measure SDR, HDR10 and Dolby Vision separately."
+
+[tv.white_balance]
+layout = "Color Settings > White Balance: 2-Point Calibration (bias and gain), 11-Point Calibration, Color Grading (color, brightness, saturation, tint) (manual)"
+warning = "Manual says best used by trained technicians with test equipment"
+colour_management = "Color Space Auto or Native; Color Grading per colour"
+
+[tv.gamma]
+options = ["slider, 0 is accurate for most rooms"]
+note = "Brightness Settings > Gamma: higher for dark rooms (manual)"
+
+[tv.hdmi_pc]
+label = "Picture Mode PC (HDMI inputs): ideal when the Fire TV is a PC monitor, Game mode disables enhancements and enables VRR (60 Hz) and ALLM (manual). 4:4:4 not stated: UNVERIFIED. HDMI Input Mode: Mode 1 (1.4), Mode 2 (2.0), Auto, Reset."
+
+[tv.range]
+control = "UNVERIFIED"

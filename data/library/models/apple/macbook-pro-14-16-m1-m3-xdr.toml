@@ -1,0 +1,37 @@
+# MacBook Pro 14 / 16 with Liquid Retina XDR, M1 Pro/Max (2021), M2 (2023), M3 (2023) generations. KSF mini-LED.
+brand = "Apple"
+model = "MacBook Pro 14/16 Liquid Retina XDR (2021-2023, KSF mini-LED)"
+aliases = ["MacBook Pro 14-inch (2021, 2023)", "MacBook Pro 16-inch (2021, 2023)", "MacBookPro18,3", "MacBook Pro M1 Pro/Max", "MacBook Pro M2 Pro/Max", "MacBook Pro M3 / M3 Pro / M3 Max"]
+# 14-inch 2021 product code from a posted EDID dump: Model 41039 = 0xA04F, 3024x1964 120 Hz, name 'Apple Display'. Other 14/16 sizes have other codes not found.
+edid = [{ pnp = "APP", product = "0xA04F" }]
+panel = "apple-liquid-retina-xdr-ksf-mini-led"
+size_in = 14.2   # 16.2 for the 16-inch
+resolution = "3024x1964 (14) / 3456x2234 (16)"
+max_hz = 120
+year = 2021
+srgb_mode = "Reference preset 'Internet and Web (sRGB)' (80 nits locked); Apple Display (P3-500 nits) default also renders sRGB content under color management"
+modes_locking_colour = [
+  "Apple XDR Display (P3-1600 nits) and Apple Display (P3-500 nits): free brightness, True Tone allowed",
+  "HDR Video (P3-ST 2084), HDTV Video (BT.709-BT.1886), NTSC/PAL Video, Digital Cinema (P3-DCI, P3-D65), Design and Print (P3-D50), Photography (P3-D65), Internet and Web (sRGB): brightness locked to the standard's level (sRGB 80, BT.709 100, DCI 48)",
+]
+measure_off = [
+  { feature = "True Tone", osd_path = "macOS System Settings > Displays > True Tone off" },
+  { feature = "Night Shift", osd_path = "macOS System Settings > Displays > Night Shift off" },
+  { feature = "Automatic brightness", osd_path = "macOS System Settings > Displays > Advanced > Automatically adjust brightness off" },
+  { feature = "ProMotion adaptive refresh", osd_path = "System Settings > Displays > Refresh Rate: choose 60 Hz fixed for repeatable patterns (adaptive can change gamma/brightness behaviour; unverified, precaution)" },
+  { feature = "Low Power Mode / battery dimming", osd_path = "Run on mains power, System Settings > Battery > Low Power Mode never. Battery lowers peak brightness (notebookcheck: 494 vs 489 nits difference is small but keep consistent)" },
+  { feature = "Local dimming blooming", osd_path = "No switch. Use small centred windows on dark background for peak, 100 percent window for sustained; 10 percent window measure ~1300 nit (Expert Reviews)" },
+]
+ddc = "Internal panel, no DDC/CI. Brightness through macOS. Fine-Tune Calibration (white point and luminance) works inside locked reference presets with a measured xyY, usable with an i1 Display Pro plus the matching CCSS, per DPReview/Photography Life notes. On Apple silicon the display has no EDID; ProductID/Vendor come from ioreg AppleCLCD2 (vendor 0x0610)."
+factory_calibrated = true
+notes = "TechSpot: very good out of the box, default Apple Display mode accurate enough, sRGB reference mode as good as a full calibration, BT.709 excellent. Expert Reviews M1 Max 14: default avg dE 2.1, Internet and Web mode 0.5 avg. Notebookcheck MBP 14: dE ColorChecker 0.8, greyscale 1.1, 99.3 percent P3, black 0.01. Greg Benz (CR-250) M1 MBP at 5 years: factory 2.8 avg / 4.9 max (15 percent dimmer at peak, 835 vs 1000 nits), 0.4 after fine tune at 1000 nit. CCSS: KSF/PFS-phosphor-style mini-LED sample set; M1/M3 14/16 samples exist in DisplayCAL DB (kolerby series for ColorMunki Photo, plus 'MacBook Pro 14 inch M1 2021 - Mini Led')."
+ccss_hint = "DisplayCAL DB: display 'Apple MacBook Pro 14 inch M1' -> CCSS 'MacBook Pro 14 inch M1 2021 - Mini Led' (3.3nm 380-730nm, 2025-08-11) instrument 'i1 DisplayPro, ColorMunki Display, Spyder4'; display 'Apple Built-in Retina Display' -> 'CCSS MacBook Pro M1 14-2021 (ColorMunki Photo) kolerby', 'CCSS MacBook Pro M3 14-2023 (ColorMunki Photo) kolerby', 'CCSS MacBook Pro 2021 (2021-12-12)'. Fallback generic: DisplayCAL 'LCD PFS Phosphor WLED IPS, 99% P3 (MacBook Pro Retina 2016)'"
+sources = [
+  "https://www.techspot.com/review/2365-apple-macbook-pro-xdr-display/",
+  "https://www.expertreviews.co.uk/technology/laptops/apple-macbook-pro-14in-review-2021",
+  "https://www.notebookcheck.net/The-new-MacBook-Pro-14-only-manages-500-nits-with-SDR-contents.575327.0.html",
+  "https://gregbenzphotography.com/hdr-photos/apple-xdr-monitor-calibration-accuracy/",
+  "https://www.dpreview.com/news/8597049512/review-apple-studio-display-2022-an-excellent-monitor-at-a-steep-price/",
+  "https://forums.macrumors.com/threads/is-there-a-way-to-know-which-manufacturer-made-your-mbp-display.2324412/",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=APP&type=*",
+]

@@ -1,0 +1,15 @@
+# 26.5 inch QHD 500 Hz QD-OLED from 2025 (MSI MPG 271QR X50, MAG 271QPX, Samsung G60SF). The MSI X50 spectrum is close to the 360 Hz panel: the generic QD-OLED family is a safe fallback.
+maker = "Samsung Display"
+part_numbers = ["TPO265QH1 (module code the MSI MPG 271QR X50's own firmware reports; TechPowerUp calls this panel Samsung Display Gen 3, so whether it is the Gen 3 or Gen 4 panel is not settled)"]
+tech = "QD-OLED"
+backlight = "OLED"
+gamut = "~P3 (about 99% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "QD-OLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Microstep MAG 272Q X50 WG (i1 Pro 2)' (this panel: MPG 271QR X50, wide-gamut mode), 'MSI 271QPX E2 (i1 Pro 2, CIE 1931 2°)'."
+ccss_family = "QD-OLED"
+ccss_files = ["ccss/msi-mag-272q-x50-wg.ccss", "ccss/msi-mag-271qpx-e2.ccss"]
+ccss_sources = ["msi-mag-272q-x50-wg: https://colorimetercorrections.displaycal.net/hash/82a4bac0a12223bcb02cac13d9ba13c3/Microstep%20MAG%20272Q%20X50%20WG%20%28i1%20Pro%202%29.ccss", "msi-mag-271qpx-e2: https://colorimetercorrections.displaycal.net/hash/964b868e6cba29c8ce34ad08a61d2e75/MSI%20271QPX%20E2%20%28i1%20Pro%202%2C%20CIE%201931%202%C2%B0%29.ccss"]
+traps = ["ABL: use fixed small patches", "500 Hz modes may force VRR/overdrive settings that change nothing for colour but check the sRGB preset locks RGB gains", "OLED care and AI light/care sensors (MSI) off while measuring"]
+used_in = ["MSI MPG 271QR QD-OLED X50", "Samsung Odyssey OLED G6 G60SF"]
+models = ["msi/mpg-271qr-x50", "samsung/odyssey-oled-g6-g60sf"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

@@ -1,0 +1,22 @@
+brand = "Lenovo"
+model = "Legion Y27qf-30"
+aliases = ["67A7GAC3", "67A7GAC3AU", "F23270QY0", "Y27qf-30 240Hz"]
+panel = "BOE-ME270QHM-NF1"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 250   # 240 native, 250 overclock
+year = 2023
+srgb_mode = "unverified. Lenovo PSREF: 99% sRGB, 95% DCI-P3, factory average dE under 2 (displayspecifications shows 125% sRGB volume, i.e. native is wide gamut), so an sRGB clamp must exist or native is oversaturated; look in Color > Display Mode"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "Eyesafe / low blue light", osd_path = "off" },
+  { feature = "HDR / dynamic contrast", osd_path = "HDR off in Windows" },
+  { feature = "Overdrive overclock 250Hz", osd_path = "Gaming > Overclock Off for baseline" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = true
+sources = [
+  "https://psref.lenovo.com/Detail/Legion_Y27qf_30_Monitor?M=67A7GAC3AU",
+  "https://download.lenovo.com/consumer/monitor/y27qf_30_f23270qy0_english_cvaa.pdf",
+  "https://www.displayspecifications.com/en/comparison/e7b2280005",
+]

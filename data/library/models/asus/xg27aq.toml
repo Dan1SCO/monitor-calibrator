@@ -1,0 +1,26 @@
+brand = "ASUS"
+model = "ROG Strix XG27AQ"
+aliases = ["XG27AQ", "XG27AQ-Q", "ROG Strix XG279Q (same AUO panel family, 144Hz)"]
+# edid: not found
+panel = "AUO-M270DAN06.8"
+# panel hint: AUO 27" QHD AHVA IPS, WLED, 8-bit. ccss family: WLED (wide-gamut ~95% P3 per spec; check generic WLED vs PFS).
+size_in = 27
+resolution = "2560x1440"
+max_hz = 170
+year = 2020
+srgb_mode = "GameVisual > sRGB Mode (per XG27AQM manual: locks Color Temp, Brightness, Contrast, ASCR, Saturation, Gamma). Forum reports sRGB mode locks brightness at a high level."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "ASCR (dynamic contrast)", osd_path = "OSD Image > ASCR - off" },
+  { feature = "Shadow Boost", osd_path = "OSD Image > Shadow Boost - off" },
+  { feature = "ELMB / blur reduction", osd_path = "off" },
+  { feature = "HDR", osd_path = "off" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "displayspecifications lists panel as M270DAN08.A / M270DAN06.8 (two sources disagree); donanimarsivi list says M270DAN06.8."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/946c360c43",
+  "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/",
+  "https://forum.pcmonitors.info/topic/making-sense-of-the-current-27-1440p-144hz-ips-segment/",
+]

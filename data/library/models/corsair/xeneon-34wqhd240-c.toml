@@ -1,0 +1,22 @@
+brand = "Corsair"
+model = "XENEON 34WQHD240-C"
+aliases = ["Xeneon 34WQHD240-C QD-OLED"]
+panel = "samsung-qdoled-gen2-34-uwqhd-240"   # Samsung Display 34in 3440x1440 QD-OLED, 1800R; shared with other 34in QD-OLED ultrawides. Merge later   # was samsung-qdoled-34-uwqhd-curved
+size_in = 34
+resolution = "3440x1440"
+max_hz = 240
+year = 2024
+srgb_mode = "Picture > sRGB mode. TRAP: it locks sharpness to 0 (TechSpot), which looks blurry. Tom's says it is accurate and calibratable with gamma presets and Custom colour temp, but those two settings are shared across all modes"
+modes_locking_colour = ["sRGB (sharpness locked at 0)"]
+measure_off = [
+  { feature = "OLED care (pixel shift, refresh)", osd_path = "OSD > OLED Care: record state" },
+  { feature = "ABL", osd_path = "cannot be disabled; stable APL" },
+  { feature = "HDR", osd_path = "Windows HDR off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+notes = "Default Standard mode uses full native gamut (over 110% P3 volume, 99.5% P3 coverage), unclamped, so oversaturated for sRGB content."
+sources = [
+  "https://www.tomshardware.com/monitors/gaming-monitors/corsair-xeneon-34wqhd240-c-34-inch-ultrawide-240-hz-oled-gaming-monitor-review",
+  "https://www.techspot.com/review/2898-corsair-xeneon-34wqhd240/",
+]

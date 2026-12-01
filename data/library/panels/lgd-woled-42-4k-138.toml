@@ -1,0 +1,15 @@
+# 42 inch 4K 138 Hz WOLED (Philips Evnia 42M2N8900, LG C-series class)
+maker = "LG Display"
+part_numbers = ["part not found"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3 (about 98% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = []
+traps = ["ABL strong at 42 inch: use fixed small patches", "OLED care features off"]
+used_in = ["Philips Evnia 42M2N8900"]
+models = ["philips/evnia-42m2n8900"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

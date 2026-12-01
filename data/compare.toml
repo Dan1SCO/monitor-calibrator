@@ -1,0 +1,174 @@
+# The before and after toggle: the screen is shown with straight-line curves (nothing calibrated) and with its own
+# calibration over this picture, which is drawn by the program from the shapes below (no photo file, so nothing to
+# license and nothing to ship). Shapes are in tenths of a percent of the picture's width and height; `kind` is `rect`,
+# `ellipse` or `gradient` (top colour to bottom colour). Colours are sRGB. The picture holds what a bad curve shows
+# up in: skin tones, a grey ramp, deep shadows with detail, a bright sky, and saturated chips.
+
+# What the toggle may touch: only the screen's curves (`dispwin -c`, then the curves saved before the preview). A
+# monitor's own settings changed over DDC stay as they are, which the screen says in words.
+hold_note_key = "compare_ddc_stays"
+
+[[shape]]
+kind = "gradient"
+x = 0
+y = 0
+w = 1000
+h = 520
+top = [96, 158, 224]
+bottom = [214, 232, 246]
+
+[[shape]]
+kind = "rect"
+x = 0
+y = 520
+w = 1000
+h = 200
+color = [70, 112, 58]
+
+[[shape]]
+kind = "ellipse"
+x = 700
+y = 60
+w = 160
+h = 160
+color = [250, 246, 226]
+
+# Three skin tones.
+[[shape]]
+kind = "ellipse"
+x = 70
+y = 300
+w = 170
+h = 220
+color = [240, 200, 170]
+
+[[shape]]
+kind = "ellipse"
+x = 270
+y = 300
+w = 170
+h = 220
+color = [198, 134, 98]
+
+[[shape]]
+kind = "ellipse"
+x = 470
+y = 300
+w = 170
+h = 220
+color = [112, 70, 50]
+
+# Shadows with detail: very dark chips only a little apart.
+[[shape]]
+kind = "rect"
+x = 0
+y = 720
+w = 125
+h = 130
+color = [6, 6, 6]
+
+[[shape]]
+kind = "rect"
+x = 125
+y = 720
+w = 125
+h = 130
+color = [12, 12, 12]
+
+[[shape]]
+kind = "rect"
+x = 250
+y = 720
+w = 125
+h = 130
+color = [20, 20, 20]
+
+[[shape]]
+kind = "rect"
+x = 375
+y = 720
+w = 125
+h = 130
+color = [32, 32, 32]
+
+# A grey ramp.
+[[shape]]
+kind = "rect"
+x = 500
+y = 720
+w = 100
+h = 130
+color = [64, 64, 64]
+
+[[shape]]
+kind = "rect"
+x = 600
+y = 720
+w = 100
+h = 130
+color = [112, 112, 112]
+
+[[shape]]
+kind = "rect"
+x = 700
+y = 720
+w = 100
+h = 130
+color = [168, 168, 168]
+
+[[shape]]
+kind = "rect"
+x = 800
+y = 720
+w = 100
+h = 130
+color = [222, 222, 222]
+
+[[shape]]
+kind = "rect"
+x = 900
+y = 720
+w = 100
+h = 130
+color = [250, 250, 250]
+
+# Saturated chips.
+[[shape]]
+kind = "rect"
+x = 0
+y = 850
+w = 200
+h = 150
+color = [200, 30, 40]
+
+[[shape]]
+kind = "rect"
+x = 200
+y = 850
+w = 200
+h = 150
+color = [40, 170, 60]
+
+[[shape]]
+kind = "rect"
+x = 400
+y = 850
+w = 200
+h = 150
+color = [30, 70, 200]
+
+[[shape]]
+kind = "rect"
+x = 600
+y = 850
+w = 200
+h = 150
+color = [240, 220, 50]
+
+[[shape]]
+kind = "rect"
+x = 800
+y = 850
+w = 200
+h = 150
+color = [40, 200, 210]

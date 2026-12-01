@@ -1,0 +1,15 @@
+# 49 inch 5120x1440 144 Hz QD-OLED (MSI MPG 491CQP)
+maker = "Samsung Display"
+part_numbers = ["part not found"]
+tech = "QD-OLED"
+backlight = "OLED"
+gamut = "~P3 (about 99% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "QD-OLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'MPG491CX OLED (ColorMunki)'."
+ccss_family = "QD-OLED"
+ccss_files = ["ccss/msi-mpg-491cx.ccss"]
+ccss_sources = ["msi-mpg-491cx: https://colorimetercorrections.displaycal.net/hash/0a054b7ac5aa360f482fc2b96146e681/MPG491CX%20OLED%20%28ColorMunki%29.ccss"]
+traps = ["ABL: use fixed small patches", "curved panel, keep the meter normal to the patch"]
+used_in = ["MSI MPG 491CQP QD-OLED"]
+models = ["msi/mpg-491cqp"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

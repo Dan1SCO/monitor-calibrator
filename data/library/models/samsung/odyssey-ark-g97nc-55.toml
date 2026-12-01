@@ -1,0 +1,20 @@
+# Samsung Odyssey Ark (G97NC Gen 2 / G97NB Gen 1), 55" 4K VA mini-LED 165 Hz (2022, Gen 2 2023)
+brand = "Samsung"
+model = "Odyssey Ark G97NC"
+aliases = ["S55CG970", "LS55CG970NNXGO", "S55BG970", "G97NB (Gen 1)", "LS55BG970NNXGO"]
+panel = "generic-va-minileds-qd"   # module number not found   # was unknown-va-minileds-55-4k
+size_in = 55
+resolution = "3840x2160"
+max_hz = 165
+year = 2023
+srgb_mode = "Colour modes Eco/Standard/Dynamic/Movie/Graphic/Entertain/Filmmaker per Samsung US spec; an sRGB emulation entry was not found."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Local dimming (1056 zones)", osd_path = "Picture > Local Dimming: cannot be fully off; use large patches" },
+  { feature = "Quantum HDR / HDR10+ Gaming", osd_path = "off for SDR" },
+  { feature = "Eye Saver / Dynamic mode", osd_path = "use Graphic or Filmmaker mode" }
+]
+ddc = "UNVERIFIED. Gen 2 adds DisplayPort 1.4 and KVM."
+factory_calibrated = true
+notes = "Samsung lists Factory Tunning Yes and a Factory Calibration Report. BGR subpixel layout (ClearType needed). 600 nit sustained full white, about 1300 nit at 10 percent, 95 percent DCI-P3, 99.5 percent sRGB per displayspecifications."
+sources = ["https://www.displayninja.com/samsung-odyssey-ark-review/", "https://www.samsung.com/us/monitors/gaming/odyssey-ark-2nd-gen-g97nc-55-inch-165hz-1ms-curved-uhd-4k-ls55cg970nnxgo/", "https://www.displayspecifications.com/en/model/d973353c"]

@@ -1,0 +1,31 @@
+# Samsung Odyssey G7 (2020 curved), 27" and 32" QLED VA 240 Hz (27) / 240 Hz (32), 1000R
+brand = "Samsung"
+model = "Odyssey G7 C27G75T / C32G75T"
+aliases = ["C27G75TQSR", "LC27G75TQSNXZA", "LC27G75TQSRXEN", "LC27G75TQSEXXP", "C32G75TQSR", "LC32G75T", "C27G73T", "C32G73T", "C27G74T", "C32G74T"]
+edid = [
+  { pnp = "SAM", product = "0x7058" },   # LC32G7xT, linux-hardware.org (79 probes)
+  { pnp = "SAM", product = "0x705A" }    # LC32G7xT, linux-hardware.org (17 probes)
+]
+panel = "samsung-va-odyssey-2020"   # Samsung-made VA module, part number not found; 27 inch and 32 inch differ   # was unknown-samsung-va-g7-2020
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2020
+srgb_mode = "Picture Mode = sRGB (emulation, about 98 percent sRGB, white 7309 K, gamma 2.3, cool tint; brightness, gamma mode and response time adjustable, colour channels locked; pcmonitors on the Neo G7 which shares the OSD). AMD driver Custom Color toggle gives a flexible alternative."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Contrast Enhancer / Dynamic Contrast preset", osd_path = "off" },
+  { feature = "Eye Saver", osd_path = "off" },
+  { feature = "HDR600 / HDR", osd_path = "off for SDR" },
+  { feature = "Response time / MBR strobing", osd_path = "keep Standard; MBR changes luminance" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "No local dimming (edge-lit QLED VA, HDR600). Native about 125 percent sRGB, 95 percent DCI-P3. DisplayCAL lists the LC27G7xT many times; the first spectral entry 'Samsung LC27G7xT Odyssey G7 (i1 Pro)' is labelled technology 'LCD PFS Phosphor VPA' by its contributor. TFTCentral first reported the black-smearing fix on VA."
+sources = [
+  "https://www.displayspecifications.com/en/news/0306323",
+  "https://www.displayspecifications.com/en/comparison/8a0016f486",
+  "https://linux-hardware.org/?id=eisa%3Asamsung-sam7058",
+  "https://colorimetercorrections.displaycal.net/hash/bd4608d94adfce27b366fc8e11492a61/Samsung%20LC27G7xT%20Odyssey%20G7%20%28i1%20Pro%29.ccss",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"
+]

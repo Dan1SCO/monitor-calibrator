@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LM315WR7-SSA1"]
+tech = "IPS"
+backlight = "WLED edge, 8 local dimming zones (enhanced IPS Black)"
+gamut = "~P3 (99% DCI-P3, 100% sRGB)"
+native_contrast = "3000:1"
+ccss_notes = "Argyll/DisplayCAL generic: PFS_Phosphor / LCD White LED wide-gamut family (unverified; no exact database entry found)"
+traps = ["Local dimming only matters in HDR; keep Windows HDR off while measuring.", "Ambient light sensor can move brightness between readings."]
+used_in = ["Dell UltraSharp U3225QE"]
+sources = ["https://www.displayspecifications.com/en/comparison/fe4035c266", "https://www.dell.com/en-us/shop/monitors/apd/dell-ultrasharp-32-4k-thunderbolt-hub-monitor-u3225qe/u3225qe_monitor/-"]
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Dell, DELL U3225QE WG (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/dell-u3225qe-wg.ccss"]
+ccss_sources = ["dell-u3225qe-wg: https://colorimetercorrections.displaycal.net/hash/bd763c11863859cf632f4efe4d9e9ec4/Dell%2C%20DELL%20U3225QE%20WG%20%28i1%20Pro%202%29.ccss"]
+models = ["dell/u3225qe"]

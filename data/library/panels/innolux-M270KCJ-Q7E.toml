@@ -1,0 +1,19 @@
+maker = "Innolux"
+part_numbers = ["M270KCJ-Q7E"]
+tech = "mini-LED IPS"
+backlight = "mini-LED"
+gamut = "wide"
+native_contrast = "~1000:1 (992:1 measured, static; local dimming raises effective)"
+ccss_notes = "No exact database entry verified. Best family: QD/wide-gamut white-LED type, i.e. generic 'WLED' is wrong for a ~145% sRGB gamut; use a PFS_Phosphor / QD-LED style correction if the installed set has one, else measure uncorrected against a spectro."
+traps = [
+  "Mini-LED local dimming skews patch readings: disable it or use full-field patches.",
+  "AG274QXM sRGB mode locks brightness at ~344 nits.",
+  "Native ~145% sRGB, 98% DCI-P3, 97% Adobe RGB.",
+]
+used_in = ["AOC AGON PRO AG274QXM", "AOC AGON AG274QZM (assumed, unverified)"]
+sources = ["https://tftcentral.co.uk/reviews/aoc-agon-pro-ag274qxm"]
+ccss = "WLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WLED"
+ccss_files = []
+ccss_sources = []
+models = ["aoc/agon-ag274qzm", "aoc/agon-pro-ag274qxm"]

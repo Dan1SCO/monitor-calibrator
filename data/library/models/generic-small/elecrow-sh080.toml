@@ -1,0 +1,22 @@
+brand = "Elecrow"
+model = "Elecrow 8 inch HDMI Portable Monitor (SH080 / SH080T touch; manual model DIS08001R)"
+aliases = ["SH080", "SH080T", "DIS00008R", "DIS08001R"]
+# edid: not found. Small-LCD controller boards commonly ship with a generic vendor id and no real serial (see notes.md); unverified for this model.
+panel = "generic-wled-ips-small"
+size_in = 8
+resolution = "1280x800"
+max_hz = 60
+# year omitted: not found in any source
+srgb_mode = "none"
+modes_locking_colour = []
+measure_off = [
+  { feature = "DIM Level", osd_path = "OSD > Misc > DIM Level" },
+]
+ddc = "UNCONFIRMED and unlikely. OSD (Elecrow manual) offers Contrast 0-100, Brightness 0-100, Colour Temp 6500K / 9300K / User with colour adjust, Sharpness 0-5, Phase/Clock/H/V position, input VGA/HDMI. The manual mentions no DDC/CI. Probe VCP 0x10 and 0x12 on hardware."
+factory_calibrated = false
+notes = "Spec: ADS (IPS-type) panel, 16:10, 800:1, 240-300 cd/m2 depending on page, 72% (CIE1931) gamut claim, 16 ms response, viewing angle listed 80/80/80/80 (conflicts with 'IPS 170 degrees' marketing), USB 5V/2A power. Powered from micro-USB or Type-C: use a proper supply, volume above 80% or a weak port can make it flicker (Elecrow manual). Set output to native 1280x800 to avoid white lines."
+sources = [
+  "https://www.elecrow.com/download/product/DIS08001R/ELECROW_8-inch_HDMI_Portable_Monitor.pdf",
+  "https://www.elecrow.com/sh080-8-inch-mini-hdmi-portable-lcd-display-1280x800-monitor-resolution-with-hdmi-port-built-in-speakers.html",
+  "https://www.elecrow.com/elecrow-sh080t-8-inch-mini-hdmi-portable-lcd-display-1280x800-resolution-monitor.html",
+]

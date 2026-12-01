@@ -1,0 +1,41 @@
+# LG OLED C3 and B3 (2023), webOS 23, Alpha 9 Gen6 (C3) / Alpha 7 Gen6 (B3, UNVERIFIED). G3/M3 are in oled-g3-m3.
+brand = "LG"
+model = "OLED C3 / B3 (2023)"
+aliases = ["OLED42C3", "OLED48C3", "OLED55C3", "OLED65C3", "OLED77C3", "OLED83C3", "OLED55B3", "OLED65B3", "OLED77B3"]
+edid = [{ pnp = "GSM", product = "not found" }]
+panel = "lgd-tv-woled-gen2-evo-ex"   # C3 is WBE per a ConnecTED post: https://lightillusion.com/forums/new-software-releases-18/correlation-files-for-calibrite-xrite-colorimeters-1043.html
+size_in = [42, 48, 55, 65, 77, 83]
+resolution = "3840x2160"
+max_hz = 120
+year = 2023
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game Optimizer", "PC icon"]
+measure_off = [
+  { feature = "Energy Saving Step", osd_path = "All Settings > General > Energy Saving > Energy Saving Step = Off (webOS 22+: https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311)" },
+  { feature = "AI Brightness, AI Picture Pro", osd_path = "General > AI Service, off (same family as C2: https://tftcentral.co.uk/reviews/lg-oled-42c2)" },
+  { feature = "Motion Eye Care, Auto Dynamic Contrast, TruMotion, Super Resolution", osd_path = "Picture > Advanced Settings > Brightness / Clarity, all Off (see oled-c4-b4)" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "DisplayCAL: 'LG 55C3 (i1 Pro 2)' (2024-03-18), 'LG TV 55 C3 (i1 Pro 2)', 'LG 42 C3', 'LG TV SSCR2 2023 (i1 Pro)'. A ConnecTED post says the G3 and C3 spectra should be the same, so C3 files are the nearest for a G3. AVForums/Calman support for 2023: UNVERIFIED in retrieved text. Everything else as oled-c4-b4."
+sources = [
+  "https://lightillusion.com/forums/new-software-releases-18/correlation-files-for-calibrite-xrite-colorimeters-1043.html",
+  "https://www.lg.com/us/support/help-library/how-to-fix-a-dark-or-dim-picture-on-your-lg-tv--20155311256311",
+  "https://colorimetercorrections.displaycal.net/"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture; see oled-c4-b4 for the full section"
+
+[tv.picture_mode]
+best = "Filmmaker Mode or Expert (Dark Space, Night)"
+avoid = ["Vivid", "Standard", "Eco"]
+
+[tv.hdmi_pc]
+label = "Home Hub > Options > Edit Inputs > PC icon (see oled-c4-b4)"
+
+[tv.range]
+control = "Brightness > Video Range / Black Level"
+options = "UNCONFIRMED"

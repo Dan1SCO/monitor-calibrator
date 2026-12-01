@@ -1,0 +1,15 @@
+# 34 inch 3440x1440 curved 175 Hz QD-OLED (Alienware AW3423DW/DWF/AW3425DW, MSI MEG 342C, Samsung G85SC, Philips 34M2C8600)
+maker = "Samsung Display"
+part_numbers = ["QMB340CD01-C01, QMB340CD01-C03"]
+tech = "QD-OLED"
+backlight = "OLED"
+gamut = "~P3 (about 99% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "QD-OLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Dell, Dell AW3423DW (i1 Pro 2)'; 'Dell, AW3423DWF (i1 Pro 2)'; 'Microstep MEG 342C OLED WG User (i1 Pro 2)'."
+ccss_family = "QD-OLED"
+ccss_files = ["ccss/dell-alienware-aw3423dw.ccss", "ccss/dell-alienware-aw3423dwf.ccss", "ccss/msi-meg-342c-wg.ccss"]
+ccss_sources = ["dell-alienware-aw3423dw: https://colorimetercorrections.displaycal.net/hash/2b06aa1c3fca8117628eeba21af77c73/Dell%2C%20Dell%20AW3423DW%20%28i1%20Pro%202%29.ccss", "dell-alienware-aw3423dwf: https://colorimetercorrections.displaycal.net/hash/e373b308304ff15c3ffe6bd23e36e5d1/Dell%2C%20AW3423DWF%20%28i1%20Pro%202%29.ccss", "msi-meg-342c-wg: https://colorimetercorrections.displaycal.net/hash/6cf7a108a41fdc69d92146f00ec6d46d/Microstep%20MEG%20342C%20OLED%20WG%20User%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: use fixed small patches", "ABL is aggressive on this panel in HDR and in SDR full-field", "sRGB mode locks colour controls"]
+used_in = ["Dell Alienware AW3423DW", "Dell Alienware AW3423DWF", "Dell Alienware AW3425DW", "MSI MEG 342C QD-OLED", "Philips Evnia 34M2C8600", "Samsung Odyssey OLED G8 G85SC (34 inch)"]
+models = ["dell/aw3423dw", "dell/aw3423dwf", "dell/aw3425dw", "msi/meg-342c", "philips/evnia-34m2c8600", "samsung/odyssey-oled-g8-g85sc-34"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

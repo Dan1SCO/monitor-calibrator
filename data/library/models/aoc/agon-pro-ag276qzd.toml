@@ -1,0 +1,21 @@
+brand = "AOC"
+model = "AGON PRO AG276QZD"
+aliases = ["AG276QZD", "AGON AG276QZD"]
+panel = "lgd-lw270ahq-erg1"   # was lgd-woled-26.5-qhd-240
+size_in = 26.5
+resolution = "2560x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "AOC lists sRGB 100% (CIE1931); an sRGB clamp mode is not confirmed by a source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "OLED care (pixel shift, screen saver, logo dimming)", osd_path = "OSD (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "PANEL MAKER UNVERIFIED FROM SOURCES: AOC page only says OLED, 26.5in, 1000 nit. LG WOLED is inferred (the 2023 launch 26.5in 240Hz QHD OLED panel was LG Display's; the 2025 AG276QZD2 is Samsung QD-OLED per displayspecifications). Confirm before use."
+sources = [
+  "https://www.aoc.com/us/gaming/monitors/ag276qzd",
+  "https://www.displayspecifications.com/en/comparison/2224348699",
+]

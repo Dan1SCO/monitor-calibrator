@@ -1,0 +1,21 @@
+brand = "LG"
+model = "UltraGear 27GR95QE-B"
+aliases = ["27GR95QE"]
+panel = "lgd-lw270ahq-erg1"
+size_in = 26.5
+resolution = "2560x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "Game Mode > sRGB. Measured 99.8% sRGB gamut clamp coverage on panel, 95.4% emulation, 6553K, gamma 2.16, dE 1.2; max 160 nits in this mode."
+modes_locking_colour = ["sRGB (only gamma greyed; brightness, contrast, RGB stay editable)"]
+measure_off = [
+  { feature = "Screen Move (pixel shifting, 4 levels)", osd_path = "OLED Care > Screen Move off" },
+  { feature = "Screen Saver", osd_path = "OLED Care > Screen Saver off during measurement" },
+  { feature = "Image Cleaning (10 min) / Pixel Cleaning (1 min)", osd_path = "OLED Care; runs in standby, do not trigger mid-measurement" },
+  { feature = "HDR / HDR Effect", osd_path = "Game Mode > HDR Effect off; Windows HDR off" },
+  { feature = "ABL (no ASBL on this model; ABL not used on small SDR windows)", osd_path = "not switchable" },
+]
+ddc = "Hardware calibration via LG Calibration Studio into Calibration 1/2 (SDR only, no third-party software support per TFTCentral). DDC details unverified."
+factory_calibrated = true
+notes = "WOLED with MLA, RWBG subpixels (text fringing on Windows). 98.5% P3."
+sources = ["https://tftcentral.co.uk/reviews/lg-27gr95qe-oled"]

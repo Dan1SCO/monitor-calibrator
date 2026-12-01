@@ -1,0 +1,30 @@
+brand = "MSI"
+model = "MAG 321UPX QD-OLED"
+aliases = ["MAG 321UP QD-OLED (165 Hz variant, same code)", "MAG 321UPX", "MAG 321UP"]
+# EDID product = 3DD3 (decimal 15827) from the MSI guides for MAG 321UPX and MAG 321UP. No linuxhw folder name checked beyond the directory listing (MSI3DD3 exists). The 165 Hz MAG 321UP and 240 Hz MAG 321UPX share the code.
+edid = [{ pnp = "MSI", product = "0x3DD3" }]
+panel = "samsung-qdoled-gen3-32-4k-240"   # was samsung-qdoled-gen3-32-uhd-240
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 240
+year = 2024
+srgb_mode = "Professional > Pro Mode > sRGB (Adobe RGB, Display P3 alongside). Default is native wide gamut."
+modes_locking_colour = ["sRGB", "Adobe RGB", "Display P3", "Anti-Blue", "Movie", "Office", "Premium Color"]
+measure_off = [
+  { feature = "HDR (greys out colour modes)", osd_path = "Windows HDR off" },
+  { feature = "MSI OLED Care Static Screen Detection", osd_path = "Settings > MSI OLED Care = OFF" },
+  { feature = "MSI OLED Care Pixel Shift", osd_path = "Settings > MSI OLED Care > Pixel Shift = OFF" },
+  { feature = "Panel Protect cycle", osd_path = "Settings > MSI OLED Care > Panel Protect" },
+  { feature = "AI Vision / Night Vision AI", osd_path = "Gaming > AI Vision = OFF" },
+  { feature = "Low Blue Light", osd_path = "Professional > Low Blue Light = OFF" },
+]
+ddc = "Not independently verified for this model. Same MSI scaler family and Gaming Intelligence DDC path as the MPG 321URX: expect colour-temp gains writable only in User mode and locked in sRGB. This SKU has no USB-B upstream or KVM and only 15 W USB-C, so Gaming Intelligence may talk over the monitor's own USB link differently; test."
+factory_calibrated = true
+notes = "Cheaper MAG sibling of the MPG 321URX: same Samsung Display 3rd-gen 4K panel, a small fan (the guide shows a ventilator) instead of the MPG graphene heatsink. The 2025 MAG 321UP QD-OLED X24 is shown in its own guide with code 3DD2 and 240 Hz, so check the exact id on the unit."
+sources = [
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MAG271QPX_321UPX_QD-OLEDv1.1_English.pdf",
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MAG_321UP_QD-OLEDv1.2_Korean.pdf",
+  "https://www.manualslib.com/products/Msi-Mag-321up-Qd-Oled-3dd3-14348821.html",
+  "https://www.computerbase.de/news/monitore/msi-sechs-qd-oled-monitore-mit-neuer-subpixel-anordnung.86609/",
+  "https://www.displayspecifications.com/en/news/2686f66",
+]

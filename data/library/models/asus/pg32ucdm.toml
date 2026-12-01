@@ -1,0 +1,23 @@
+brand = "ASUS"
+model = "ROG Swift OLED PG32UCDM"
+aliases = ["PG32UCDM", "PG32UCDM Gen2/Gen3 variants (PG32UCDM3 uses Tandem QD-OLED)"]
+# edid: not found
+panel = "samsung-qdoled-gen3-32-4k-240"   # was samsung-qdoled-gen3-32-uhd
+# panel hint: Samsung Display 31.5" 4K QD-OLED (third gen, per Digital Trends). Part number not found. ccss family: QD-OLED. Note PG32UCDM3 is a different, newer tandem panel: separate entry needed.
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 240
+year = 2024
+srgb_mode = "GameVisual > sRGB mode (Digital Trends measured dE just over 1 in it; User mode gives 100% sRGB, 98% P3). OSD path/locks not verified."
+modes_locking_colour = ["sRGB (likely; unverified)"]
+measure_off = [
+  { feature = "OLED care: Uniform Brightness / ABL-type dimming, Auto dimming, Neo Proximity Sensor, Screen Move", osd_path = "OSD OLED Care menu - exact names unverified" },
+  { feature = "HDR", osd_path = "off for SDR; SDR peak is ~450 nits" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Digital Trends: 436 nits SDR peak; User mode 100% sRGB / 98% DCI-P3 / 93% AdobeRGB."
+sources = [
+  "https://www.digitaltrends.com/computing/asus-rog-swift-pg32ucdm-review/",
+  "https://rog.asus.com/us/monitors/27-to-31-5-inches/rog-swift-oled-pg32ucdm-gen3-pg32ucdm3/spec/",
+]

@@ -1,0 +1,23 @@
+brand = "BenQ"
+sub_brand = "ZOWIE"
+model = "ZOWIE XL2586X"
+aliases = ["XL2586X"]
+panel = "generic-tn-wled"   # 24.1in 1080p 540Hz Fast TN with "Vivid Color Film" wide-gamut layer; part number not found   # was unidentified
+size_in = 24.1
+resolution = "1920x1080"
+max_hz = 540
+year = 2024
+srgb_mode = "none confirmed. Gamut is wide (jisakuhibi: ~100% sRGB + 96% DCI-P3), so native will oversaturate sRGB content; ICC profile needed"
+modes_locking_colour = ["FPS1", "FPS2", "FPS3", "RTS", "Movie", "Game Loop"]
+measure_off = [
+  { feature = "DyAc2 (strobe)", osd_path = "Picture > DyAc2 Off (exclusive with Adaptive-Sync)" },
+  { feature = "Black eQualizer / Color Vibrance", osd_path = "Picture > neutral values" },
+  { feature = "Adaptive-Sync / Auto Game Mode", osd_path = "Display > Off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+notes = "Panel gamut differs from XL2566K and XL2546K (both about sRGB, under 80% P3). Use separate ccss families."
+sources = [
+  "https://jisakuhibi.jp/zowie-xl2586x",
+  "https://lbrgg.jp/zowie-xl2586x/",
+]

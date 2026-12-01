@@ -1,0 +1,23 @@
+maker = "Apple-designed (panel fab not published)"
+part_numbers = []
+tech = "mini-LED IPS"
+backlight = "mini-LED"   # 2304 FALD zones; phosphor/QD type not confirmed
+gamut = "~P3 and ~Adobe RGB (Photography Adobe RGB-D65 mode, 99 percent+ per LTT)"
+native_contrast = ">1,000,000:1 with local dimming (LTT)"
+ccss_notes = "No dedicated DisplayCAL entry seen. Start from the QD mini-LED sample ('CCSS Apple MacBook Pro 14 M4 Nano-Texture (QD Mini-LED) (i1 Pro 3)') and verify white against a spectro if available; unverified."
+traps = [
+  "General modes calibrated to Apple CMF 2026 observer, reference modes to CIE 1931: colorimeter reads general modes cyan/blue",
+  "True Tone stimulation shifts white and sRGB shadows in general modes",
+  "Full calibration only via a later macOS update; Fine-Tune now",
+  "Blooming at 2304 zones",
+]
+used_in = ["Apple Studio Display XDR"]
+sources = [
+  "https://www.lttlabs.com/articles/2026/04/11/apple-studio-display-xdr-display-testing-results",
+  "https://www.displayspecifications.com/en/comparison/7f2335962a",
+]
+ccss = "QD-LED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+models = ["apple/studio-display-xdr"]

@@ -1,0 +1,26 @@
+# PASS or FAIL for a finished screen: each check has a limit, and the screen passes when every check is inside its limit.
+# Tone is compared to the target's own curve (BT.1886 from the measured black), never to one gamma number, in L* steps
+# (CIE lightness, 100 = white), so a screen with a raised black is judged fairly.
+
+[white]
+# u'v' distance of the measured white from the goal white.
+max_duv = 0.004
+
+[brightness]
+# Percent of the goal. Not checked when the goal is the screen's own brightness, or the observer is not photometric.
+max_pct = 5.0
+
+[tone]
+# Grey steps from this percent to 90 are compared; the average and the worst step, in L*.
+from_pct = 10
+max_avg_lstar = 1.5
+max_worst_lstar = 3.0
+
+[range]
+# Only checked when the screen is meant to match a reference: the colour range at least this share of the reference's.
+min_share_of_reference = 0.95
+
+# The colorimeter check against the saved reference (the MSI X50), on that same screen in its calibrated state.
+[selfcheck]
+max_duv = 0.003
+max_nits_pct = 5.0

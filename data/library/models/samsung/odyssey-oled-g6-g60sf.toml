@@ -1,0 +1,23 @@
+# Samsung Odyssey OLED G6 (G60SF), 27" QD-OLED 500 Hz (2025)
+brand = "Samsung"
+model = "Odyssey OLED G6 G60SF"
+aliases = ["S27FG60", "LS27FG602SNXZA", "LS27FG60x"]
+panel = "samsung-qdoled-gen4-27-qhd-500"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 500
+year = 2025
+srgb_mode = "Same OSD family as the G60SD and G80SD: Color Space = Auto gives sRGB emulation. Not verified on a G60SF review."
+modes_locking_colour = []
+measure_off = [
+  { feature = "Eye Saver mode", osd_path = "Picture > Eye Saver Mode (DisplayCAL has an Odyssey G80SH / G90XF EyeSaver spectrum from the same OSD generation)" },
+  { feature = "Logo / static-image dimming and Pixel Refresh", osd_path = "Panel Care: logo dimming off while measuring, do not interrupt Pixel Refresh" },
+  { feature = "HDR", osd_path = "off for SDR sRGB work" }
+]
+ddc = "UNVERIFIED: no source found."
+factory_calibrated = true
+notes = "Panel part and EDID not found. Matte-coated. DisplayCAL database has a CCMX for an i1 DisplayPro on this model (contributed 2026-10-10)."
+sources = [
+  "https://tftcentral.co.uk/news/samsung-launch-one-of-the-first-500hz-qd-oled-gaming-monitors-with-the-g60sf",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"
+]

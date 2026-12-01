@@ -1,0 +1,18 @@
+brand = "Acer"
+model = "Predator X27U F8"
+aliases = ["Predator X27U F8"]
+panel = "lgd-woled-tandem-26.5-qhd"
+size_in = 26.5
+resolution = "2560x1440"
+max_hz = 280
+year = 2025
+srgb_mode = "Unknown, no source read."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "OLED care (pixel shift, logo dimming, panel refresh)", osd_path = "OSD > OLED care (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "max_hz not confirmed by a source read: UNVERIFIED. displayspecifications.com describes the panel as LG Display 4th-gen Tandem WOLED (4-stack), 99% DCI-P3, 1500 nit peak, DisplayHDR 500 True Black."
+sources = ["https://www.displayspecifications.com/en/comparison/12b436380a"]

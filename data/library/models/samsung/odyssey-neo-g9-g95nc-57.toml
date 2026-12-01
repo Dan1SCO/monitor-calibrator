@@ -1,0 +1,20 @@
+# Samsung Odyssey Neo G9 (G95NC), 57" 32:9 dual-4K VA mini-LED 240 Hz (2023)
+brand = "Samsung"
+model = "Odyssey Neo G9 G95NC"
+aliases = ["S57CG95", "S57CG952NN", "LS57CG952NNXZA", "LS57CG950NNXZA", "G95NC 57 inch"]
+panel = "generic-va-minileds-qd"   # module number not found   # was unknown-csot-va-minileds-57-7680x2160
+size_in = 57
+resolution = "7680x2160"
+max_hz = 240
+year = 2023
+srgb_mode = "Picture Mode = sRGB (same OSD family as the Neo G7/G8/G9; unverified on this model)."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Local dimming (2392 zones, DisplayHDR 1000)", osd_path = "Picture > Local Dimming / Contrast Enhancer off if available; otherwise measure large patches" },
+  { feature = "Eye Saver", osd_path = "off" },
+  { feature = "HDR", osd_path = "off for SDR" }
+]
+ddc = "UNVERIFIED. DisplayPort 2.1 and DSC; use the PC GPU timing the monitor reports."
+factory_calibrated = true
+notes = "Two 4K halves fused in one panel; PC Gamer. Panel maker not verified (CSOT likely for the Neo family: Neo G8 and Neo G9 49 inch are CSOT)."
+sources = ["https://www.pcgamer.com/samsung-odyssey-neo-g9-g95nc-dual-uhd/", "https://www.displayspecifications.com/en/comparison/3fad357f95"]

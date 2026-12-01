@@ -1,0 +1,25 @@
+brand = "LG"
+model = "UltraGear 27GN950-B"
+aliases = ["27GN950", "27GN95B", "27GN95B-B"]
+edid = [{ pnp = "GSM", product = "0x5b9a" }]   # from Linux drm_edid.c quirk "LG 27GN950"
+panel = "LGD-LM270WR8-SSA1"
+size_in = 27
+resolution = "3840x2160"
+max_hz = 144        # 160 via OSD overclock (firmware 3.06+), DSC
+year = 2020
+srgb_mode = "Game Mode > sRGB. Needs firmware 3.06 or newer: older firmware did not clamp (129% sRGB). Clamps to ~99.8% sRGB."
+modes_locking_colour = ["sRGB (only brightness and contrast stay editable; gamma/RGB locked, gamma measured ~2.5)"]
+measure_off = [
+  { feature = "HDR / HDR Effect (DisplayHDR 600 edge local dimming)", osd_path = "Game Mode > HDR Effect off; Windows HDR off" },
+  { feature = "Smart Energy Saving", osd_path = "General > Smart Energy Saving off" },
+  { feature = "Black Stabilizer", osd_path = "Game Adjust > Black Stabilizer to default" },
+  { feature = "Adaptive-Sync / Overdrive (set Fast, not Faster)", osd_path = "Game Adjust > Response Time" },
+]
+ddc = "DDC/CI works through LG OnScreen Control. Gains writable in Gamer 1/2; locked in sRGB. Hardware calibration (LG Calibration Studio) writes a LUT into Calibration 1/2 modes. Gamma 0x72 behaviour not verified."
+factory_calibrated = true
+notes = "Factory calibrated, hardware calibration supported (TFTCentral measured 97.6% sRGB after HW cal). Native gamut 132% sRGB / 97.5% P3. DSC needed for 4K 144/160Hz."
+sources = [
+  "https://tftcentral.co.uk/reviews/lg_27gn950",
+  "https://www.displayspecifications.com/en/comparison/30a1179db9",
+  "https://lists.openwall.net/linux-kernel/2026/08/24/176",
+]

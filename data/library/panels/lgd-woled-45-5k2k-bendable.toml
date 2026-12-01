@@ -1,0 +1,15 @@
+# 45 inch 5120x2160 bendable WOLED (LG 45GX950A)
+maker = "LG Display"
+part_numbers = ["part not found"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3 (about 98% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'LG 45GX950A-B Gamer1 WG (i1 Pro 2)'."
+ccss_family = "WOLED"
+ccss_files = ["ccss/lg-45gx950a.ccss"]
+ccss_sources = ["lg-45gx950a: https://colorimetercorrections.displaycal.net/hash/047baef90bdfc38e3a06802ccf7ce35b/LG%2045GX950A-B%20Gamer1%20WG%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: use fixed small patches", "bendable panel: measure with the same curvature each time"]
+used_in = ["LG UltraGear 45GX950A-B"]
+models = ["lg/45gx950a"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

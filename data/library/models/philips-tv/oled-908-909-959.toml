@@ -1,0 +1,38 @@
+# Philips OLED908, OLED+909, OLED+959 (2023-2024). 959 and 909 use LG Display second-generation MLA (META 2.0). 8th gen P5 AI processor, 4-sided Ambilight.
+brand = "Philips"
+model = "OLED+909 / OLED+959 (2024), OLED908 (2023)"
+aliases = ["55OLED909", "65OLED909", "77OLED909", "65OLED959", "OLED+909", "OLED+959", "65OLED908"]
+panel = "lgd-tv-woled-gen3-mla"   # https://www.avforums.com/reviews/philips-oled-909-55oled-909-ambilight-tv-review.22380/ ; https://www.techradar.com/televisions/philips-oled909-review . OLED908: FlatpanelsHD says briefly accessed 'Philips OLED908' reached over 1500 nits like the G3 (https://www.flatpanelshd.com/review.php?id=1708664626&subaction=showfull) so likely MLA, UNVERIFIED
+size_in = [55, 65, 77]
+resolution = "3840x2160"
+max_hz = 144   # https://www.hdtvtest.co.uk/news/philips-oled-959-oled-909-and-oled-809-t-vs-on-sale-now
+year = 2024
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game, Monitor (motion off)"]
+measure_off = [
+  { feature = "Ambilight, Ambient Intelligence, motion styles, enhancement features", osd_path = "as oled-910-950" },
+  { feature = "HDR tone mapping", osd_path = "HDR menu: Off/HGIG, Static, Enhanced (https://www.avforums.com/reviews/philips-oled-909-55oled-909-ambilight-tv-review.22380/)" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "AVForums OLED+909: Filmmaker Mode OOTB DeltaE under 3, gamma tracking 2.2, +4 on the gamma slider gives BT.1886; Calman AutoCal and manual both reached DeltaE 0.5 (https://www.avforums.com/reviews/philips-oled-909-55oled-909-ambilight-tv-review.22380/). The 909 has a four-sided Ambilight with the lens system on the 959 only in the review's wording (959 gets 'Ambilight Plus Lens'). Menu paths as oled-910-950 (2024 firmware UNVERIFIED)."
+sources = [
+  "https://www.avforums.com/reviews/philips-oled-909-55oled-909-ambilight-tv-review.22380/",
+  "https://www.techradar.com/televisions/philips-oled909-review",
+  "https://www.hdtvtest.co.uk/news/philips-oled-959-oled-909-and-oled-809-t-vs-on-sale-now"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > Display & Sound > Picture; see oled-910-950"
+
+[tv.picture_mode]
+best = "Filmmaker Mode; Calman style for AutoCal"
+avoid = ["Crystal Clear", "Personal", "ECO"]
+
+[tv.hdmi_pc]
+label = "Monitor picture style (see oled-910-950)"
+
+[tv.range]
+control = "Contrast > Brightness > Video level, Dark details > Black level"
+options = "UNCONFIRMED"

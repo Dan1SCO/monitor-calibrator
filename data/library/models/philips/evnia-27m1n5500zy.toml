@@ -1,0 +1,21 @@
+brand = "Philips"
+model = "Evnia 27M1N5500ZA"
+aliases = ["27M1N5500ZA/00", "27M1N5500ZA/01", "27M1N5500P (2023 predecessor, panel not confirmed identical)"]
+panel = "lgd-LM270WQA-S1A3"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 170
+year = 2024
+srgb_mode = "Unknown. Philips lists 99.8% sRGB / 92.5% DCI-P3 for the 27M1N5500P, i.e. a near-sRGB gamut, so little clamping may be needed."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "SmartContrast / dynamic contrast", osd_path = "OSD (unverified)" },
+  { feature = "HDR", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Panel LNT-LM270WQA-S1A3 (LG Display) per displayspecifications.com for the ZA variant. max_hz unverified."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/02ac2f92d5",
+  "https://www.displayspecifications.com/en/comparison/914830735e",
+]

@@ -1,0 +1,54 @@
+# TCL C7-class QD mini-LED TVs: C735/C745 (2022-2023), C755 (2024), C7K / QM7K (2025), C7L (2026)
+brand = "TCL"
+model = "C7 / QM7 series (C745, C755, C7K, QM7K, C7L)"
+aliases = ["55C745", "C765", "55C7K", "98QM7K", "QM7K", "C7L"]
+# EDID not found.
+panel = "tcl-tv-qd-minileds-va"
+size_in = [50, 55, 65, 75, 85, 98]
+resolution = "3840x2160"
+max_hz = 144
+year = 2022
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Dynamic Brightness, Peak Luminance, Micro Contrast, Local Contrast (local dimming)", osd_path = "Display and Sound > Picture > Brightness (TCL 98QM7K guide: https://www.tcl.com/usca/content/dam/tcl/product/home-theater/user-guides/qmxk/98QM7K%20US_EN.pdf). Digital Trends measured Filmmaker with Brightness 100 and the other backlight and luminance options Off (https://www.digitaltrends.com/home-theater/tcl-qm7k-review/)" },
+  { feature = "Adaptive Color Temperature, Dynamic Color, Blue Light Filter", osd_path = "Picture > Color (same TCL guide)" },
+  { feature = "Automatic HDR Conversion, Dynamic Tone Mapping", osd_path = "Picture > Brightness (same TCL guide)" },
+]
+ddc = "Calman Ready listed for C7K (2025) and C7L (2026) but not enabled until a TCL firmware update expected in fall 2026 (https://www.portrait.com/resource-center/tcl-autocal-guide/). Calman added C6 meter mode for TCL Q7C/QM7K/C7K (https://www.portrait.com/legacy-downloads/). On the 2022-2024 C745/C755 DDC availability: UNVERIFIED."
+factory_calibrated = false
+notes = "QM7K Filmmaker delta E 0.8 in SDR out of the box (Digital Trends). C7K 50in has 336 zones and a BGR sub-pixel layout, supports 4:4:4, 4K 144 Hz, 11 ms PC-mode latency (https://www.choose.tv/de/fernseher/tests/tcl/tcl-c7k-qm7k_AFP). The 2022-2023 EU C745 recommended settings are Movie, Contrast 90, Black Level 50, Local dimming High, Gamma 2 (index, see c8 file), Warm -5 (https://www.stereoindex.com/tech/tv/guide-how-to-set-up-a-tcl-tv/). A ccss for TCL 55C7K and TCL 55C745 exists: use the one that matches the year."
+unverified = ["max_hz (144 is the C7K)", "size_in", "C7L menu", "C745 and C755 DDC and white balance availability", "EDID", "mode names on EU sets"]
+sources = [
+  "https://www.digitaltrends.com/home-theater/tcl-qm7k-review/",
+  "https://www.choose.tv/de/fernseher/tests/tcl/tcl-c7k-qm7k_AFP",
+  "https://www.tcl.com/usca/content/dam/tcl/product/home-theater/user-guides/qmxk/98QM7K%20US_EN.pdf",
+  "https://www.stereoindex.com/tech/tv/guide-how-to-set-up-a-tcl-tv/",
+  "https://www.portrait.com/resource-center/tcl-autocal-guide/",
+]
+
+[tv]
+class = "tv"
+path_root = "Home > Settings > All settings > Display and Sound > Picture (https://www.tcl.com/usca/content/dam/tcl/product/home-theater/user-guides/qmxk/98QM7K%20US_EN.pdf)"
+
+[tv.picture_mode]
+best = "Filmmaker Mode (added with the 2025 QM6K and later, Digital Trends); Movie on earlier years (stereoindex)"
+avoid = ["Intelligent", "Vivid", "Standard", "Sports"]
+tip = "Picture modes in 98QM7K guide: Intelligent, Vivid, Standard, Sports, FILMMAKER MODE, Movie."
+
+[tv.white_balance]
+layout = "Color > White Balance (2-point and 20-point), Color Space Custom (https://www.stereoindex.com/tech/tv/guide-how-to-set-up-a-tcl-tv/, TCL guide)"
+warning = "stereoindex's SDR table leaves White Balance untouched; calibrators use Warm -5 as the starting point."
+colour_management = "Color Space: Auto, Custom (stereoindex)"
+
+[tv.gamma]
+options = ["index 0 to 4"]
+note = "Same index scheme as on the C855: lower is brighter (TCL guide: 'Smaller number makes pictures brighter')."
+source = "https://www.tcl.com/usca/content/dam/tcl/product/home-theater/user-guides/qmxk/98QM7K%20US_EN.pdf"
+
+[tv.hdmi_pc]
+label = "C7K supports chroma 4:4:4 at maximum resolution and refresh (https://www.choose.tv/de/fernseher/tests/tcl/tcl-c7k-qm7k_AFP); no input-type step was needed per the page, UNVERIFIED how to enable"
+game_mode = "Game Master (VRR) in System settings (TCL guide, 98QM8K guide)"
+
+[tv.range]
+control = "UNVERIFIED"

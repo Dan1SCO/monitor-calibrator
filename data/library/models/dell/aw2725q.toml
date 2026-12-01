@@ -1,0 +1,22 @@
+brand = "Dell"
+model = "Alienware AW2725Q"
+aliases = ["AW2725Q", "Alienware 27 4K QD-OLED Gaming Monitor AW2725Q"]
+# edid: PnP "DEL"; product code not found
+panel = "samsung-qdoled-27-4k-240"   # was samsung-qdoled-gen3-27-4k
+size_in = 27
+resolution = "3840x2160"
+max_hz = 240
+year = 2025
+srgb_mode = "Expected: Creator preset > Color Space sRGB (family behaviour; not confirmed in the sources read)."
+modes_locking_colour = ["Creator: no RGB gain (assumed from family)", "Standard: brightness and contrast only (assumed)"]
+measure_off = [
+  { feature = "HDR", osd_path = "Windows HDR off; OSD HDR off" },
+  { feature = "OLED care (TechSpot: Dell's multi-logo detection cannot be disabled, real SDR peak ~220 of 250 nits)", osd_path = "OSD > Others > OLED care (path not verified)" },
+]
+ddc = "DDC/CI toggle in OSD (family). Not verified for gains or gamma 0x72."
+factory_calibrated = true
+notes = "166 PPI Samsung QD-OLED 27-inch 4K panel shared by all brands (TechSpot). 98.6% DCI-P3, 96% Adobe RGB measured. Min brightness 30 nits."
+sources = [
+  "https://www.techspot.com/review/2959-dell-alienware-aw2725q/",
+  "https://www.dell.com/support/kbdoc/en-us/000198740/alienware-aw3423dw-monitor-fan-noise",
+]

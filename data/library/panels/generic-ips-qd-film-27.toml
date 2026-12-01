@@ -1,0 +1,15 @@
+# 27 inch QHD IPS with quantum-dot film (MSI MAG 274QRF-QD E2)
+maker = "various"
+part_numbers = ["part number not found"]
+tech = "IPS"
+backlight = "QD film"
+gamut = "wide (about 99% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "QD-LED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'MSI MAG274QRF-QD (i1 Pro 2)'."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/msi-mag-274qrf-qd.ccss"]
+ccss_sources = ["msi-mag-274qrf-qd: https://colorimetercorrections.displaycal.net/hash/671e65f18071f888fd3168fc23cdf10e/MSI%20MAG274QRF-QD%20%28i1%20Pro%202%29.ccss"]
+traps = ["QD film on blue LED: spectrum has narrow red/green peaks, a WLED correction is wrong"]
+used_in = ["MSI MAG 274QRF-QD E2"]
+models = ["msi/mag-274qrf-qd-e2"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

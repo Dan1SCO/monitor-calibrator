@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Samsung (Tizen) web app of the pattern pack. It must be signed with the owner's own certificate (Tizen Studio and a
+     Samsung account) before a TV in developer mode accepts it; this program never signs or installs it. -->
+<widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="http://monitorcalibrator.example/MCPatches" version="1.0.0" viewmodes="maximized">
+  <tizen:application id="MCPatches.Patches" package="MCPatches" required_version="6.0"/>
+  <content src="index.html"/>
+  <feature name="http://tizen.org/feature/screen.size.all"/>
+  <icon src="icon.png"/>
+  <name>Patches</name>
+  <tizen:profile name="tv-samsung"/>
+  <tizen:setting screen-orientation="landscape" context-menu="disable" background-support="disable" encryption="disable" install-location="auto" hwkey-event="enable"/>
+</widget>

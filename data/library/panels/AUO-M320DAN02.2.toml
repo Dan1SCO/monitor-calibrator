@@ -1,0 +1,15 @@
+maker = "AU Optronics"
+part_numbers = ["M320DAN02.2"]
+tech = "IPS"
+backlight = "WLED + quantum dot film"
+gamut = "wide (142.5% sRGB relative; 98% DCI-P3 and 100% Adobe RGB listed)"
+native_contrast = "~1000:1"
+ccss_notes = "QD-LED family"
+traps = ["8-bit panel with FRC added by the scaler (10-bit selectable up to 120Hz over DP)"]
+used_in = ["Corsair XENEON 32QHD165"]
+sources = ["https://tftcentral.co.uk/reviews/corsair-xeneon-32qhd165"]
+ccss = "QD-LED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+models = ["corsair/xeneon-32qhd165"]

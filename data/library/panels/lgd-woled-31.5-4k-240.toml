@@ -1,0 +1,15 @@
+# 31.5 inch 4K 240 Hz WOLED (Acer Predator X32 X3, ASUS PG32UCDP class)
+maker = "LG Display"
+part_numbers = ["part not found"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3 (about 98% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Acer X32 X User WG (i1 Pro 2)'."
+ccss_family = "WOLED"
+ccss_files = ["ccss/acer-x32-x.ccss"]
+ccss_sources = ["acer-x32-x: https://colorimetercorrections.displaycal.net/hash/c166d2b2eed9896cf037fc7468f828be/Acer%20X32%20X%20User%20WG%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: use fixed small patches", "OLED care features off"]
+used_in = ["Acer Predator X32 X3"]
+models = ["acer/predator-x32-x3"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

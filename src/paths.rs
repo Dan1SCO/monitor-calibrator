@@ -50,8 +50,10 @@ pub fn data_dir() -> PathBuf {
     stick_root().join("data")
 }
 
-pub fn results_dir() -> PathBuf {
-    stick_root().join("results")
+/// `Displays/`: one folder per screen (`<Name>/{Profiles,Backups,Reports,Work}`), the names people gave their
+/// screens, and `Visits/` for the files of a start that belong to no one screen.
+pub fn displays_dir() -> PathBuf {
+    stick_root().join("Displays")
 }
 
 /// The Argyll `bin` folder: `MONITOR_CALIBRATOR_ARGYLL`, else `tools/<platform>/bin` on the stick.

@@ -1,0 +1,15 @@
+# 27 inch QHD 165 Hz IPS (Gigabyte AORUS FI27Q-X)
+maker = "Sharp"
+part_numbers = ["LQ270T1JG04"]
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (about 90% DCI-P3)"
+native_contrast = "~1000:1"
+ccss = "WLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'GIGA-BYTE TECHNOLOGY CO., LTD. AORUS FI27Q-X (i1 Pro 2)'."
+ccss_family = "WLED"
+ccss_files = ["ccss/gigabyte-aorus-fi27q-x.ccss"]
+ccss_sources = ["gigabyte-aorus-fi27q-x: https://colorimetercorrections.displaycal.net/hash/5bea3f5b90308490d3f51cf3abe8ede7/GIGA-BYTE%20TECHNOLOGY%20CO.%2C%20LTD.%20AORUS%20FI27Q-X%20%28i1%20Pro%202%29.ccss"]
+traps = ["sRGB mode locks colour channels"]
+used_in = ["Gigabyte AORUS FI27Q-X"]
+models = ["gigabyte/aorus-fi27q-x"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

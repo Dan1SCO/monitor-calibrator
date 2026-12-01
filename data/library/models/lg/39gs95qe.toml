@@ -1,0 +1,19 @@
+brand = "LG"
+model = "UltraGear 39GS95QE-B"
+aliases = ["39GS95QE", "34GS95QE-B (34in sibling, same family)"]
+panel = "lgd-woled-39-uwqhd"   # TFTCentral lists 39in 3440x1440 WOLED, module TBC
+size_in = 39
+resolution = "3440x1440"
+max_hz = 240
+year = 2024
+srgb_mode = "Game Mode > sRGB (assumed LG OLED family; unverified)"
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Screen Move", osd_path = "OLED Care > Screen Move off" },
+  { feature = "HDR / Windows HDR", osd_path = "Game Mode > HDR Effect off" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" },
+]
+ddc = "Not verified."
+factory_calibrated = true
+notes = "Low confidence entry: panel class from the TFTCentral panel database."
+sources = ["https://tftcentral.co.uk/monitor_panel_parts"]

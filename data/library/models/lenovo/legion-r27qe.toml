@@ -1,0 +1,20 @@
+brand = "Lenovo"
+model = "Legion R27qe"
+aliases = ["R27qe 180Hz"]
+panel = "BOE-ME270QHB-NF0"   # single forum list; confidence medium
+size_in = 27
+resolution = "2560x1440"
+max_hz = 180
+year = 2024
+srgb_mode = "unverified (99% sRGB / 90% DCI-P3 claimed)"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "HDR / dynamic contrast", osd_path = "HDR off in Windows" },
+  { feature = "MPRT strobe", osd_path = "Gaming > Extreme/MPRT Off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+sources = [
+  "https://www.displayspecifications.com/en/comparison/4f3e336744",
+  "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/",
+]

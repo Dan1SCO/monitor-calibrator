@@ -1,0 +1,25 @@
+brand = "Dell"
+model = "Alienware AW3225QF"
+aliases = ["AW3225QF", "Alienware 32 4K QD-OLED Gaming Monitor AW3225QF", "mfr part 6F7D4"]
+# edid: PnP "DEL"; product code not found
+panel = "samsung-qdoled-gen3-32-4k-240"   # was samsung-qdoled-gen3-32-4k
+size_in = 31.6
+resolution = "3840x2160"
+max_hz = 240
+year = 2024
+srgb_mode = "OSD > Color > Preset Mode = Creator, Color Space = sRGB, then set Gamma manually to 2.2 (firmware bug: gamma defaults to 1.8 on entering the mode; not remembered between sRGB and DCI-P3). TFTCentral: 99.4% absolute / 104.7% relative sRGB, dE 1.7, white 6372K. Brightness, contrast and gamma adjustable; no RGB control."
+modes_locking_colour = ["Creator (sRGB / DCI-P3): brightness, contrast, gamma only", "Standard: brightness and contrast only"]
+measure_off = [
+  { feature = "HDR (Windows HDR and OSD)", osd_path = "Windows Settings > Display > HDR off" },
+  { feature = "OLED care / panel protection (Dell cannot disable the logo-detection brightness limiter)", osd_path = "OSD > Others > OLED care (path not verified)" },
+  { feature = "G-Sync Compatible / VRR while measuring", osd_path = "GPU driver" },
+]
+ddc = "OSD has DDC/CI on/off (user guide). RGB gain only in Custom Color preset. User-updatable firmware (M2B103 at TFTCentral test). Gamma 0x72 not verified. DP 1.4 with DSC; 2x HDMI 2.1."
+factory_calibrated = true
+notes = "Factory report in box for sRGB and DCI-P3. Creator DCI-P3 mode is poorly set up (gamma should be 2.6). Native Standard mode: 136.6% sRGB relative, white 6192K. Same Gen 3 32-inch Samsung panel as the Dell S3225QC, MSI MPG 321URX and ASUS PG32UCDM class."
+sources = [
+  "https://tftcentral.co.uk/reviews/dell-alienware-aw3225qf",
+  "https://www.techspot.com/review/2814-dell-alienware-aw3225qf/",
+  "https://dl.dell.com/content/manual84466845-alienware-aw3225qf-monitor-user-s-guide.pdf?language=en-us",
+  "https://www.displayspecifications.com/en/comparison/402e353b46",
+]

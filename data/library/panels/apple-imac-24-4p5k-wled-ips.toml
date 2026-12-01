@@ -1,0 +1,18 @@
+maker = "not found"
+part_numbers = []
+tech = "IPS"
+backlight = "WLED"
+gamut = "~P3 (100 percent per LaptopMedia)"
+native_contrast = "not found"
+ccss_notes = "WLED (PFS P3), same family as MacBook Air. DisplayCAL DB 'Apple iMac' CCMX 'i1 DisplayPro, ColorMunki Display & iMac (i1 Pro 2)' (2026-05-24); CCSS: use an Apple Built-in Retina WLED sample or generic 'LCD PFS Phosphor WLED IPS, 99% P3 (MacBook Pro Retina 2016)'."
+traps = ["Factory auto brightness is on and too bright for editing", "One review reported avg dE 4.9 on a unit: check for per-unit variance"]
+used_in = ["Apple iMac 24-inch 4.5K Retina"]
+sources = [
+  "https://laptopmedia.com/review/apple-imac-m4-review-theres-one-hidden-crucial-detail-no-one-talks-about/",
+  "https://photographylife.com/how-to-calibrate-apple-mac-monitor",
+]
+ccss = "PFS_Phosphor. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "PFS_Phosphor"
+ccss_files = []
+ccss_sources = []
+models = ["apple/imac-24-m4"]

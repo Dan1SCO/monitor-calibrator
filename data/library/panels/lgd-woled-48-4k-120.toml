@@ -1,0 +1,15 @@
+# 48 inch 4K 120 Hz WOLED (LG 48GQ900)
+maker = "LG Display"
+part_numbers = ["part not found"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3 (about 98% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. No exact DisplayCAL database entry found: use the generic family."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = []
+traps = ["ABL strong at 48 inch: use fixed small patches", "auto dimming (ASBL) must be off"]
+used_in = ["LG UltraGear 48GQ900-B"]
+models = ["lg/48gq900"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

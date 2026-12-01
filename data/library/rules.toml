@@ -1,0 +1,93 @@
+# How the generic code turns library facts into the kit's own terms. Nothing here is code: change a line, no rebuild.
+
+# Correction files the kit leaves out: not counted by `library`, not copied to the stick. The owner dropped projector
+# support, and the files stay in the library folder untouched (nothing is deleted).
+exclude_ccss_prefix = ["projector-"]
+
+# Library `ccss_family` -> the kit's panel type (a key of data/ccss/panel-types.toml, which names the fallback
+# correction file for the type).
+[family_tech]
+"QD-OLED" = "qd-oled"
+"WOLED" = "woled"
+"WLED" = "wled-ips"
+"PFS_Phosphor" = "pfs-ips"
+"RG_Phosphor" = "rg-phosphor-ips"
+"QD-LED" = "qd-led"
+
+# Panels whose id says more than the family does. The first rule whose prefix matches wins.
+[[tech_override]]
+panel_prefix = "apple-liquid-retina-wled"
+tech = "apple-p3-led"
+
+[[tech_override]]
+panel_prefix = "apple-imac"
+tech = "apple-p3-led"
+
+[[tech_override]]
+panel_prefix = "apple-liquid-retina-xdr"
+tech = "apple-miniled"
+
+[[tech_override]]
+panel_prefix = "apple-pro-display-xdr"
+tech = "apple-miniled"
+
+[[tech_override]]
+panel_prefix = "apple-studio-display-xdr"
+tech = "apple-miniled"
+
+# Measuring traps as the kit's yes/no flags. A flag is on when any listed word is found (ignoring case) in the
+# panel's tech, backlight, traps or gamut text, or in a feature the model says to switch off. The kit's own
+# data/monitors/*.toml overrides a flag per model.
+[[trap]]
+flag = "oled_dims_static"
+panel_text = ["OLED"]
+feature_text = ["Static Screen", "OLED Care", "pixel shift", "ABL", "static dimming"]
+
+[[trap]]
+flag = "local_dimming"
+panel_text = ["local dimming", "mini-LED", "FALD", "full array", "Variable Backlight"]
+feature_text = ["local dimming", "Variable Backlight", "Dimming Zone"]
+
+[[trap]]
+flag = "needs_gamut_clamp"
+gamut_text = ["wide", "Adobe", "P3", "2020"]
+
+# A built-in screen has no useful EDID model. It is matched on the computer's own model name (the Mac's
+# "Model Name" and chip, for example "MacBook Air Apple M5"), checked top to bottom: the first rule whose text is
+# found (and, when given, one of `also_contains_any` too) wins.
+[[built_in]]
+computer_contains = "MacBook Air"
+model = "apple/macbook-air-13-15-m2-m5"
+
+[[built_in]]
+computer_contains = "MacBook Pro"
+model = "apple/macbook-pro-14-16-m4-m5-xdr"
+# A MacBook Pro with an M4 or later chip has the quantum-dot film; the earlier ones (next rule) the KSF red film.
+also_contains_any = ["M4", "M5"]
+
+[[built_in]]
+computer_contains = "MacBook Pro"
+model = "apple/macbook-pro-14-16-m1-m3-xdr"
+
+[[built_in]]
+computer_contains = "iMac"
+model = "apple/imac-24-m4"
+
+# Pre-select the panel type of a screen the library does not know, from the primaries its EDID reports (CIE xy).
+# The first rule that fits wins, and the person can still change it. Only the one reading that is not ambiguous is
+# listed: a wide-gamut LCD (the red and green are far out, as with a phosphor or quantum-dot backlight). An OLED
+# cannot be told apart from an ordinary LED screen by these numbers, so nothing else is guessed.
+[[infer]]
+tech = "pfs-ips"
+red_x_min = 0.675
+green_y_min = 0.675
+
+# A screen nothing else matched and that is smaller than this (portable monitors, 7 to 10 inch HDMI screens) gets the
+# generic small-screen model: measure, correct with a curve applied by the computer, and say that the curve is lost on any
+# other source.
+[small_display]
+max_inches = 11.0
+model = "generic-small/amazon-generic-small"
+# Models on these panels (Dell portables, travel and 8-inch screens) have no gain the kit can set, so the same warning is
+# shown for them at any size: the correction is a curve this computer applies and it is lost on another source.
+curve_only_panels = ["generic-wled-ips-small"]

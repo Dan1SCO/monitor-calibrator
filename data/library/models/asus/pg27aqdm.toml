@@ -1,0 +1,25 @@
+brand = "ASUS"
+model = "ROG Swift OLED PG27AQDM"
+aliases = ["PG27AQDM"]
+# edid: not found
+panel = "lgd-lw270ahq-erg1"   # was LGD-LW270AHQ-ERG2
+# panel hint: LG Display 26.5" QHD WOLED (same panel as LG 27GR95QE). ccss family: WOLED.
+size_in = 26.5
+resolution = "2560x1440"
+max_hz = 240
+year = 2023
+srgb_mode = "Two ways. (1) GameVisual > sRGB Mode: 6500K and sRGB gamut, but locks Saturation, Color Temp, Sharpness, Contrast; borderline factory calibrated. (2) Preferred for profiling: Color menu > Display Color Space DCI-P3 -> sRGB; does not lock settings but does not adjust white balance, so adjust RGB gains yourself (Monitors Unboxed found this more accurate than the sRGB mode)."
+modes_locking_colour = ["sRGB (GameVisual)", "Racing (Saturation, Sharpness)", "MOBA (Saturation)"]
+measure_off = [
+  { feature = "OLED Anti-Flicker / Uniform Brightness (ABL-style dimming)", osd_path = "OSD OLED Care menu - exact names unverified, check on unit" },
+  { feature = "Auto dimming / Neo Proximity Sensor / Screen Saver / Screen Move", osd_path = "OSD OLED Care menu - disable while measuring, re-enable after" },
+  { feature = "HDR", osd_path = "off in Windows and OSD for SDR measuring" },
+]
+ddc = "Not verified. Treat DDC/CI as unconfirmed; full RGB gain control exists in User mode and in DCI-P3/sRGB colour-space modes."
+factory_calibrated = false
+notes = "Monitors Unboxed: shipped with strong blue tint, unclamped gamut in default mode; built-in sRGB mode only borderline calibrated. Matte coating."
+sources = [
+  "https://www.youtube.com/watch?v=R0AkfhZp70w",
+  "https://dlcdnets.asus.com/pub/ASUS/LCD%20Monitors/PG27AQDM/ASUS_PG27AQDM_UM_EN.pdf?model=PG27AQDM",
+  "https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/",
+]

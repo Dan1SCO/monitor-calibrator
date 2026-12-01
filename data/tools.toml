@@ -19,3 +19,19 @@ sha256 = "b1f27d638ddca054db3f5ff866410d5b36f179770cee5591f116352b1853d957"
 platform = "mac-x64"
 url = "https://www.argyllcms.com/Argyll_V3.5.0_osx10.6_x86_64_bin.tgz"
 sha256 = "69fcab29d555890434e90c91f7a2b86f0a21551f194dd816a8681d0f7e99a01d"
+
+# ffmpeg, for the signal check (reads a USB capture device) and the television pattern video. Windows gets the pinned
+# GyanD "essentials" build (GPL, has DirectShow); the Mac has no pinned build: the program uses the ffmpeg already on
+# the computer (Homebrew's, `brew install ffmpeg`). Each `files` entry is "path inside the archive after the top folder
+# is removed" = "name under tools/<platform>/".
+[ffmpeg]
+version = "9.1"
+licence_url = "https://www.gnu.org/licenses/gpl-3.0.txt"
+source_url = "https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz"
+build_url = "https://www.gyan.dev/ffmpeg/builds/"
+
+[[ffmpeg.package]]
+platform = "win"
+url = "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip"
+sha256 = "b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd"
+files = { "bin/ffmpeg.exe" = "ffmpeg.exe", "LICENSE" = "FFMPEG-LICENSE.txt" }

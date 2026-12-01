@@ -1,0 +1,23 @@
+brand = "LG"
+model = "UltraGear 27GN880-B"
+aliases = ["27GN880", "27GN88A-B (LM270WQA-SSA1 variant)"]
+panel = "LGD-LM270WQA-SSA2"     # per LEDStrain list (AlanSmith); also used in 27GL850, 27GN850
+size_in = 27
+resolution = "2560x1440"
+max_hz = 144
+year = 2020
+srgb_mode = "Game Mode > sRGB if present; not confirmed for this model. 27GN850/27GL850 family has an sRGB preset."
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "HDR Effect", osd_path = "Game Mode > HDR Effect off" },
+  { feature = "Smart Energy Saving", osd_path = "General > Smart Energy Saving off" },
+  { feature = "Black Stabilizer", osd_path = "Game Adjust > Black Stabilizer default" },
+  { feature = "Response Time Faster (overshoot)", osd_path = "Game Adjust > Response Time = Fast" },
+]
+ddc = "Not verified. LG Nano IPS monitors accept DDC/CI; the 27GL850 lists DDC/CI and 6-axis control."
+factory_calibrated = true
+notes = "Factory colour calibrated per displayspecifications. 98% DCI-P3 Nano IPS, no local dimming (edge HDR10 only)."
+sources = [
+  "https://www.displayspecifications.com/en/comparison/44a934ab61",
+  "https://ledstrain.org/d/2681-how-to-buy-an-8bit-panel-monitor",
+]

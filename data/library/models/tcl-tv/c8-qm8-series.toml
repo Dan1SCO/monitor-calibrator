@@ -1,0 +1,64 @@
+# TCL C8-class mini-LED TVs: US QM8 (2023), QM851G (2024), QM8K (2025); EU C845 (2023), C855 (2024), C8K (2025); 2026 C8L / QM8L
+brand = "TCL"
+model = "C8 / QM8 series (QM8, QM851G, QM8K, C845, C855, C8K, C8L, QM8L)"
+aliases = ["65QM8", "QM850G", "QM851G", "65QM8K", "98QM8K", "C845", "C855", "C8K", "C8L", "QM8L"]
+# EDID not found.
+panel = "tcl-tv-qd-minileds-va"
+size_in = [50, 55, 65, 75, 85, 98]
+resolution = "3840x2160"
+max_hz = 144
+year = 2023
+srgb_mode = "none"
+modes_locking_colour = ["UNVERIFIED"]
+measure_off = [
+  { feature = "Adaptive Brightness, Adaptive Content, Adaptive Color Temperature", osd_path = "Settings > Display and Sound > Intelligent Picture (Smart Settings), all Off (https://www.reviewed.com/televisions/content/tcl-qm8-mini-led-tv-review, https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/)" },
+  { feature = "Dynamic Contrast, Black Stretch, Dynamic Brightness, Micro Contrast", osd_path = "Display and Sound > Picture > Brightness: all Off (https://www.reviewed.com/televisions/content/tcl-qm8-mini-led-tv-review)" },
+  { feature = "Local Contrast (local dimming)", osd_path = "Can be Off, Low or High (https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/). Reviewers measure on High; a tester says QM8 behaved fine with it on or off (https://h-m-entertainment.com/tcl-qm8-qm850g-review/). Off gives a flat backlight for profiling" },
+  { feature = "Peak Luminance / Dynamic Tone Mapping (HDR)", osd_path = "Display and Sound > Picture > Brightness (https://www.tcl.com/usca/content/dam/tcl/product/home-theater/user-guides/qmxk/GoogleTV%20User%20Guide_98QM8K%20US_EN.pdf); Dynamic Tone Mapping Off for HDR measurements (Reviewed)" },
+  { feature = "Dynamic Color, Blue Light Filter, noise reduction (Digital NR, NR, Gradation Clear), motion (Motion Clarity, LED Motion Clear)", osd_path = "Picture > Color / Clarity / Motion: all Off (same Reviewed and User Guide pages)" },
+  { feature = "Eye Health Protection / Adaptive Brightness", osd_path = "Picture > Eye Health Protection (TCL User Guide, same PDF)" },
+]
+ddc = "Calman Ready DDC pairing: Settings > Picture > Advanced Settings > Expert Calibration > DDC > Pairing DDC Client, mode Movie (https://www.portrait.com/resource-center/tcl-autocal-guide/). Guide lists 2023 C80/C84, 2024 C85, 2025 C8K, 2026 C8L as models but says 2024-2026 are not yet supported until a firmware update expected in fall 2026; 2024-2026 are manual-calibration for now (https://www.portrait.com/legacy-downloads/). DDC option exists only on C855 or higher in 2024 (https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/)."
+factory_calibrated = false
+notes = "A 2024 forum post says the new Filmmaker profile equals Movie when settings match, nothing about locked gains (https://xdaforums.com/t/tcl-2024-google-tvs-p655-p755-c655-c655-pro-c765-t8b-c855-115x955.4666345/page-46). QM8 2023 65in: Movie most accurate, Calman measured average DeltaE about 4 (TechRadar) or about 2.5 (Reviewed), gamma set to 2.4 for SDR in Reviewed. C855 2024: Smart HDR was judged best by one reviewer; the 2024 Filmmaker profile exists. QM8K 2025: DeltaE 1.9 grayscale, 0.8 colour (TechRadar). QM8L 2026 Filmmaker measured DeltaE 3.7 in Tom's Guide (https://www.tomsguide.com/tvs/tcl-qm8l-vs-qm9k-is-the-new-sqd-tv-worth-it): a 2026 QM8L is not the same panel as the QM8K (SQD) and its menu was not read. QM8 owners post 2-point R gain -26 and 20-point offsets after the V291 firmware (https://www.avsforum.com/threads/cheat-sheet-for-tcl-qm8.3290060): unit-specific, do not copy."
+unverified = ["max_hz (144 is the 2025 QM8K; 2023 QM8 is lower)", "size_in", "QM8L / C8L menu and white balance path (only one measurement found)", "C845/C855/C8K EU menu names (US pages used)", "whether Filmmaker Mode locks the white balance on 2025 sets", "EDID"]
+sources = [
+  "https://www.reviewed.com/televisions/content/tcl-qm8-mini-led-tv-review",
+  "https://www.techradar.com/reviews/tcl-qm8",
+  "https://www.techradar.com/televisions/tcl-qm8k-review",
+  "https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/",
+  "https://www.avsforum.com/threads/cheat-sheet-for-tcl-qm8.3290060",
+  "https://www.portrait.com/resource-center/tcl-autocal-guide/",
+  "https://www.tcl.com/usca/content/dam/tcl/product/home-theater/user-guides/qmxk/GoogleTV%20User%20Guide_98QM8K%20US_EN.pdf",
+  "https://www.tomsguide.com/tvs/tcl-qm8l-vs-qm9k-is-the-new-sqd-tv-worth-it",
+]
+
+[tv]
+class = "tv"
+path_root = "Home > Settings > All settings > Display and Sound > Picture (EU: Settings > Picture > Advanced Settings > Expert) (https://www.tcl.com/usca/content/dam/tcl/product/home-theater/user-guides/qmxk/GoogleTV%20User%20Guide_98QM8K%20US_EN.pdf, https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/)"
+
+[tv.picture_mode]
+best = "Filmmaker Mode on 2024-2026 (QM8K: Filmmaker most accurate, https://www.theverge.com/tech/843074/tcl-qm9k-mini-led-tv-review; the same applies to the whole 2025 lineup per Verge and CE-Sphere). Movie on 2023 QM8 and C845 (https://www.reviewed.com/televisions/content/tcl-qm8-mini-led-tv-review). Dolby Vision: Dark (C855 guide) or Light (QM9K, CE-Sphere)"
+avoid = ["Vivid", "Standard", "Sports", "Intelligent"]
+tip = "Run SDR, HDR10 and Dolby Vision separately: each content format has its own settings (https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/). Display and Sound > Picture > Apply All Picture Settings chooses all inputs or only the current input."
+
+[tv.white_balance]
+layout = "Picture > Color > White Balance (2-point R/G/B gain and offset) and 20-point R/G/B (https://www.avsforum.com/threads/cheat-sheet-for-tcl-qm8.3290060). Color Space Custom unlocks Red/Green/Blue/Yellow/Cyan/Magenta R/G/B sliders (same page)"
+warning = "TCL shifts the grey scale with Color Temperature: Warm (-5) is used by reviewers (avpasion, avsforum). Values are per-unit."
+colour_management = "Color Space: Auto, Rec.601, Rec.709, BT.2020, DCI-P3 or Custom (https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/)"
+
+[tv.gamma]
+options = ["0 to 4 (index, not a value)"]
+note = "On the 2024 C855 the gamma setting is an index: 2 equals about 2.4 and 0 equals about 2.2, with 3 used by the guide for SDR (https://www.avpasion.com/guia-configurar-imagen-tcl-2024-c855-settings/). On 2025 US sets the default gamma is 2.2 and 2.4 can be selected (https://www.ce-sphere.com/home/tcl-65-inch-qm9k-qd-mini-led-review-44825575). UNVERIFIED which names appear on a given firmware."
+
+[tv.colour_space]
+settings = "Color Space Auto by default; Custom unlocks CMS (avsforum QM8 thread)"
+hdr = "HDR: Expert Options > HDR Peak Brightness setting available on C855 and above (avpasion)"
+
+[tv.hdmi_pc]
+label = "UNVERIFIED for QM8/QM8K. The C7K sibling supports chroma 4:4:4 at maximum resolution and refresh (https://www.choose.tv/de/fernseher/tests/tcl/tcl-c7k-qm7k_AFP). No input rename-to-PC step was found for TCL Google TV."
+game_mode = "Settings > System > Game Master turns on VRR up to 144 Hz (TCL User Guide). ALLM behaviour UNVERIFIED."
+hdmi_ports = "QM8K: HDMI 1 and 2 are 2.1, 3 and 4 are 2.0 (eARC on 4) (https://www.businessinsider.com/guides/tech/tcl-qm8k-qled-4k-tv-review)"
+
+[tv.range]
+control = "UNVERIFIED: no TCL Google TV HDMI range control was found in the pages read"

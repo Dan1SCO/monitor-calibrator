@@ -1,0 +1,19 @@
+# Hisense RGB MiniLED TVs 2026: UR8, UR9. Not a white LED plus film light source.
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "LCD with RGB mini-LED backlight: red, green and blue mini-LEDs make the colour directly (https://www.digitaltrends.com/home-theater/hisense-ur9-review/). Panel type (VA or other): UNVERIFIED"
+backlight = "UR9 980 zones, 180 Hz native, claimed 3500 nits; UR8 is the cheaper model (https://www.digitaltrends.com/home-theater/hisense-ur9-review/). A video review reports 0.000 nit black, but its transcript mixes U8/U9 names (https://www.youtube.com/watch?v=oBZQatRIZow), so UNVERIFIED for the UR9"
+gamut = "not found as measured numbers in the pages read"
+native_contrast = "not found"
+ccss = "None of the six README families fits an RGB LED source. QD-LED is the nearest (narrow R, G, B peaks), UNVERIFIED. A spectrum of the actual set is the right answer: with a spectrometer, use it."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+traps = [
+  "RGB backlight spectrum differs from every correction file here: a white-LED correction misreads this set. Measure the spectrum, or use the colorimeter uncorrected and label the result.",
+  "The first Tom's Guide UR9 sample was suspected faulty by Hisense and replaced: brightness and colour differed between units (https://www.tomsguide.com/tvs/qled-tvs/hisense-ur9-rgb-mini-led-tv-review), so unit variance is large.",
+  "Local dimming on an RGB zone changes the colour of white patches: use large patches and a grey surround.",
+]
+used_in = ["Hisense UR8", "Hisense UR9"]
+models = ["hisense-tv/ur8-ur9-rgb-minileds"]
+sources = ["https://www.digitaltrends.com/home-theater/hisense-ur9-review/", "https://www.tomsguide.com/tvs/qled-tvs/hisense-ur9-rgb-mini-led-tv-review"]

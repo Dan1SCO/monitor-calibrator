@@ -1,0 +1,21 @@
+brand = "BenQ"
+model = "MOBIUZ EX3210U"
+aliases = ["EX3210U"]
+panel = "AUO-M320QAN02.3"   # also in Dell G3223Q family (M320QAN02.C is a sibling); shared, merge later
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 144
+year = 2021
+srgb_mode = "none confirmed (99% Adobe RGB, 98% P3 wide gamut; check Display Mode > sRGB)"
+modes_locking_colour = ["FPS", "RPG", "Racing", "Cinema", "HDRi modes"]
+measure_off = [
+  { feature = "HDRi", osd_path = "Picture > HDRi Off" },
+  { feature = "Local dimming / HDR", osd_path = "HDR off in Windows and OSD" },
+  { feature = "Motion Blur Reduction", osd_path = "Gaming > Motion Blur Reduction Off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+sources = [
+  "https://www.displayspecifications.com/en/model/af752999",
+  "https://www.displayspecifications.com/en/comparison/c485356531",
+]

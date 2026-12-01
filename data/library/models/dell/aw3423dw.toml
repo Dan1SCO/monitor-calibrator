@@ -1,0 +1,26 @@
+brand = "Dell"
+model = "Alienware AW3423DW"
+aliases = ["AW3423DW", "Alienware 34 Curved QD-OLED Gaming Monitor AW3423DW", "Dell part 210-BCYE", "mfr part 4R75F"]
+# edid: PnP is "DEL"; product code not found in sources searched
+panel = "samsung-qdoled-gen1-34-uwqhd-175"   # was samsung-qdoled-gen1-34-wqhd
+size_in = 34.18
+resolution = "3440x1440"
+max_hz = 175
+year = 2022
+srgb_mode = "OSD > Color > Preset Mode = Creator, then Color Space = sRGB (this is the only place the sRGB clamp exists). Brightness defaults to 15% (~44 nits) in this mode; raise it. Gamma selectable 1.8/2.0/2.2/2.4/2.6; TFTCentral measured the clamp slightly tight (95.2% sRGB coverage), pcmonitors measured 98%."
+modes_locking_colour = ["Creator (sRGB / DCI-P3): brightness, contrast and gamma only, no RGB gain", "Standard: brightness and contrast only"]
+measure_off = [
+  { feature = "Windows HDR / HDR mode in OSD (HDR Peak 1000 and True Black change EOTF and dimming)", osd_path = "Windows Settings > Display > HDR off; OSD Display > HDR off" },
+  { feature = "OLED care functions (pixel refresh, panel protect; fans run after power off)", osd_path = "OSD > Others > OLED care (path not verified on hardware)" },
+  { feature = "G-Sync Ultimate / VRR while patches are shown", osd_path = "Nvidia Control Panel; not in OSD (path not verified)" },
+]
+ddc = "Has a G-Sync module (two fans). OSD has DDC/CI on/off (Others menu). RGB gain only reachable in Custom Color preset (TFTCentral calibrated there; optimal was 100/100/100). Gamma VCP 0x72 and write behaviour not verified. HDMI limited to 100 Hz, DP 175 Hz (8-bit above 144 Hz)."
+factory_calibrated = true
+notes = "Factory report in box: dE<2, gamma 2.2 (sRGB) or 2.6 (DCI-P3), 6500K. Creator DCI-P3 does NOT clamp the gamut (still ~110% relative P3). First-gen Samsung QD-OLED, glossy coating; ambient light lifts blacks, so measure in a dark room. DisplayCAL corrections database has a spectro-made entry 'Dell AW3423DW (i1 Pro 2)' (manufacturer_id DEL); the DWF can borrow it."
+sources = [
+  "https://tftcentral.co.uk/reviews/dell-alienware-aw3423dw-qd-oled",
+  "https://pcmonitors.info/reviews/dell-alienware-aw3423dw/",
+  "https://www.displayspecifications.com/en/comparison/c3eb306c91",
+  "https://www.dell.com/support/kbdoc/en-us/000198740/alienware-aw3423dw-monitor-fan-noise",
+  "https://hub.displaycal.net/forums/topic/alienware-aw3423dwf-calibration-settings/",
+]

@@ -1,0 +1,57 @@
+# Sony mini-LED BRAVIA: X95K (2022), X95L (2023), Bravia 9 (2024), Bravia 7 (2025), Bravia 5 (2025)
+brand = "Sony"
+model = "Bravia 9 / Bravia 7 / X95K / X95L (mini-LED)"
+aliases = ["K-65XR90", "K-75XR90", "K-85XR90", "XR-65X95L", "XR-65X95K", "Bravia 7", "Bravia 5"]
+# EDID not found.
+panel = "sony-tv-minileds-va"
+size_in = [55, 65, 75, 85, 98]
+resolution = "3840x2160"
+max_hz = 120
+year = 2022
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game"]
+measure_off = [
+  { feature = "Light sensor", osd_path = "Picture > Light sensor = Off (https://www.sony.com/electronics/support/articles/00190409). FlatpanelsHD deactivated it for calibration (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull)" },
+  { feature = "Power saving", osd_path = "Settings > System > Power and Energy > Energy Saver > Power Saving = Off (https://www.digitaltrends.com/home-theater/get-the-best-picture-from-your-sony-tv-change-these-settings/); on 2023+ it caps Brightness (https://www.sony.com/electronics/support/articles/00190409)" },
+  { feature = "Auto Picture Mode", osd_path = "Picture > Auto Picture Mode = Off (https://www.sony.com/electronics/support/articles/00190409)" },
+  { feature = "Auto local dimming", osd_path = "Picture > Brightness > Auto local dimming: Off is poor (washed-out colour, bleed), use High or Medium (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull; owners use High: https://www.avsforum.com/threads/sony-bravia-9-mini-led-discussion-thread.3299218/page-1095)" },
+  { feature = "Adv. contrast enhancer, Black adjust, Peak Luminance", osd_path = "Picture > Brightness: Off for accuracy (owner post lists Peak Luminance Off strictly for accuracy: https://www.avsforum.com/threads/sony-bravia-9-mini-led-discussion-thread.3299218/page-1095)" },
+  { feature = "Reality Creation, noise reduction, Smooth gradation, Motionflow, Live Color", osd_path = "Picture > Clarity and Motion: Off (https://www.elektroda.com/qa,sony-bravia-tv-picture-calibration.html)" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "Bravia 9: choose Professional or IMAX, both calibrate to the same precision; calibrated to BT.1886 with the blue primary reduced at the dark end on this LED LCD (unlike Sony OLED); direct gamma raise or lower in SDR and HDR (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull). Bravia 9 white balance has 20 points in total, ten in the menu plus ten unlocked via CalMAN (https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html). Bravia 9 owner SDR post: Professional, Brightness 4, Contrast 90, Gamma 0, Black level 50, Black adjust Off, Adv. contrast enhancer Off, Auto local dimming High, Expert 1 SDR and Expert 2 HDR (https://www.avsforum.com/threads/sony-bravia-9-mini-led-discussion-thread.3299218/page-1095). Bravia 7 menu and 20-point support were not read: UNCONFIRMED."
+sources = [
+  "https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull",
+  "https://www.avsforum.com/threads/sony-bravia-9-mini-led-discussion-thread.3299218/page-1095",
+  "https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html",
+  "https://www.sony.com/electronics/support/articles/00190409",
+  "https://helpguide.sony.net/tv/maep1/v1/en/contents/TP1001675534.html"
+]
+
+[tv]
+class = "tv"
+path_root = "Quick Settings > Settings > Display & Sound > Picture & Sound > Picture (https://helpguide.sony.net/tv/maep1/v1/en/contents/TP1001675534.html lists Bravia 9, 8, 8 II, 7, 5 and A95L together)"
+
+[tv.picture_mode]
+best = "Professional or IMAX (FlatpanelsHD: https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull). Dark room Professional, bright room Cinema (https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html, from a Bravia 8 review)"
+avoid = ["Standard", "Vivid (adds about 400 nit but oversaturates)", "Calm"]
+
+[tv.white_balance]
+layout = "Picture > Color > Adv. colour temperature: Basic (R/G/B-Gain -40 to 0, Bias -20 to +20) and Multi point (R/G/B-Offset -20 to +20, points 1 to N) (https://www.sony.com/electronics/support/articles/00190409; help guide: https://helpguide.sony.net/tv/maep1/v1/en/contents/TP1001675534.html with point count shown as ***p)"
+points = "Bravia 9: 10 in the menu plus 10 via CalMAN (AV Magazine, above); X95K, X95L and Bravia 7: UNCONFIRMED"
+per_colour = "Per colour adjustment, hue/saturation/lightness -20 to +20 on six colours (Sony USA, above)"
+color_temperature = "Expert 1 for SDR and Expert 2 for HDR works because both can be edited independently (https://www.avsforum.com/threads/sony-bravia-9-mini-led-discussion-thread.3299218/page-1095)"
+
+[tv.gamma]
+control = "Picture > Brightness > Gamma -3 to +3; direct control in SDR and HDR (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull)"
+
+[tv.colour_space]
+control = "UNCONFIRMED. Wide-gamut mini-LED reaches less of BT.2020 than QD-OLED (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull)."
+
+[tv.hdmi_pc]
+label = "Settings > Channels & Inputs > External inputs > HDMI signal format > Enhanced format (https://helpguide.sony.net/tv/gusltnr1/v1/en-us/04-09_02.html)"
+pc_content = "Use Graphics or Game picture mode for desktop use (https://www.sony.com/electronics/support/articles/00190409)."
+
+[tv.range]
+control = "HDMI video range Auto, Full, Limited (https://helpguide.sony.net/gbmig/14HJ1441/v1/uen/c_extinput_visettings.html)"

@@ -1,0 +1,33 @@
+brand = "MSI"
+model = "MPG 271QR QD-OLED X50"
+aliases = ["MPG 271QR X50", "MPG 272QR X50 (TFTCentral spelling)", "9S6-3CF49T-001"]
+# EDID product = MSI model code 3CF4 from the MSI user guide (decimal 15604). Confirmed on 1 Dec 2026 on the owner's units: `detect` read MSI 3CF4, EDID name "MPG 271Q X50", made 8/2025 (two units on one PC, both the same id).
+edid = [{ pnp = "MSI", product = "0x3CF4" }]
+panel = "samsung-qdoled-gen4-27-qhd-500"   # was samsung-qdoled-gen3u-27-qhd-500
+size_in = 26.5
+resolution = "2560x1440"
+max_hz = 500
+unverified = ["gamma 0x72 over DDC"]
+year = 2025
+srgb_mode = "OSD > Mode (Professional presets): sRGB, Adobe RGB, Display P3, Black-White. Greyed out under HDR and when AI Light Sensor is ON."
+modes_locking_colour = ["sRGB", "Adobe RGB", "Display P3", "Black-White"]
+measure_off = [
+  { feature = "HDR / DisplayHDR (True Black 500 / Peak 1000 / EOTF Boost). HDR input greys out Brightness, Contrast, Colour Temperature, Gamma, sRGB/Adobe/P3, Six-Axis", osd_path = "Windows HDR off; Gaming Features > DisplayHDR" },
+  { feature = "AI Light Sensor (auto colour temperature from ambient RGB sensor; blocks sRGB/Adobe/P3, Colour Temp, Contrast, Low Blue Light)", osd_path = "AI Navigator > AI Light Sensor = OFF" },
+  { feature = "AI Brightness (ambient auto brightness)", osd_path = "AI Navigator > AI Brightness = OFF" },
+  { feature = "AI Care Sensor > Adaptive DIM, Wake on Approach, Lock on Leave (dims screen when you look away: ruins meter reading)", osd_path = "AI Navigator > AI Care Sensor = OFF (or Active Mode Monitor Mode with Adaptive DIM OFF)" },
+  { feature = "AI Vision", osd_path = "AI Navigator > AI Vision = OFF" },
+  { feature = "MSI OLED Care > Static Screen Detection", osd_path = "MSI OLED Care > Static Screen Detection = OFF" },
+  { feature = "MSI OLED Care > Pixel Shift", osd_path = "MSI OLED Care > Pixel Shift = OFF" },
+  { feature = "Panel Protect cycle after >4 h use (LED blinks orange; pause measuring until done)", osd_path = "MSI OLED Care > Panel Protect" },
+  { feature = "MPRT (strobing, 240/360/480/500 Hz at QHD only)", osd_path = "Gaming Features > MPRT = OFF" },
+]
+ddc = "DDC/CI works and Gaming Intelligence profile import was used to drive presets on the owner's unit (see project memory: X50 presets via GI profile import with DDC/msimon read-back). sRGB mode is a preset, so gains are locked inside it; gamma 0x72 behaviour on this model should be re-read with the project's msimon tool before use."
+factory_calibrated = true
+notes = "Owner's own monitor. SDR typical 300 nits, True Black 500 in HDR. DisplayPort 2.1a UHBR20 so 500 Hz needs no DSC on DP; DSC toggle is in Gaming Features. Fan-less, graphene film heatsink."
+sources = [
+  "https://download-2.msi.com/archive/mnu_exe/monitor/MPG_271QR_QD-OLED_X50v1.0_English.pdf",
+  "https://www.msi.com/Monitor/MPG-271QR-QD-OLED-X50/Specification",
+  "https://tftcentral.co.uk/articles/gen-4-samsung-qd-oled-2025-panels-and-improvements",
+  "https://www.displayspecifications.com/en/comparison/620234ea87",
+]

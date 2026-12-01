@@ -1,0 +1,28 @@
+# Samsung Display QD-OLED TV panel, 55/65/77 inch 4K. Used by Samsung S95B/S95C/S95D/S95F, Samsung S90C/S90D/S90F (QD sizes only), Sony A95K/A95L and Sony Bravia 8 II
+maker = "Samsung Display"
+part_numbers = ["module numbers not found"]
+tech = "QD-OLED"
+backlight = "OLED"
+gamut = "wide, about P3 and beyond in native mode (Sony markets it as XR Triluminos Max)"
+native_contrast = "true black, effectively infinite"
+ccss = "QD-OLED. No TV-specific DisplayCAL database entry was checked or downloaded for this pass: use the QD-OLED family, or borrow the monitor QD-OLED files listed in panels/samsung-qdoled-gen3-32-4k-240.toml (same emitter material, different generation: a measured spectrum of the actual TV beats both). UNCONFIRMED whether the database holds a TV-specific QD-OLED file (search manufacturer SAM or SNY at the database URL)."
+ccss_family = "QD-OLED"
+ccss_files = []
+ccss_sources = []
+ccss_notes = "Panel generation varies: Samsung says S95D/S90D use a 3rd generation QD-OLED panel (https://www.hdtvtest.co.uk/news/Samsungs-2024-QD-OLED-TVs-have-higher-brightness-and-anti-glare-tech); Sony says Bravia 8 II uses its 'latest QD-OLED' and the A95L stays on the first-gen panel in 77 inch (https://www.t3.com/tech/tvs/best-sony-tv-2025-bravia-9-mini-led-to-bravia-8-ii-qd-oled-and-beyond)."
+traps = [
+  "ABL: white patch luminance falls with window size, use one fixed small patch size (about 10 percent window) for every reading; the TV also dims static content, so keep patches changing or use short reads",
+  "S95D and S95F carry a glare-free (matte) coating and the S90D/S90F a matte/gloss variant: the coating changes ambient-light black level, not the spectrum. Measure in a dark room",
+  "Samsung S90C/S90D/S90F/S85F sold as one model number can ship with either this panel or a WOLED panel depending on size and region: check the size rule in the model file before choosing a family (https://www.thelec.net/news/articleView.html?idxno=4750)",
+  "OLED care (pixel shift, static dimming, panel protect cycle) should be finished or off while measuring"
+]
+used_in = ["Samsung S95 series", "Samsung S90 series (55/65/77 inch)", "Sony A95 series (A95K, A95L)", "Sony Bravia 8 II"]
+models = ["samsung-tv/s95-series-qdoled", "samsung-tv/s90-series-oled", "sony-tv/a95-bravia8ii-qdoled"]
+sources = [
+  "https://www.thelec.net/news/articleView.html?idxno=4750",
+  "https://www.digitaltrends.com/home-theater/samsung-2025-tv-buying-guide/",
+  "https://www.hdtvtest.co.uk/news/Samsungs-2024-QD-OLED-TVs-have-higher-brightness-and-anti-glare-tech",
+  "https://electronics.sony.com/tv-video/televisions/all-tvs/p/k55xr80m2",
+  "https://www.displayspecifications.com/en/comparison/d66c348b05",
+  "https://colorimetercorrections.displaycal.net/"
+]

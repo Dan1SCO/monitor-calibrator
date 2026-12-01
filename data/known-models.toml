@@ -1,7 +1,118 @@
-# Facts about how accurate known displays are out of the box, used to pick the best reference display.
-# Every entry needs a source; the program drops an entry without one and never shows a fact it cannot cite.
-# [[model]]
-# model = "MacBook Air 13-inch (M-series)"
-# accuracy_score = 0.0..1.0
-# factory_calibrated = true
-# source = "https://..."
+# How accurate known screens are straight from the box, used to help pick the best reference screen.
+#
+# Every entry is a cited number from a reviewer's own measurement and carries its source; the program drops an entry
+# without one and never shows a fact it cannot cite. The score is worked out here, not typed in: 1 - dE / worst_de,
+# using the greyscale dE when the source gives one, else the average colour dE. An entry can state `accuracy_score`
+# itself only with a reason in `note`. The first entry that fits a screen scores it; the others are shown as further
+# sources. `library` is the id of the model in data/library/models/ ("<brand>/<file>"); `name_contains` is for a
+# model the library does not hold.
+#
+# Instruments: dE here is CIEDE2000 unless the reviewer states another formula. Different meters and software read
+# a little differently, so treat these as a ranking aid, not a measurement of the owner's unit.
+
+[scoring]
+# A greyscale or colour dE at or above this scores 0.
+worst_de = 6.0
+
+# ---- Apple built-in screens (research note "Monitor Panel Reference Measurements", Apple findings) --------------
+
+[[model]]
+model = "MacBook Air 13-inch (M5)"
+library = "apple/macbook-air-13-15-m2-m5"
+greyscale_de = 3.3
+colour_de_avg = 2.1
+colour_de_max = 4.0
+white_k = 7127
+factory_calibrated = true
+instrument = "X-Rite i1Pro 3 with CalMAN (Notebookcheck)"
+source = "https://www.notebookcheck.net/Insane-performance-and-efficiency-without-fans-Apple-MacBook-Air-13-M5-Entry-Review.1242707.0.html"
+note = "Gamma 2.22, 98.1% P3, black 0.38 cd/m2. The review calls the factory calibration 'not that great', with a distinct blue cast."
+
+[[model]]
+model = "MacBook Air 13-inch (M4)"
+library = "apple/macbook-air-13-15-m2-m5"
+greyscale_de = 2.0
+colour_de_avg = 1.4
+colour_de_max = 2.8
+white_k = 6876
+factory_calibrated = true
+instrument = "X-Rite i1Pro 3 with CalMAN (Notebookcheck)"
+source = "https://www.notebookcheck.net/Insane-performance-and-efficiency-without-fans-Apple-MacBook-Air-13-M5-Entry-Review.1242707.0.html"
+note = "Table of the M5 review, M4 column. Apple did not change the Air panel between the M4 and M5."
+
+[[model]]
+model = "MacBook Pro 14-inch (M5)"
+library = "apple/macbook-pro-14-16-m4-m5-xdr"
+greyscale_de = 1.3
+colour_de_avg = 1.0
+colour_de_max = 2.2
+white_k = 6549
+factory_calibrated = true
+instrument = "X-Rite i1Pro 3 with CalMAN (Notebookcheck)"
+source = "https://www.notebookcheck.net/Insane-performance-and-efficiency-without-fans-Apple-MacBook-Air-13-M5-Entry-Review.1242707.0.html"
+note = "Table of the Air M5 review, MacBook Pro 14 M5 mini-LED column (nano-texture)."
+
+[[model]]
+model = "MacBook Pro 14/16-inch (M4 Max)"
+library = "apple/macbook-pro-14-16-m4-m5-xdr"
+colour_de_avg = 0.7
+colour_de_max = 1.7
+factory_calibrated = true
+instrument = "CR-250-RH spectroradiometer with CalMAN (Greg Benz)"
+source = "https://gregbenzphotography.com/hdr-photos/apple-xdr-monitor-calibration-accuracy/"
+note = "Factory dE 0.7 average, 1.7 maximum on one M4 Max."
+
+[[model]]
+model = "MacBook Pro 14/16-inch (M1, five years old)"
+library = "apple/macbook-pro-14-16-m1-m3-xdr"
+colour_de_avg = 2.8
+factory_calibrated = true
+instrument = "CR-250-RH spectroradiometer with CalMAN (Greg Benz)"
+source = "https://gregbenzphotography.com/hdr-photos/apple-xdr-monitor-calibration-accuracy/"
+note = "A five-year-old M1 MacBook Pro: dE 2.8 average, and about 15% dim until Fine-Tune Calibration. Age matters: the 2021 to 2023 Pros drift."
+
+# ---- MSI and ASUS screens in the kit ---------------------------------------------------------------------------
+
+[[model]]
+model = "MSI MPG 271QR QD-OLED X50"
+library = "msi/mpg-271qr-x50"
+greyscale_de = 3.68
+colour_de_avg = 5.43
+colour_de_max = 8.4
+white_k = 6250
+factory_calibrated = true
+instrument = "TechPowerUp review, default Eco mode"
+source = "https://www.techpowerup.com/review/msi-mpg-271qr-qd-oled-x50/7.html"
+note = "Default boot mode (Eco), not the sRGB mode: red high, blue low. Display Ninja measured dE 3.11 average and 8.03 maximum in User or Eco mode, white about 6250 K (Calibrite Display Pro HL with DisplayCAL and HCFR): https://www.displayninja.com/msi-mpg-271qr-qd-oled-x50-review/"
+
+[[model]]
+model = "ASUS ROG Swift PG27AQN"
+library = "asus/pg27aqn"
+greyscale_de = 2.1
+colour_de_avg = 1.8
+colour_de_max = 3.4
+white_k = 6659
+factory_calibrated = true
+instrument = "UPRtek MK550T spectroradiometer, i1 Pro 2, i1 Display Pro Plus, Calman (TFTCentral)"
+source = "https://tftcentral.co.uk/reviews/asus-rog-swift-pg27aqn"
+note = "Default sRGB colour space with Variable Backlight and Auto SDR brightness off: greyscale dE 2.1, colour dE 1.8 average and 3.4 maximum. Tom's Hardware Italia (Calman) measured factory dE 1.7: https://www.tomshw.it/hardware/asus-rog-swift-pg27aqn-360hz-recensione"
+
+# ---- Other screens named in the research (for a visit with another person's screens) -----------------------------
+
+[[model]]
+model = "LG UltraGear OLED 45GR95QE"
+library = "lg/45gr95qe"
+greyscale_de = 1.43
+factory_calibrated = true
+instrument = "i1 Pro with CCalc (PRAD)"
+source = "https://www.prad.de/wp-content/uploads/2023/03/lg-45gr95qe-srgb.pdf"
+note = "In its sRGB mode: greyscale dE94 1.43 average, white 6726 K. In the default Gamer 1 mode white is far too cool (8191 K to 8980 K, TechFi and iXBT)."
+
+[[model]]
+model = "LG UltraGear 27GN950"
+library = "lg/27gn950"
+colour_de_avg = 1.73
+colour_de_max = 5.14
+factory_calibrated = true
+source = "https://www.expertreviews.co.uk/technology/monitors/lg-ultragear-27gn950-review"
+note = "In its sRGB preset: 98% coverage, dE 1.73 average and 5.14 maximum (Expert Reviews); after calibration 0.45 and 1.32."

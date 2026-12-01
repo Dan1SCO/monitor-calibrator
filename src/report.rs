@@ -29,6 +29,28 @@ pub struct DisplayResult {
     /// The goal white (xy) when it is not D65, because the screen was matched to another one.
     #[serde(default)]
     pub goal_xy: Option<[f64; 2]>,
+    /// PASS or FAIL with each check, when the screen was checked.
+    #[serde(default)]
+    pub validation: Option<crate::validate::Validation>,
+    /// The evenness check, when it was done in this visit.
+    #[serde(default)]
+    pub evenness: Option<crate::uniformity::Summary>,
+    /// The colorimeter self-check, when it was done in this visit.
+    #[serde(default)]
+    pub meter: Option<crate::validate::SelfCheck>,
+    /// The observer the readings were worked out with (its label) and the correction file used, in words.
+    #[serde(default)]
+    pub observer: Option<String>,
+    #[serde(default)]
+    pub correction: Option<String>,
+    /// Draw the gamut chart. False for a reading made with another observer than the colorimeter's own: the chart's
+    /// spectral locus is CIE 1931, so it would be compared with something it does not belong to.
+    #[serde(default = "yes")]
+    pub gamut_chart: bool,
+}
+
+fn yes() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -145,6 +167,117 @@ fn numbers(a: &Analysis, goal_uv: [f64; 2]) -> String {
     s
 }
 
+/// The words of one check, with its value and limit.
+fn check_words(c: &crate::validate::Check) -> (String, String) {
+    match c.id.as_str() {
+        "white" => (
+            "White colour".into(),
+            format!("{:.4} du'v' from the goal (limit {:.4})", c.value, c.limit),
+        ),
+        "brightness" => (
+            "Brightness".into(),
+            format!("{:.1} % from the goal (limit {:.0} %)", c.value, c.limit),
+        ),
+        "tone_avg" => (
+            "Tone curve, average".into(),
+            format!("{:.1} L* from the curve (limit {:.1})", c.value, c.limit),
+        ),
+        "tone_worst" => (
+            "Tone curve, worst step".into(),
+            format!("{:.1} L* from the curve (limit {:.1})", c.value, c.limit),
+        ),
+        "range" => (
+            "Colour range".into(),
+            format!(
+                "{:.0} % of the reference's (at least {:.0} %)",
+                c.value * 100.0,
+                c.limit * 100.0
+            ),
+        ),
+        other => (
+            other.to_string(),
+            format!("{:.2} (limit {:.2})", c.value, c.limit),
+        ),
+    }
+}
+
+fn validation_section(v: &crate::validate::Validation) -> String {
+    let (class, icon, words) = if v.pass {
+        ("good", "\u{2713}", "PASS: every check is inside its limit")
+    } else {
+        (
+            "bad",
+            "\u{2715}",
+            "FAIL: at least one check is outside its limit",
+        )
+    };
+    let mut s = format!(
+        "<h3>Check</h3><p class=\"status {class}\"><span aria-hidden=\"true\">{icon}</span> {words}</p><dl>"
+    );
+    for c in &v.checks {
+        let (l, val) = check_words(c);
+        let mark = if c.pass { "\u{2713} " } else { "\u{2715} " };
+        s.push_str(&row(&format!("{mark}{l}"), &val));
+    }
+    s.push_str("</dl>");
+    s
+}
+
+fn evenness_section(e: &crate::uniformity::Summary) -> String {
+    use crate::uniformity::Band;
+    let mut s = String::from("<h3>Evenness</h3>");
+    let (class, icon, words) = if e.pass {
+        (
+            "good",
+            "\u{2713}",
+            "Even: every point is within 10 % and 0.004 of the centre",
+        )
+    } else {
+        (
+            "bad",
+            "\u{2715}",
+            "Not even everywhere: see the marked points",
+        )
+    };
+    let _ = write!(
+        s,
+        "<p class=\"status {class}\"><span aria-hidden=\"true\">{icon}</span> {words}</p><table><tbody>"
+    );
+    for r in 0..e.size {
+        s.push_str("<tr>");
+        for c in 0..e.size {
+            if let Some(p) = e.points.get(r * e.size + c) {
+                let lum = if p.white_lum_pct.abs() >= p.grey_lum_pct.abs() {
+                    p.white_lum_pct
+                } else {
+                    p.grey_lum_pct
+                };
+                let mark = match p.band {
+                    Band::Good => "\u{2713}",
+                    Band::Fair => "\u{2022}",
+                    Band::Poor => "\u{2715}",
+                };
+                let _ = write!(s, "<td class=\"num\">{mark} {lum:+.0} %</td>");
+            }
+        }
+        s.push_str("</tr>");
+    }
+    s.push_str("</tbody></table>");
+    let _ = write!(
+        s,
+        "<dl>{}{}</dl>",
+        row(
+            "Worst brightness difference",
+            &format!("{:.1} %", e.worst_lum_pct)
+        ),
+        row(
+            "Worst colour difference",
+            &format!("{:.4} du'v'", e.worst_duv)
+        ),
+    );
+    s
+}
+
 fn display_section(d: &DisplayResult) -> String {
     let mut s = String::new();
     let _ = write!(
@@ -174,6 +307,43 @@ fn display_section(d: &DisplayResult) -> String {
             let _ = write!(s, "<h3>{title}</h3>{}", numbers(a, goal_uv_of(d)));
         }
     }
+    if let Some(v) = &d.validation {
+        s.push_str(&validation_section(v));
+    }
+    if d.gamut_chart
+        && let Some(a) = d.after.as_ref().or(d.before.as_ref())
+        && let Ok(cfg) = crate::gamut::config()
+        && let Some(g) = crate::gamut::section(&cfg, a.primaries, a.white_uv)
+    {
+        s.push_str(&g);
+    }
+    if let Some(m) = &d.meter {
+        let (class, icon) = if m.pass {
+            ("good", "\u{2713}")
+        } else {
+            ("bad", "\u{2715}")
+        };
+        let words = if m.pass {
+            "The colorimeter and the screen agree with the saved reference"
+        } else {
+            "The colorimeter or the screen has changed since the reference was saved"
+        };
+        let _ = write!(
+            s,
+            "<h3>Colorimeter check</h3><p class=\"status {class}\"><span aria-hidden=\"true\">{icon}</span> {words}</p><dl>{}{}</dl>",
+            row(
+                "White colour off by",
+                &format!("{:.4} (du'v', limit {:.4})", m.duv, m.max_duv)
+            ),
+            row(
+                "Brightness off by",
+                &format!("{:.1} % (limit {:.0} %)", m.nits_pct, m.max_nits_pct)
+            ),
+        );
+    }
+    if let Some(e) = &d.evenness {
+        s.push_str(&evenness_section(e));
+    }
     if let Some(dr) = &d.drift {
         let _ = write!(s, "<p><b>Since last time:</b> {}</p>", esc(dr));
     }
@@ -202,6 +372,12 @@ fn display_section(d: &DisplayResult) -> String {
     if let Some(a) = d.after.as_ref().or(d.before.as_ref()) {
         s.push_str("<details><summary>Technical details</summary><dl>");
         s.push_str(&row("Monitor id", &d.monitor_id));
+        if let Some(o) = &d.observer {
+            s.push_str(&row("Observer", o));
+        }
+        if let Some(c) = &d.correction {
+            s.push_str(&row("Correction", c));
+        }
         for (p, g) in &a.gamma_steps {
             s.push_str(&row(&format!("Gamma at {p:.0} %"), &format!("{g:.2}")));
         }
@@ -236,6 +412,20 @@ h3{font-size:18px;margin:24px 0 4px}
 .dot{fill:var(--accent)}
 .tone{width:100%;max-width:440px;height:auto}
 .curve{fill:none;stroke:var(--accent);stroke-width:2}
+.gamut{width:100%;max-width:440px;height:auto;display:block;margin:8px 0}
+.locus{fill:none;stroke:var(--muted);stroke-width:1.5}
+.std{fill:none;stroke-width:1.5}
+.std0{stroke:var(--muted)}
+.std1{stroke:var(--fg);stroke-dasharray:6 3}
+.std2{stroke:var(--muted);stroke-dasharray:2 3}
+.meas{fill:var(--accent);fill-opacity:.18;stroke:var(--accent);stroke-width:2.5}
+.wp{fill:var(--fg)}
+.key{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 16px}
+.key li{display:flex;align-items:center;gap:6px;font-size:16px}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid var(--muted)}
+.sw.std1{border-top:3px dashed var(--fg)}
+.sw.std2{border-top:3px dotted var(--muted)}
+.sw.meas{border-top:4px solid var(--accent);background:none}
 .status{font-weight:600;margin:0}
 .good{color:var(--good)}.bad{color:var(--bad)}.fair{color:var(--fg)}
 dl{margin:0}

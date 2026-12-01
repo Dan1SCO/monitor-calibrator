@@ -1,0 +1,65 @@
+# Samsung Neo QLED mini-LED TV: QN85/QN90/QN95/QN800/QN900 (2021-2026), 43 to 98 inch 4K (8K on QN800/QN900)
+brand = "Samsung"
+model = "Neo QLED QN90 series (QN90A, QN90B, QN90C, QN90D, QN90F, QN95, QN85)"
+aliases = ["QN65QN90DAFXZA", "QE55QN90D", "QN90F", "QN85F", "QN95D"]
+# EDID not found.
+panel = "samsung-tv-neo-qled-minileds-va"
+size_in = [43, 50, 55, 65, 75, 85, 98]
+resolution = "3840x2160"
+max_hz = 120
+year = 2021
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game (also the only mode that locks local dimming in some firmware: see measure_off)"]
+measure_off = [
+  { feature = "Local dimming (cannot be fully switched off)", osd_path = "QN90D: only disabled in PC mode by renaming the HDMI input (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/). Picture > Expert Settings > Local Dimming = Low for SDR calibration and High for HDR on the QN90D (same source, https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/)" },
+  { feature = "Brightness Optimization (ambient light)", osd_path = "Settings > All Settings > General & Privacy > Power and Energy Saving > Brightness Optimization = Off (https://www.samsung.com/au/support/tv-audio-video/how-to-troubleshoot-when-the-screen-brightness-of-your-samsung-tv-changes-automatically/)" },
+  { feature = "Energy Saving Solution, Motion Lighting, Brightness Reduction", osd_path = "Power and Energy Saving, same page: all Off. Disabled while Intelligent Mode (Adaptive Picture) is on" },
+  { feature = "Contrast Enhancer", osd_path = "Picture > Expert Settings > Contrast Enhancer = Off (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/); AVManiacos also sets it Off" },
+  { feature = "Auto HDR Remastering", osd_path = "Picture > Expert Settings > Auto HDR Remastering = Off: measured to lift SDR to over 1700 nit and raise shadows (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/)" },
+  { feature = "Color Booster", osd_path = "Picture > Expert Settings > Color Booster = Off (same sources)" },
+  { feature = "HDR Tone Mapping", osd_path = "Picture > Expert Settings > HDR Tone Mapping = Static (same AVManiacos page: Static exists from QN90C, QN90B forced dynamic mapping)" },
+  { feature = "Picture Clarity, Film Mode, noise reduction", osd_path = "Picture > Expert Settings > Picture Clarity Settings = Off (https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/)" },
+  { feature = "Colour Tone", osd_path = "Picture > Expert Settings > Color Tone = Warm2 (AVForums posted calibrated settings use Warm2: https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/)" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "QN90D 55 inch review sample: Movie mode out of the box dE under 3 grayscale, 224 nit, gamma slightly dark 2.27; Contrast 32 prevents clipping (default 45) and 504 zones in 36x14 (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/). QN90D picture modes: Dynamic, Normal, Eco, Movie, Filmmaker Mode (same source). Calibrated posts: Movie 2.2 at 200 nit Brightness 22, Contrast 32, Sharpness 0, Color 25, Tint 0, Local Dimming Low, Color Tone Warm2, Gamma BT.1886 adjustment 2; Filmmaker 2.4 at 120 nit Brightness 13, same contrast; HDR Filmmaker Brightness 50, Contrast 50, Local Dimming High, Tone Mapping Static, Gamma ST.2084 adjustment 1 (https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/). Only QN90D and similar were read: QN90A/B/C/F menus are UNCONFIRMED. 2026 Micro RGB (R95H, R85H) is a different backlight, not covered."
+sources = [
+  "https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/",
+  "https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/",
+  "https://www.samsung.com/au/support/tv-audio-video/how-to-troubleshoot-when-the-screen-brightness-of-your-samsung-tv-changes-automatically/",
+  "https://www.samsung.com/ca/support/tv-audio-video/picture-settings-for-your-samsung-tv/",
+  "https://www.whathifi.com/advice/samsung-2024-tv-lineup-everything-you-need-to-know"
+]
+
+[tv]
+class = "tv"
+path_root = "Settings > All Settings > Picture > Expert Settings (https://www.samsung.com/us/support/answer/ANS10006970/)"
+
+[tv.picture_mode]
+best = "Movie for SDR at 200 nit and FILMMAKER MODE for 120 nit dark-room SDR and for HDR on the QN90D (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/)"
+avoid = ["Dynamic", "Normal", "Eco"]
+tip = "Measure with the modes you will use: local dimming only switches off in PC mode (AVManiacos, same source)."
+
+[tv.white_balance]
+layout = "Picture > Expert Settings > White Balance: 2-Point (6 values) and 20-Point (5 to 100 percent in 5 percent steps, R/G/B) (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/)"
+warning = "A calibrator recommends sharing everything except 2-point, 20-point and CMS values, because panels differ (same source)."
+colour_management = "Color Space Settings > Auto to Custom unlocks Red, Green, Blue, Yellow, Cyan, Magenta three sliders each (https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/). CMS values are right only after the 2-point is corrected (AVForums post, same page)."
+gamma_5_percent = "The 5 percent step is not modifiable on the QN90D per the calibrator ('salvo el 5% inmodificable', same AVManiacos source)."
+
+[tv.gamma]
+options = ["BT.1886", "2.2", "ST.2084", "HLG"]
+source = "http://www.tvfindr.com/guides/samsung-picture-settings/"
+note = "QN90D gamma is correctable from the start of the curve; QN90B/C was not (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/)."
+
+[tv.colour_space]
+settings = "Picture > Expert Settings > Color Space Settings: Auto or Custom (https://www.avforums.com/threads/owners-thread-samsung-qn90d.2517910/)"
+hdr = "HDR needs calibrating in Rec.2020 Custom to correct colour (https://tvmaniacos.com/threads/samsung-55-qn90d-review-por-avmaniacos-com.1425/)"
+
+[tv.hdmi_pc]
+label = "Rename the source to PC (hold select on the source: https://gbatemp.net/threads/question-about-a-50-samsung-hdtv-need-to-stop-games-from-auto-dimming.534518/)"
+input_signal_plus = "Settings > All Settings > Connection > External Device Manager > Input Signal Plus (https://www.samsung.com/ca/support/tv-audio-video/use-game-mode-on-your-samsung-smart-tv/)"
+game_mode = "Quick Settings > Game Mode > On (same source)"
+
+[tv.range]
+control = "Picture > Expert Settings > HDMI Black Level (https://mclassic.com.hk/en/input-lag-and-settings/game-mode-settings-by-tv-brand/); labels UNCONFIRMED"

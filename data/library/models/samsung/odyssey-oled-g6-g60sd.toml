@@ -1,0 +1,29 @@
+# Samsung Odyssey OLED G6 (G60SD), 27" QD-OLED 360 Hz, matte coating (2024)
+brand = "Samsung"
+model = "Odyssey OLED G6 G60SD"
+aliases = ["S27DG60", "LS27DG602SNXZA", "LS27DG602SUXXU", "LS27DG60x", "Odyssey OLED G6 (2024)", "G61SD (27 inch glossy 360 Hz sibling, same panel family, DisplayCAL has its own entries)"]
+# EDID product code not found for G60SD in linuxhw/linux-hardware search; left out on purpose.
+panel = "samsung-qdoled-gen3-27-qhd-360"
+size_in = 27
+resolution = "2560x1440"
+max_hz = 360
+year = 2024
+srgb_mode = "Picture > Expert Settings > Color Space = Auto (sRGB emulation; TFTCentral measured it over-clamped, about 90.8 percent absolute sRGB on the G80SD, same OSD family). Normal and Custom clamp harder (about 81.5 percent) and are not useful. Default Native = full wide gamut."
+modes_locking_colour = []   # TFTCentral: on this OSD family, brightness, colour temp, gamma stay adjustable in every Color Space setting. Preset modes differ: only ECO and Standard remember separate SDR and HDR settings.
+measure_off = [
+  { feature = "Eye Saver / blue-light mode", osd_path = "Picture > Eye Saver Mode (DisplayCAL has separate EyeSaver spectra, so the mode exists and shifts the spectrum)" },
+  { feature = "Logo / static-image brightness dimming (OLED Safeguard+ / Panel Care)", osd_path = "Panel Care (OLED Care) > Logo brightness: off while measuring (TFTCentral: the logo dimming feature can be turned off)" },
+  { feature = "Pixel Refresh / cleaning cycle", osd_path = "Panel Care > Pixel Refresh: do not trigger while measuring, let it finish in standby first; it runs by itself in standby (about every 4 h of use, about 10 min) and an interrupted run is simply retried" },
+  { feature = "HDR / HDR10 mode", osd_path = "Windows HDR off; SDR sRGB calibration only" },
+  { feature = "Adaptive sync (FreeSync Premium Pro) brightness cap", osd_path = "Game > Adaptive Sync: DisplayNinja reports a peak brightness limit around 450 nit on AMD GPUs for the OLED G8 and G9 unless FreeSync Premium Pro is disabled; check whether it applies here" }
+]
+ddc = "UNVERIFIED for this model: no DDC/CI source found. Probe with ddcutil capabilities and msimon-style read-back before trusting gains or gamma. Samsung OSD family has no hardware-calibration LUT (TFTCentral: G80SD has no hardware calibration support), so correction goes through a GPU VCGT or ICC, not the monitor."
+factory_calibrated = true
+notes = "Factory calibration report is in the OSD. Default preset ECO is balanced; PC Monitors left ECO and Color Space Native for their test settings. Dynamic cooling by a pulsating heat pipe (no fan). ABL: about 250 nit full-field SDR, so measure with window patches, not full white. Mounting a spectral ccss for QD-OLED matters: a plain colorimeter reads QD-OLED primaries wrongly."
+sources = [
+  "https://www.techpowerup.com/review/samsung-odyssey-oled-g6-g60sd/",
+  "https://tftcentral.co.uk/reviews/samsung-odyssey-g80sd",
+  "https://www.youtube.com/watch?v=nnUaBOfnuVs",
+  "https://www.displayninja.com/samsung-odyssey-oled-g9-review/",
+  "https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*"
+]

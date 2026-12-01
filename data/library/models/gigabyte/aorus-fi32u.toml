@@ -1,0 +1,18 @@
+brand = "Gigabyte"
+model = "AORUS FI32U"
+aliases = ["FI32U"]
+panel = "innolux-M315DCA-K7B"
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 144
+year = 2021
+srgb_mode = "Unknown, no source read. Gigabyte IPS models typically have a 'sRGB' picture mode; verify."
+modes_locking_colour = ["unknown"]
+measure_off = [
+  { feature = "Black Equalizer / Super Resolution / Overdrive-type enhancement", osd_path = "OSD > Gaming (unverified)" },
+  { feature = "HDR / auto HDR (edge-lit DisplayHDR 400)", osd_path = "Windows HDR toggle" },
+]
+ddc = "Not verified."
+factory_calibrated = false
+notes = "Panel per displayspecifications.com (Innolux M315DCA-K7B, 8-bit+FRC). Same panel family as Gigabyte M32U."
+sources = ["https://www.displayspecifications.com/en/comparison/fc993530dc"]

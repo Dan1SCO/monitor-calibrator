@@ -1,0 +1,21 @@
+# CSOT 31.5" 4K VA, Quantum Dot film mini-LED (Samsung Odyssey Neo G8 G85NB)
+maker = "CSOT"
+part_numbers = ["CY-PB315GLHV1H/V"]
+tech = "mini-LED VA"
+backlight = "mini-LED"   # 1196 zones, Quantum Dot film
+gamut = "~P3"            # 98.9 percent sRGB absolute, 94.3 percent DCI-P3, 89.6 percent AdobeRGB (TFTCentral)
+native_contrast = "about 2500:1 measured (2445 to 2503:1), 1,000,000:1 claimed with local dimming"
+ccss_notes = "QD-LED family (Argyll generic). Exact DisplayCAL database entries for the Neo family: 'Samsung Odyssey G7 Neo WG (i1 Pro 2)' CCSS and CCMX 'Samsung Odyssey G7 Neo by 4KM' (i1 DisplayPro, ColorMunki Display), listed at https://colorimetercorrections.displaycal.net/?get=&html=1&instrument=*&manufacturer_id=SAM&type=*. No G8-named entry confirmed."
+traps = [
+  "Local dimming is always on in some form: grey patches on black move with zone control, use large patches or full-field and compare to a pattern with a grey surround",
+  "sRGB preset locks colour channels; native gamut cannot be profiled back to sRGB better than about 1.4 dE average with 4.0 worst-case (TFTCentral)",
+  "Overdrive selectable only with Adaptive Sync off; Extreme MBR strobing lowers luminance",
+  "Default gamma 2.34 and white 6945 K despite a factory report claiming 2.24 gamma and 1.46 dE"
+]
+used_in = ["Samsung Odyssey Neo G8 G85NB"]
+sources = ["https://tftcentral.co.uk/reviews/samsung-odyssey-neo-g8", "https://arkivo.dev/compare/samsung-odyssey-neo-g8-g85nb-vs-samsung-odyssey-neo-g9-g95nc"]
+ccss = "QD-LED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Samsung Odyssey G8 (i1 Pro 2)'."
+ccss_family = "QD-LED"
+ccss_files = ["ccss/samsung-odyssey-g8.ccss"]
+ccss_sources = ["samsung-odyssey-g8: https://colorimetercorrections.displaycal.net/hash/964a66581f68f2382c4a37925edd0bae/Samsung%20Odyssey%20G8%20%28i1%20Pro%202%29.ccss"]
+models = ["samsung/odyssey-neo-g8-g85nb"]

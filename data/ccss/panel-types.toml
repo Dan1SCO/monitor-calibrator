@@ -21,3 +21,21 @@ source = "Colorimeter Corrections Database (https://colorimetercorrections.displ
 [panel.pfs-ips]
 ccss = "pfs-ips-Samsung-G70D.ccss"
 note = "Phosphor-film IPS (made with a Samsung Odyssey G70D)"
+
+# Panel families the library names that had no entry yet. Each is only the fallback for a screen with no pick of its own
+# (data/library/picks.toml): the research found that WOLED files differ by generation, so the WOLED one is a start, to be
+# checked with a white, red, green and blue reading.
+[panel.woled]
+ccss = "lg-27gr95qe.ccss"
+note = "LG WOLED (made with an LG UltraGear 27GR95QE; other generations differ)"
+source = "Colorimeter Corrections Database (https://colorimetercorrections.displaycal.net/), hash 316bebea; Notes/Research/PC and tools/Monitor Panel Reference Measurements"
+
+[panel.rg-phosphor-ips]
+ccss = "lg-27gn950.ccss"
+note = "LG Nano IPS with red and green phosphor (made with an LG UltraGear 27GN950)"
+source = "Colorimeter Corrections Database (https://colorimetercorrections.displaycal.net/), hash 7495378c; Notes/Research/PC and tools/Monitor Panel Reference Measurements"
+
+[panel.qd-led]
+ccss = "samsung-odyssey-g7-neo-wg.ccss"
+note = "Quantum-dot film LCD or mini-LED (made with a Samsung Odyssey Neo G7)"
+source = "Colorimeter Corrections Database (https://colorimetercorrections.displaycal.net/), hash 8975e0d4; Notes/Research/PC and tools/Monitor Panel Reference Measurements"

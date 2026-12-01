@@ -1,0 +1,27 @@
+# LG Display white-OLED (WRGB) TV panel, 4K. Used by Sony A80J/A90J/A80K/A80L/Bravia 8 and by Samsung S90C 83 inch, S90D/S90F non-QD sizes, S85F
+maker = "LG Display"
+part_numbers = ["module numbers not found"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "about P3 (white sub-pixel panel, lower colour volume than QD-OLED)"
+native_contrast = "true black, effectively infinite"
+ccss = "WOLED. No exact DisplayCAL entry downloaded for these TVs: use the WOLED family. LG monitor WOLED files in this library are the nearest sibling (see panels/lgd-woled-48-4k-120.toml). A measured spectrum of the actual TV beats the family."
+ccss_family = "WOLED"
+ccss_files = []
+ccss_sources = []
+ccss_notes = "Sony Bravia 8 is a standard WOLED, comparable to the LG C4 and not an MLA panel (https://www.t3.com/tech/tvs/best-sony-tv-2025-bravia-9-mini-led-to-bravia-8-ii-qd-oled-and-beyond). Sony XR-65A80L is an LG Display panel (https://www.displayspecifications.com/en/comparison/d66c348b05). A90J is listed as an 'OLED.EX' panel (https://www.tvfindr.com/sony-tv-lineup-2021/). Samsung moved S90D 55/65/77 between QD-OLED and W-OLED by region and 42/48/83 inch are W-OLED (https://www.thelec.net/news/articleView.html?idxno=4750); Samsung 2025 S90F and S85F use W-RGB OLED outside 55/65/77 inch (https://www.digitaltrends.com/home-theater/samsung-2025-tv-buying-guide/)."
+traps = [
+  "ABL: white luminance falls with window size; use one fixed small patch size for every reading",
+  "WOLED spectrum shifts with panel generation, luminance and white sub-pixel share, so a file from another generation is evidence, not proof",
+  "OLED care (pixel shift, static dimming, panel protect cycle) should be finished or off while measuring"
+]
+used_in = ["Sony A80J/A80K/A80L, A90J/A90K", "Sony Bravia 8", "Samsung S90D, S90F, S85F (non-QD sizes and regions)"]
+models = ["sony-tv/a80-a90-bravia8-woled", "samsung-tv/s90-series-oled"]
+sources = [
+  "https://www.t3.com/tech/tvs/best-sony-tv-2025-bravia-9-mini-led-to-bravia-8-ii-qd-oled-and-beyond",
+  "https://www.displayspecifications.com/en/comparison/d66c348b05",
+  "https://www.tvfindr.com/sony-tv-lineup-2021/",
+  "https://www.thelec.net/news/articleView.html?idxno=4750",
+  "https://www.digitaltrends.com/home-theater/samsung-2025-tv-buying-guide/",
+  "https://colorimetercorrections.displaycal.net/"
+]

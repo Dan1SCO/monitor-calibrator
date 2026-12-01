@@ -1,0 +1,15 @@
+# 34 inch 3440x1440 240 Hz QD-OLED (MSI MPG 341CQPX, Corsair Xeneon 34WQHD240-C). No dedicated DB entry found: the first-generation 34 inch entry is a valid stand-in since both are Samsung QD-OLED.
+maker = "Samsung Display"
+part_numbers = ["part not found"]
+tech = "QD-OLED"
+backlight = "OLED"
+gamut = "~P3 (about 99% DCI-P3)"
+native_contrast = "true black, effectively infinite"
+ccss = "QD-OLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'Microstep MEG 342C OLED WG User (i1 Pro 2)'."
+ccss_family = "QD-OLED"
+ccss_files = ["ccss/msi-meg-342c-wg.ccss"]
+ccss_sources = ["msi-meg-342c-wg: https://colorimetercorrections.displaycal.net/hash/6cf7a108a41fdc69d92146f00ec6d46d/Microstep%20MEG%20342C%20OLED%20WG%20User%20%28i1%20Pro%202%29.ccss"]
+traps = ["ABL: use fixed small patches", "OLED care features off while measuring"]
+used_in = ["Corsair XENEON 34WQHD240-C", "MSI MPG 341CQPX QD-OLED"]
+models = ["corsair/xeneon-34wqhd240-c", "msi/mpg-341cqpx"]
+sources = ["https://colorimetercorrections.displaycal.net/", "https://tftcentral.co.uk/", "https://www.displayspecifications.com/"]

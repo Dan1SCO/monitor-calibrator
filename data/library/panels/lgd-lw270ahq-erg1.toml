@@ -1,0 +1,15 @@
+maker = "LG Display"
+part_numbers = ["LW270AHQ-ERG1", "LW270AHQ-ERG2 (ASUS PG27AQDM, KTC G27P6)"]
+tech = "WOLED"
+backlight = "OLED"
+gamut = "~P3"
+native_contrast = "1500000:1"
+ccss_notes = "WOLED: generic WOLED family; no exact database entry verified."
+traps = ["RWBG subpixel text fringing", "ERG2 is also used by other brands, so shared panel to merge", "ABL"]
+used_in = ["LG 27GR95QE", "ASUS PG27AQDM (ERG2)", "KTC G27P6 (ERG2)"]
+sources = ["https://tftcentral.co.uk/reviews/lg-27gr95qe-oled", "https://ledstrain.org/d/2681-how-to-buy-an-8bit-panel-monitor"]
+ccss = "WOLED. Exact DisplayCAL colorimeter-corrections database entries (spectral .ccss, work with the i1 Display Pro family): 'ASUSTek COMPUTER INC PG27AQDM (i1 Pro 2)'; 'LG 27GR95QE (i1 Pro 2)'; 'Acer X27U OLED by 4KM (i1 Pro 2)'."
+ccss_family = "WOLED"
+ccss_files = ["ccss/asus-pg27aqdm.ccss", "ccss/lg-27gr95qe.ccss", "ccss/acer-x27u-oled.ccss"]
+ccss_sources = ["asus-pg27aqdm: https://colorimetercorrections.displaycal.net/hash/3ede45cc7f68cb4da84ca0d872ec7903/ASUSTek%20COMPUTER%20INC%20PG27AQDM%20%28i1%20Pro%202%29.ccss", "lg-27gr95qe: https://colorimetercorrections.displaycal.net/hash/316bebea0898123f7165b21dcd8df116/LG%2027GR95QE%20%28i1%20Pro%202%29.ccss", "acer-x27u-oled: https://colorimetercorrections.displaycal.net/hash/af6a14abd2e6c4fea1cca11bb3b411ec/Acer%20X27U%20OLED%20by%204KM%20%28i1%20Pro%202%29.ccss"]
+models = ["acer/predator-x27u-f3", "aoc/agon-pro-ag276qzd", "asus/pg27aqdm", "corsair/xeneon-27qhd240-oled", "ktc/g27p6", "lg/27gr95qe", "viewsonic/xg272-2k-oled"]

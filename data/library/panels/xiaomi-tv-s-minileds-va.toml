@@ -1,0 +1,20 @@
+# Xiaomi TV S Mini LED (2025) 55/65/75 inch
+maker = "not confirmed"
+part_numbers = ["module numbers not found"]
+tech = "matte VA, 10-bit (8+FRC), 144 Hz per 3CDog, 240 Hz per Choose.TV (sources disagree), 60 Hz for the 2026 65in per HT Tech (https://3cdogs.com/2025/01/20/xiaomi-s-mini-led-2025-65-qled-review/, https://www.choose.tv/us/tv/reviews/xiaomi/xiaomi-s-mini-2025_AEH, https://www.hindustantimes.com/technology/xiaomi-s-mini-led-65-inch-tv-review-a-big-and-bright-screen-you-must-consider-101779944787232.html). The refresh figure depends on market, UNVERIFIED"
+backlight = "mini-LED full array: 55in 308 zones (22x14), 65in 392 (28x14) in some markets and 512 in India, 75in 512 (3CDog; HT Tech). Local dimming can be turned off (3CDog measured static contrast 6103:1 off and 11633:1 on)."
+gamut = "Rec.709 and P3 coverage above 93% (3CDog); DCI-P3 92.4% and 93.0% in two other reviews (https://www.lesnumeriques.com/tv-televiseur/xiaomi-tv-s-mini-led-65-2025-p77162/test.html)"
+native_contrast = "6103:1 (3CDog, local dimming off)"
+ccss = "QD-LED, UNVERIFIED. 3CDog and HT Tech call it QD / QLED mini-LED; no Xiaomi TV spectrum exists in the DisplayCAL index (Xiaomi entries there are phones and monitors)."
+ccss_family = "QD-LED"
+ccss_files = []
+ccss_sources = []
+traps = [
+  "PWM: backlight pulses at 120 Hz even at low settings (3CDog): use a long integration time or a meter mode that averages.",
+  "Even at Backlight 0 the set is still above 100 nit (3CDog), so a 100 nit target may be unreachable by backlight alone.",
+  "The local dimming algorithm is aggressive and changes gamma and small bright objects (Les Numeriques, Choose.TV): use large patches.",
+  "Factory SDR in Filmmaker mode leans red/warm with wobbly gamma (Choose.TV) and grayscale DeltaE above 5 (3CDog).",
+]
+used_in = ["Xiaomi TV S Mini LED 2025 (55, 65, 75)"]
+models = ["other-tv/xiaomi-tv-s-mini-led"]
+sources = ["https://3cdogs.com/2025/01/20/xiaomi-s-mini-led-2025-65-qled-review/", "https://www.choose.tv/us/tv/reviews/xiaomi/xiaomi-s-mini-2025_AEH", "https://www.lesnumeriques.com/tv-televiseur/xiaomi-tv-s-mini-led-65-2025-p77162/test.html"]

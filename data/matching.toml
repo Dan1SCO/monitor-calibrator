@@ -1,0 +1,35 @@
+# How screens are compared. The weights make the best-screen score from the quick check, the evenness check and the facts
+# on file; limits say when a screen cannot match a reference.
+
+[score]
+# Share of each part in the measured score (they sum to 1). Evenness counts only when it was measured; without it the
+# other parts are scaled up to fill the whole.
+white = 0.35
+tone = 0.20
+contrast = 0.15
+range = 0.15
+evenness = 0.15
+# The white error (du'v') and the tone error (average gamma difference) that score zero.
+worst_duv = 0.02
+worst_gamma_error = 0.5
+# A cited fact with a score takes this share of the total.
+known_weight = 0.3
+
+[limits]
+# A screen can match the reference's brightness and colour range when it reaches at least this share of it.
+brightness_share = 0.95
+range_share = 0.95
+
+# Screens that cannot do the tone curve a reference wants. `slug_prefix` is the start of the library id; the line is the
+# text key `note`.
+[[tone_limit]]
+slug_prefix = "apple/macbook-air"
+fixed_gamma = 2.2
+note = "tone_limit_air"
+
+# On a Mac a profile alone cannot give 2.4: macOS converts tagged content to the sRGB curve. 2.4 there comes from the
+# MacBook Pro's own custom mode and Fine-Tune Calibration.
+[[tone_limit]]
+mac_only = true
+min_gamma = 2.3
+note = "tone_limit_mac"

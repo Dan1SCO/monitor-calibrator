@@ -1,0 +1,16 @@
+brand = "Xiaomi"
+model = "Redmi G27Q 240Hz"
+aliases = ["P27QDA-RG", "Redmi Gaming Monitor G27Q 240Hz"]
+panel = "BOE-ME270QHB-NF8"   # single forum list; confidence medium; same part reported in KTC H27E6/H27E7 and Lenovo 27Q-11
+size_in = 27
+resolution = "2560x1440"
+max_hz = 240
+year = 2024
+srgb_mode = "unverified"
+modes_locking_colour = ["unverified"]
+measure_off = [
+  { feature = "HDR / dynamic contrast / eye-care modes", osd_path = "off" },
+]
+ddc = "Not tested. Unverified."
+factory_calibrated = false
+sources = ["https://forum.donanimarsivi.com/konu/monitor-panel-arsiv-listesi-21-12-2025-duzenlendi.1180552/"]

@@ -1,0 +1,23 @@
+brand = "LG"
+model = "UltraGear 32GS95UE-B"
+aliases = ["32GS95UE"]
+panel = "lgd-lm315aqk-esg1"
+size_in = 31.5
+resolution = "3840x2160"
+max_hz = 240    # 480Hz at 1080p dual-mode
+year = 2024
+srgb_mode = "Game Mode > sRGB (LG OLED UltraGear menu family; exact behaviour not read in the review snippets)"
+modes_locking_colour = ["sRGB"]
+measure_off = [
+  { feature = "Screen Move", osd_path = "OLED Care > Screen Move off" },
+  { feature = "Screen Saver", osd_path = "OLED Care > Screen Saver off during measurement" },
+  { feature = "HDR / Windows HDR", osd_path = "Game Mode > HDR Effect off" },
+  { feature = "ABL: fixed window size", osd_path = "not switchable" },
+]
+ddc = "Hardware calibration supported (Calibration Studio). DDC details unverified."
+factory_calibrated = true
+notes = "RGWB subpixel layout, about 140 PPI, DisplayHDR 400 True Black."
+sources = [
+  "https://tftcentral.co.uk/reviews/lg-32gs95ue",
+  "https://tftcentral.co.uk/news/lg-32gs95ue-with-32-dual-mode-oled-panel-full-specs-and-pricing-released",
+]

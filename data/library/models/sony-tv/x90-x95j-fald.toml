@@ -1,0 +1,51 @@
+# Sony full-array LED BRAVIA: X90J, X90K, X90L, X95J (2021-2023)
+brand = "Sony"
+model = "X90J / X90K / X90L / X95J (full array LED)"
+aliases = ["XR-55X90J", "XR-65X90J", "XR-65X95J", "XR-65X90K", "XR-65X90L", "XR-55X90CL"]
+# EDID not found.
+panel = "sony-tv-fald-va"
+size_in = [50, 55, 65, 75, 85]
+resolution = "3840x2160"
+max_hz = 120
+year = 2021
+srgb_mode = "none. UNCONFIRMED"
+modes_locking_colour = ["Game"]
+measure_off = [
+  { feature = "Light sensor", osd_path = "Picture > Light sensor = Off; otherwise Settings > System > Power and Energy > Eco Dashboard (https://www.sony.com/electronics/support/articles/00190409)" },
+  { feature = "Power saving", osd_path = "Settings > System > Power and Energy > Energy Saver > Power Saving = Off (https://www.digitaltrends.com/home-theater/get-the-best-picture-from-your-sony-tv-change-these-settings/)" },
+  { feature = "Auto Picture Mode", osd_path = "Picture > Auto Picture Mode = Off (Sony USA, above)" },
+  { feature = "Adv. contrast enhancer, Black adjust, Peak luminance", osd_path = "Picture > Brightness: Off (Sony USA, above)" },
+  { feature = "Auto local dimming", osd_path = "Picture > Brightness > Auto local dimming = Medium or High; Off washes the picture on full-array LED (https://www.flatpanelshd.com/review.php?id=1728467405&subaction=showfull, Bravia 9 mini-LED, assumed similar)" },
+  { feature = "Reality Creation, noise reduction, Smooth gradation, Motionflow, Live Color", osd_path = "Off (https://www.elektroda.com/qa,sony-bravia-tv-picture-calibration.html)" }
+]
+ddc = "UNVERIFIED."
+factory_calibrated = false
+notes = "X90J and X95J are listed as VA full-array sets (https://www.tvfindr.com/sony-tv-lineup-2021/). Brightness cannot reach 100 nit without turning the backlight almost off on Bravia 9; X90 behaviour UNCONFIRMED. 2023 sets have Power saving that caps Brightness (https://www.sony.com/electronics/support/articles/00190409). Menu path differs on X90J (Google TV or Android TV, 2021): Settings > Display & Sound > Picture (Sony USA, above); Android TV models use Settings > Display & Sound > Picture > Advanced settings."
+sources = [
+  "https://www.tvfindr.com/sony-tv-lineup-2021/",
+  "https://www.sony.com/electronics/support/articles/00190409",
+  "https://www.digitaltrends.com/home-theater/get-the-best-picture-from-your-sony-tv-change-these-settings/"
+]
+
+[tv]
+class = "tv"
+path_root = "Quick Settings > Settings > Display & Sound > Picture (https://www.sony.com/electronics/support/articles/00190409)"
+
+[tv.picture_mode]
+best = "Professional (Sony: 'preserves the original quality ... suitable for customizing', https://www.sony.com/electronics/support/articles/00190409). Cinema for bright rooms (https://www.avmagazine.it/articoli/4K/1998/test-tv-sony-bravia-8-kd-55xr80-oled-4k-hdr_index.html, other model)."
+avoid = ["Standard", "Vivid", "Calm"]
+
+[tv.white_balance]
+layout = "Picture > Color > Adv. colour temperature: Basic (R/G/B-Gain -40 to 0, R/G/B-Bias -20 to +20) and Multi point [10p] (R/G/B-Offset -20 to +20) (https://www.sony.com/electronics/support/articles/00190409)"
+points = "10 points shown by Sony for Google TV models; whether the X90J exposes more is UNCONFIRMED"
+per_colour = "Per colour adjustment hue/saturation/lightness -20 to +20 (Sony USA, above). UNCONFIRMED for X90J."
+
+[tv.gamma]
+control = "Picture > Brightness > Gamma -3 to +3 (https://www.sony.com/electronics/support/articles/00190409)"
+
+[tv.hdmi_pc]
+label = "Settings > Channels & Inputs > External inputs > HDMI signal format > Enhanced format (https://helpguide.sony.net/tv/gusltnr1/v1/en-us/04-09_02.html). X90J has two HDMI 2.1 ports (https://www.tvfindr.com/sony-tv-lineup-2021/)."
+pc_content = "Graphics or Game picture mode for desktop use (Sony USA, above)."
+
+[tv.range]
+control = "HDMI video range Auto, Full, Limited (https://helpguide.sony.net/gbmig/14HJ1441/v1/uen/c_extinput_visettings.html)"
