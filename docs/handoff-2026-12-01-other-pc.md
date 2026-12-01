@@ -288,3 +288,17 @@ The build of section 6 ran on the Samsung with the colorimeter. What the stick's
   next thing to look at (the monitor accepts up to 100).
 - The black covers of the reading steps take the third screen away from the person for those steps.
 - None of this has been through the window yet.
+
+## 8. Third commit (about 22:20): overlapping rows, one screen at a time in automatic mode
+
+- **3f found:** the owner's screenshot of the screens step showed the Automatic row's three-line description running
+  into the "Show numbers" button. `theme::row_height` gave every choice and tick row with a description a fixed 68
+  points. It now measures the wrapped description, and the mark sits level with the first lines on a tall row
+  (`row_mark_y`). This applies to every `choice_row` and `tick_row`, so other long descriptions are fixed too.
+- **Automatic mode finishes one screen before the next** (`flow.rs`): the set-up of every screen is no longer done
+  first. `prepare` in `flow.toml` is now unused. After a screen is done the program waits on the next screen's
+  hang step until the colorimeter is moved and the button pressed.
+- **Automatic mode carries on after a brightness or white loop that stopped short of its goal** (`batch_done`), so
+  a screen is finished with nobody in the room.
+
+Built, linted, tests pass, `flow-check` passes. Not yet run in the window when this was written.

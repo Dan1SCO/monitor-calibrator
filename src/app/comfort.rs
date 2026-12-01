@@ -332,7 +332,12 @@ impl App {
                     .is_some_and(|i| i.unavailable.is_none())
                     || self.displays[idx].d.built_in
             }
-            "brightness" | "white" => reached,
+            // Also when a loop stopped short of its goal: the screen is then calibrated as close as its own
+            // controls bring it and the profile corrects the rest, which needs nobody in the room.
+            "brightness" | "white" => {
+                let _ = reached;
+                true
+            }
             _ => false,
         };
         if carry {

@@ -80,29 +80,19 @@ impl Flow {
                 cx.work_displays()
             };
             let run = &steps[i..j];
-            // Batch mode: what needs no colorimeter is done for every screen first, then the colorimeter goes from
-            // screen to screen and each screen's measuring steps follow one another.
+            // Automatic (batch) mode leaves out each screen's own "done" screen.
             let batch = cx.batch() && !s.all_screens;
             let shown = |st: &StepDef, d: usize| {
                 st.when.as_deref().is_none_or(|w| cx.condition(w, d))
                     && !(batch && st.skip_in_batch)
             };
-            if batch {
-                for prepare in [true, false] {
-                    for &d in &screens {
-                        for st in run.iter().filter(|st| st.prepare == prepare) {
-                            if shown(st, d) {
-                                out.push(Pos::new(&st.id, Some(d)));
-                            }
-                        }
-                    }
-                }
-            } else {
-                for &d in &screens {
-                    for st in run {
-                        if shown(st, d) {
-                            out.push(Pos::new(&st.id, Some(d)));
-                        }
+            // One screen is finished completely before the next is touched, in automatic mode too: a person who
+            // leaves the room after hanging the colorimeter comes back to a finished screen, not to every screen
+            // half set up. (`prepare` in flow.toml is no longer used to do the set-up of every screen first.)
+            for &d in &screens {
+                for st in run {
+                    if shown(st, d) {
+                        out.push(Pos::new(&st.id, Some(d)));
                     }
                 }
             }

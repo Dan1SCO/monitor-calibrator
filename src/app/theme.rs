@@ -545,9 +545,28 @@ pub fn focus_ring(ui: &Ui, rect: Rect, resp: &Response) {
     }
 }
 
-/// The height of a choice or tick row: taller when it has a description.
-fn row_height(desc: &str) -> f32 {
-    if desc.is_empty() { 52.0 } else { 68.0 }
+/// The height of a choice or tick row: taller when it has a description, and as tall as that description needs when
+/// it wraps onto more lines (a fixed height let a long one run into whatever came next).
+fn row_height(ui: &Ui, desc: &str) -> f32 {
+    if desc.is_empty() {
+        return 52.0;
+    }
+    let galley = ui.painter().layout(
+        desc.to_string(),
+        FontId::proportional(ty().small),
+        palette_of(ui).text2,
+        ui.available_width() - 64.0,
+    );
+    (35.0 + galley.size().y + 12.0).max(68.0)
+}
+
+/// Where the mark of a row sits: the middle of a one or two line row, level with the first lines of a taller one.
+fn row_mark_y(rect: Rect) -> f32 {
+    if rect.height() > 68.0 {
+        rect.top() + 34.0
+    } else {
+        rect.center().y
+    }
 }
 
 /// A choice or tick row's label, with its description under it when there is one.
@@ -582,7 +601,7 @@ fn row_text(painter: &egui::Painter, p: Palette, rect: Rect, label: &str, desc: 
 /// A row the whole of which is clickable, with a radio mark, a label and one line of description.
 pub fn choice_row(ui: &mut Ui, selected: bool, label: &str, desc: &str) -> Response {
     let p = palette_of(ui);
-    let h = row_height(desc);
+    let h = row_height(ui, desc);
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, selected, label));
     if selected || resp.hovered() {
@@ -591,7 +610,7 @@ pub fn choice_row(ui: &mut Ui, selected: bool, label: &str, desc: &str) -> Respo
     }
     focus_ring(ui, rect, &resp);
     let painter = ui.painter();
-    let c = pos2(rect.left() + 24.0, rect.center().y);
+    let c = pos2(rect.left() + 24.0, row_mark_y(rect));
     painter.circle_stroke(
         c,
         10.0,
@@ -607,7 +626,7 @@ pub fn choice_row(ui: &mut Ui, selected: bool, label: &str, desc: &str) -> Respo
 /// A choice row with a tick box instead of a radio mark.
 pub fn tick_row(ui: &mut Ui, ticked: &mut bool, label: &str, desc: &str) -> Response {
     let p = palette_of(ui);
-    let h = row_height(desc);
+    let h = row_height(ui, desc);
     let (rect, mut resp) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::click());
     resp.widget_info(|| egui::WidgetInfo::selected(egui::Role::CheckBox, true, *ticked, label));
     if resp.clicked() {
@@ -620,7 +639,10 @@ pub fn tick_row(ui: &mut Ui, ticked: &mut bool, label: &str, desc: &str) -> Resp
     }
     focus_ring(ui, rect, &resp);
     let painter = ui.painter();
-    let b = Rect::from_center_size(pos2(rect.left() + 24.0, rect.center().y), Vec2::splat(22.0));
+    let b = Rect::from_center_size(
+        pos2(rect.left() + 24.0, row_mark_y(rect)),
+        Vec2::splat(22.0),
+    );
     painter.rect_stroke(
         b,
         CornerRadius::same(4),
