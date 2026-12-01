@@ -4,7 +4,10 @@
 
 use super::{
     App, Overlay, OverlayKind,
-    theme::{self, body, callout, disclosure, meta, quiet, section, status, tick_row, value_row},
+    theme::{
+        self, Semibold, body, callout, disclosure, meta, quiet, section, status, tick_row,
+        value_row,
+    },
 };
 use crate::{
     ambient, apple,
@@ -166,7 +169,7 @@ pub fn paint_scene(p: &egui::Painter, r: Rect, cfg: &compare::Config) {
 }
 
 impl App {
-    // ---- the room's light --------------------------------------------------------------------------------------------
+    // The room's light.
 
     /// The colorimeter in use has the diffuser, so the room can be measured instead of asked about.
     pub fn ambient_available(&self) -> bool {
@@ -251,7 +254,7 @@ impl App {
         }
     }
 
-    // ---- batch mode --------------------------------------------------------------------------------------------------
+    // Batch mode.
 
     /// Batch mode is on: enough screens are ticked and the person has not turned it off.
     pub fn is_batch(&self) -> bool {
@@ -330,7 +333,7 @@ impl App {
         }
     }
 
-    // ---- check my setup and day and night (welcome screen) ---------------------------------------------------------
+    // Check my setup and day and night (welcome screen).
 
     /// A unit with its stick folders made, for a change on a screen that is not being calibrated now.
     fn unit_with_folders(&self, idx: usize) -> crate::jobs::Unit {
@@ -545,7 +548,7 @@ impl App {
         }
     }
 
-    // ---- the Mac's pre-checks (room step) ---------------------------------------------------------------------------
+    // The Mac's pre-checks (room step).
 
     pub(super) fn read_mac_marks(&mut self) {
         if let Some(cfg) = &self.comfort.setup_cfg {
@@ -587,7 +590,7 @@ impl App {
         }
     }
 
-    // ---- the before and after toggle ---------------------------------------------------------------------------------
+    // The before and after toggle.
 
     pub(super) fn start_compare(&mut self, idx: usize) {
         self.comfort.end_preview();
@@ -691,7 +694,7 @@ impl App {
         }
     }
 
-    // ---- Apple Fine-Tune ----------------------------------------------------------------------------------------------
+    // Apple Fine-Tune.
 
     /// This screen has Apple's Fine-Tune Calibration (a MacBook Pro or an XDR display, on a Mac).
     pub fn apple_fine_tune_capable(&self, idx: usize) -> bool {
@@ -747,10 +750,15 @@ impl App {
         ui.add_space(12.0);
         for n in 1..=4 {
             ui.horizontal_top(|ui| {
-                ui.label(egui::RichText::new(format!("{n}.")).size(18.0).strong());
+                ui.label(
+                    egui::RichText::new(format!("{n}."))
+                        .size(theme::ty().body)
+                        .semibold(),
+                );
                 ui.add(
                     egui::Label::new(
-                        egui::RichText::new(self.t(&format!("apple_step_{n}"))).size(18.0),
+                        egui::RichText::new(self.t(&format!("apple_step_{n}")))
+                            .size(theme::ty().body),
                     )
                     .wrap(),
                 );

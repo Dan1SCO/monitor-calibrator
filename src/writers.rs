@@ -11,7 +11,7 @@ use crate::{
 use anyhow::{Context, Result, bail};
 use std::path::{Path, PathBuf};
 
-// ---- monitor DDC ------------------------------------------------------------------------------------------------
+// Monitor DDC.
 
 /// A monitor's DDC link. Writes go through `Ddc::write_checked`, the program's one raw write path.
 pub struct DdcWriter {
@@ -78,7 +78,7 @@ impl Writer for DdcWriter {
     }
 }
 
-// ---- colour profile ---------------------------------------------------------------------------------------------
+// Colour profile.
 
 /// How often and how long to wait before an installed profile that the system does not report yet is called wrong.
 const PROFILE_REREADS: u32 = 5;
@@ -522,7 +522,7 @@ impl Writer for ProfileWriter {
     }
 }
 
-// ---- Windows calibration loader ---------------------------------------------------------------------------------
+// Windows calibration loader.
 
 pub struct LoaderWriter;
 
@@ -565,7 +565,7 @@ impl Writer for LoaderWriter {
     }
 }
 
-// ---- refresh rate -----------------------------------------------------------------------------------------------
+// Refresh rate.
 
 pub struct RefreshWriter {
     pub gdi_name: String,

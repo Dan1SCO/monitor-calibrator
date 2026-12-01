@@ -21,7 +21,11 @@ the program uses Homebrew's ffmpeg (`brew install ffmpeg`). It copies `data/`, `
 `stick/OPEN-ON-MAC.txt`, writes the signal check's grey steps into `Signal check/`, makes an empty `Displays/` and copies
 `monitor-calibrator.exe`.
 Downloaded archives are kept in the project's `tools/downloads`, not on the stick, so the next stick needs no download.
-`--only win` (or `mac-arm64`, `mac-x64`) limits it to one platform.
+`--only win` (or `mac-arm64`, `mac-x64`) limits it to one platform. A stick or checkout without the colour tools
+offers `Get the measuring tools` on its first screen, which runs the same pinned, checked download for that computer.
+
+`cargo run -- report-demo` draws the before and after report from real readings in `data/demo/` into
+`docs/report-demo/`, so the report can be looked at without measuring.
 
 The Mac app is built on a Mac (the stick can be prepared from either computer):
 

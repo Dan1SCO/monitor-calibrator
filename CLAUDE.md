@@ -1,5 +1,32 @@
 # monitor-calibrator
 
+**The rule every feature is judged by** (the owner's words): "this is supposed to be intelligent professional app meant
+for calibrating any modern brand tv or monitor i come across and the settings have to stick even after i remove the usb
+from the laptop or disconnect from tv everything just has to work seamlessly". So: a visiting screen keeps the whole
+result in its own memory (no profile as the fix); a resident screen gets its settings first, then a profile copied into
+the OS's own store and loaded by the OS's own loader; nothing of the kit must exist afterwards; anything that would be
+lost when the kit leaves is named with its fix. What is built and what is still open is in `TODO.md`.
+
+**Two more rules every addition must pass.** (1) Elegant and easy: the main path stays one choice, Calibrate; checks run
+by themselves as one quiet progress line and speak only when a person must act, with one action; at most one question per
+screen, with a default chosen; no options page (the kit decides from data and says what it chose behind "Details" in the
+report); Extras stays about eight entries; a feature that cannot be invisible or one tap is cut or parked in `TODO.md`.
+Taps and questions from opening to "Saved in the monitor" are counted for a known screen, an unknown screen and a TV, and
+a rise is a regression to justify (counts: not yet recorded, see `TODO.md`). (2) Two layers, fixed order: the screen's own
+controls first as far as they go (measured), then the platform's own colour management carries the rest (Windows,
+macOS, Linux native loaders, bound to the unit, never needing the kit running; one per-user startup entry only where no
+native loader works without admin); the report says which layer did what. (3) Capability, not brand, is the root:
+the plan comes from what this screen answers (identity, control paths, which controls really move the picture, panel
+kind from readings); a library entry only adds knowledge, and the flow finishes on a screen with no control path or one
+the kit has never heard of. Every fact keeps its source, trusted in this order: this unit's measurement, a verified
+library entry, published data for the model (a first guess only, never written blind), inference from EDID and readings.
+
+**Deliberately left out** (do not re-add): spectrometer meter-matching, a resident profile loader that keeps running, LG
+full DDC reset and anything through service menus, scheduled unattended self-calibration, a phone, Chromecast or AirPlay
+as a pattern source (not bit-accurate), Dolby Vision config upload, very large LUTs, soft-proofing, and any wall of expert
+settings (gamma formula, delta E formula, LUT size, window size stay the kit's decision). Warm-up, settle and a
+picture-mode reset are not hidden: each shows as one plain line while it is active.
+
 Portable monitor calibration kit: one Rust program on a USB stick that walks someone through calibrating their
 monitors with an i1Display Pro / ColorChecker Display Pro, on Windows and on a Mac (Apple Silicon first). The core is
 the library with a command-line; the egui wizard (`src/app/`, screens of `docs/ui-flow.md`) opens when the program runs
@@ -12,8 +39,9 @@ with no command. Design: `docs/architecture.md`.
   `undo_sheet` and `wrong_list` draw the three change windows with made-up rows). A shot run never measures. Do not use a
   step that measures on the owner's PC unless the run is the shot mode: the `brightness` and `white` screens read the
   colorimeter by themselves outside it.
-- Commands: `cargo run -- <detect|ddc-read|ddc-write|ddc-check|argyll-list|prepare-stick|analyse|solve|report|loader-state|flow-check|progress-replay|enable-loader|library|changes|profile-title|observers|references|validate|evenness|reminders|meter-check|fine-tune|ambient|check-setup|gamut|apple-fine-tune|day-night|switch-profile|lut-options|lut|hdr-info|hdr-plan|hdr-analyse|hdr-profile|hdr-window|tv-guide|tv-patterns|tv-wb|tv-range|tv-plan|tv-guard|tv-cleanup|small-check|signal-devices|signal-wedge|signal-analyse|signal-capture>`
+- Commands: `cargo run -- <detect|ddc-read|ddc-write|ddc-check|argyll-list|prepare-stick|analyse|solve|report|report-demo|check-screen|loader-state|flow-check|progress-replay|enable-loader|library|changes|profile-title|observers|references|validate|evenness|reminders|meter-check|fine-tune|ambient|check-setup|gamut|apple-fine-tune|day-night|switch-profile|lut-options|lut|hdr-info|hdr-plan|hdr-analyse|hdr-profile|hdr-window|tv-guide|tv-patterns|tv-wb|tv-range|tv-plan|tv-guard|tv-cleanup|small-check|signal-devices|signal-wedge|signal-analyse|signal-capture>`
   (`library`, `changes` and the extras' commands from `observers` on only read or compute from numbers;
+  `check-screen` shows patches on one screen and reads the colorimeter, changing nothing;
   `profile-title` edits the one profile file named; `switch-profile` changes a screen and only says what it would do
   without `--apply`)
 - Format and fix: `cargo fmt`
@@ -31,8 +59,13 @@ with no command. Design: `docs/architecture.md`.
 - The step order is `data/flow.toml`, the run settings and progress stages `data/pipeline.toml`, trusted-screen kinds
   `data/reference-kinds.toml`, patch sets `data/patches/*.ti1`. Screens are in `src/app/screens.rs`, one method per
   step id, the bottom bar in `App::bar`. Long jobs are in `src/jobs.rs` (worker threads, one at a time: one
-  colorimeter). The egui here is 0.37 (`App::ui`, `Panel`, `ctx.request_screenshot`); icons are drawn, the built-in
-  fonts lack the tick and warning glyphs.
+  colorimeter). The egui here is 0.37 (`App::ui`, `Panel`, `ctx.request_screenshot`); fonts are the system's own
+  (Segoe UI, SF Pro) with hinting, and the type scale, from `data/ui/look.toml`; `strong()` only colours text, use
+  `theme::Semibold`. Icons are drawn. `gui --shot` also takes `--scale 1.5` (a 150 % screen) and `--theme light|dark`.
+  The report (`src/verdict.rs` model, `src/report.rs` HTML, words and limits `data/report.toml`) is drawn from measured
+  analyses only; `report-demo` renders it from the owner's real readings in `data/demo/`, then
+  `npx -y -p playwright@1.65.1 node scripts/report-pictures.mjs` takes `docs/screens/report/` from those same files and
+  fails when a page scrolls sideways at 320 to 1280 wide or "For the curious" does not open.
 - Every change to a device (monitor DDC, colour profile, Windows loader, refresh rate) goes through the safe-change
   engine (`src/changes.rs`, writers in `src/writers.rs`, rules in `data/safe-change.toml`): snapshot, plan against the
   class allow-list, one Changes card, apply one at a time with a read-back, log in `Displays/<Name>/Backups/change
@@ -51,7 +84,7 @@ with no command. Design: `docs/architecture.md`.
   or name, panels, correction files, `rules.toml`, `picks.toml`; schema in its README); `data/monitors/<model>.toml` is
   the kit's own hardware findings laid over a library model (`library = "<brand>/<model>"`). Names and patterns are
   `data/naming.toml`; UI text is `data/ui/en.toml`. `cargo run -- library` checks the library.
-- `reference/` is the copied seed knowledge from the owner's `msi-monitor-tools` (scripts, correction files,
+- `reference/` is the copied seed knowledge from the owner's `screen-lab` (`Documents\screen-lab`; scripts, correction files,
   measurements). Read it before changing the solve or analysis; `reference/calibration/cal-lib.ps1` is the solve's
   original (`solve.rs` matches it; the saved `round-*.txt` came from an older version).
 - Argyll display numbers are not Windows `DISPLAYn`: match by position (`argyll::match_display`).

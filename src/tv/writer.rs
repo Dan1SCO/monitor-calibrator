@@ -490,7 +490,7 @@ impl Writer for KeyWriter {
     }
 }
 
-// ---- the backup file -----------------------------------------------------------------------------------------------
+// The backup file.
 
 /// Everything read from a TV before a change: the raw answers as they came, the parsed settings, what the TV showed,
 /// and what could not be read or is set by the person. Saved beside the engine's own snapshot and parsed again to prove it.

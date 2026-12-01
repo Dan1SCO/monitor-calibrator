@@ -2,6 +2,7 @@
 //! the worker events. The screens themselves are in `screens.rs`; the order they come in is `data/flow.toml`.
 
 mod changes_ui;
+mod check;
 mod comfort;
 mod extras;
 mod extras_screen;
@@ -47,7 +48,7 @@ use std::{
     },
     time::{Duration, Instant},
 };
-use theme::{primary_button, secondary_button, text_button};
+use theme::{Semibold, primary_button, secondary_button, text_button};
 use tvmode::Tv;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -66,6 +67,8 @@ pub enum QuickFor {
     Reference,
     Check,
     Limits,
+    /// "Check this screen" on the Extras screen.
+    Screen,
 }
 
 pub struct DState {
@@ -353,6 +356,8 @@ pub struct App {
     pub instrument_poll: Option<Instant>,
     pub instrument_since: Instant,
     pub argyll_error: Option<String>,
+    /// Why "Get the measuring tools" failed (offline, a checksum that did not match).
+    pub tools_error: Option<String>,
     pub detected: bool,
 
     pub goal: Option<String>,
@@ -391,6 +396,7 @@ pub struct App {
     pub sheet: Option<changes_ui::SheetView>,
     pub wrong: Option<changes_ui::WrongView>,
     pub more_open: bool,
+    pub check: check::CheckState,
     pub where_open: bool,
     pub observer_open: bool,
 
@@ -408,11 +414,17 @@ pub struct Options {
     /// Jump to this step and save a PNG of the window to the path, then quit (checks a screen without clicking).
     pub shot: Option<(String, PathBuf)>,
     pub size: Option<[f32; 2]>,
+    /// Draw at this zoom, as a screen scaled to 150 % would (screenshot checks of the scaled look).
+    pub scale: Option<f32>,
+    /// "light" or "dark" in place of the system's theme.
+    pub theme: Option<String>,
 }
 
 /// Open the window.
 pub fn run(opts: Options) -> Result<()> {
+    let zoom = opts.scale.unwrap_or(1.0).clamp(0.5, 4.0);
     let size = opts.size.unwrap_or([1000.0, 720.0]);
+    let size = [size[0] * zoom, size[1] * zoom];
     let native = eframe::NativeOptions {
         viewport: ViewportBuilder::default()
             .with_inner_size(size)
@@ -563,6 +575,7 @@ impl App {
             instrument_poll: None,
             instrument_since: Instant::now(),
             argyll_error: None,
+            tools_error: None,
             detected: false,
             goal: None,
             target_key: "standard".into(),
@@ -595,6 +608,7 @@ impl App {
             sheet: None,
             wrong: None,
             more_open: false,
+            check: check::CheckState::default(),
             where_open: false,
             observer_open: false,
             tx,
@@ -607,6 +621,14 @@ impl App {
             dark_override: false,
         };
         theme::apply(ctx);
+        if let Some(z) = opts.scale {
+            ctx.set_zoom_factor(z.clamp(0.5, 4.0));
+        }
+        match opts.theme.as_deref() {
+            Some("light") => ctx.set_theme(egui::ThemePreference::Light),
+            Some("dark") => ctx.set_theme(egui::ThemePreference::Dark),
+            _ => {}
+        }
         app.spawn(Request::Detect);
         if let Some((step, _)) = opts.shot {
             let per = app
@@ -615,6 +637,10 @@ impl App {
                 .iter()
                 .any(|s| s.id == step && s.per_display);
             app.pos = Pos::new(&step, per.then_some(0));
+            if step == "check_screen" {
+                app.pos = Pos::new("extras", None);
+                app.check.open = true;
+            }
             // The card, the sheet and the list of changes are windows over a screen, filled with made-up rows.
             if app.changes_shot_fill(&step) {
                 app.pos = Pos::new("welcome", None);
@@ -668,6 +694,7 @@ impl App {
                     | Job::Instruments
                     | Job::Undo
                     | Job::EnableLoader
+                    | Job::GetTools
                     | Job::Ambient
                     | Job::SetupCheck
                     | Job::Fix
@@ -693,7 +720,7 @@ impl App {
         self.busy.is_some()
     }
 
-    // ---- units and goals --------------------------------------------------------------------------------------
+    // Units and goals.
 
     pub fn monitor_of(&self, idx: usize) -> Option<&MonitorFile> {
         self.displays
@@ -933,6 +960,18 @@ impl App {
         self.goal_for(idx).nits
     }
 
+    /// What the report judges this screen against: the target's name and plain sentence, and the goal's numbers.
+    pub fn aim(&self, idx: usize) -> crate::verdict::AimSpec {
+        let (title, note) = if self.goal.as_deref() == Some("accurate") || self.goal.is_none() {
+            self.target().map_or((String::new(), None), |t| {
+                (t.title.clone(), Some(t.note.clone()))
+            })
+        } else {
+            (self.t("target_matched"), None)
+        };
+        crate::verdict::AimSpec::from_goal(&title, note, &self.goal_for(idx))
+    }
+
     pub fn target_words(&self, idx: usize) -> String {
         let g = self.goal_for(idx);
         let name = if self.goal.as_deref() == Some("accurate") {
@@ -956,7 +995,7 @@ impl App {
         }
     }
 
-    // ---- flow ---------------------------------------------------------------------------------------------------
+    // Moving between steps.
 
     pub fn go(&mut self, pos: Pos) {
         // The before and after toggle puts the calibration back as soon as its step is left.
@@ -1105,7 +1144,7 @@ impl App {
         self.reference.idx
     }
 
-    // ---- events -------------------------------------------------------------------------------------------------
+    // Job results.
 
     fn on_event(&mut self, e: Event) {
         match e {
@@ -1169,6 +1208,7 @@ impl App {
                         self.fail(idx, e);
                     }
                     Job::EnableLoader => self.note = Some(e),
+                    Job::GetTools => self.tools_error = Some(e),
                     Job::Ambient => self.comfort.ambient_error = Some(e),
                     Job::SetupCheck | Job::Fix => self.comfort.error = Some(e),
                     Job::Lut => self.output.error = Some(e),
@@ -1348,6 +1388,12 @@ impl App {
                 }
                 self.loader_admin_needed = state == Some(false);
             }
+            Outcome::Tools => {
+                self.tools_error = None;
+                self.argyll_error = None;
+                self.detected = false;
+                self.spawn(Request::Detect);
+            }
         }
     }
 
@@ -1453,7 +1499,11 @@ impl App {
                 self.displays[idx].before = Some(a);
                 self.rank_best();
             }
-            QuickFor::Limits => self.displays[idx].before = Some(a),
+            // The hang step's full reading stays the report's "before".
+            QuickFor::Limits => {
+                self.displays[idx].before.get_or_insert(a);
+            }
+            QuickFor::Screen => self.on_check(idx, a),
         }
     }
 
@@ -1508,7 +1558,7 @@ impl App {
         self.best = rows;
     }
 
-    // ---- bar ----------------------------------------------------------------------------------------------------
+    // The bottom bar.
 
     fn long_job_running(&self) -> bool {
         self.busy.is_some_and(|j| {
@@ -1721,11 +1771,12 @@ impl App {
             }
             Act::InPlace => {
                 if let Some(i) = idx {
+                    // Before any monitor change: this reading is the report's "before".
                     self.quick_for = QuickFor::Hang;
                     let unit = self.unit(i);
                     let pipe = self.pipe.clone();
                     self.displays[i].error = None;
-                    self.spawn(Request::Quick(unit, pipe));
+                    self.spawn(Request::Before(unit, pipe));
                 }
             }
             Act::QuickCheck => {
@@ -1989,6 +2040,14 @@ impl App {
                 correction: Some(references::correction_label(&self.correction_name(i)))
                     .filter(|c| !c.is_empty()),
                 gamut_chart: self.observers.default == self.observer_id,
+                aim: Some(self.aim(i)),
+                profile: d
+                    .profile
+                    .as_ref()
+                    .filter(|_| d.installed)
+                    .and_then(|p| p.file_stem())
+                    .map(|s| s.to_string_lossy().into_owned()),
+                before_note: None,
             })
             .collect();
         let a = Assessment {
@@ -2217,47 +2276,30 @@ impl eframe::App for App {
             return;
         }
         let (n, total) = self.step_count();
+        // Title area: the step's name (and the screen's, with several), the progress line under it; no step count.
         egui::Panel::top("strip")
-            .exact_size(56.0)
+            .exact_size(52.0)
+            .show_separator_line(false)
             .frame(
                 egui::Frame::new()
                     .fill(p.page)
-                    .inner_margin(Margin::symmetric(24, 8)),
+                    .inner_margin(Margin::symmetric(24, 0)),
             )
             .show(ui, |ui| {
                 ui.horizontal_centered(|ui| {
+                    let t = theme::ty();
                     let name = self.t(&format!("{}_step", self.pos.step));
-                    // The Extras screen is not a step of the path: no count.
-                    // On a phone the screen's name takes the room, and the title below says what the step is.
-                    let crowded = ui.available_width() < 520.0
-                        && self.pos.display.is_some()
-                        && self.displays.len() > 1;
-                    let text = if self.pos.step == "extras" {
-                        name
-                    } else if crowded {
-                        self.tf(
-                            "strip_step_short",
-                            &[("n", n.to_string()), ("total", total.to_string())],
-                        )
-                    } else {
-                        self.tf(
-                            "strip_step",
-                            &[
-                                ("n", n.to_string()),
-                                ("total", total.to_string()),
-                                ("name", name),
-                            ],
-                        )
-                    };
-                    ui.label(RichText::new(text).size(16.0));
-                    if let Some(i) = self.pos.display
-                        && self.displays.len() > 1
-                        && let Some(d) = self.displays.get(i)
-                    {
+                    ui.label(RichText::new(name).size(t.button).semibold());
+                    let screen = self
+                        .pos
+                        .display
+                        .filter(|_| self.displays.len() > 1)
+                        .and_then(|i| self.displays.get(i).map(|d| (i, d.friendly.clone())));
+                    if let Some((i, friendly)) = &screen {
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                             ui.label(
-                                RichText::new(format!("{}  ({})", d.friendly, i + 1))
-                                    .size(16.0)
+                                RichText::new(format!("{friendly} ({})", i + 1))
+                                    .size(t.small)
                                     .color(p.text2),
                             );
                         });
@@ -2265,7 +2307,8 @@ impl eframe::App for App {
                 });
             });
         egui::Panel::top("progress")
-            .exact_size(6.0)
+            .exact_size(3.0)
+            .show_separator_line(false)
             .frame(egui::Frame::new().fill(p.page))
             .show(ui, |ui| {
                 let f = if self.pos.step == "extras" {
@@ -2273,22 +2316,29 @@ impl eframe::App for App {
                 } else {
                     n as f32 / total.max(1) as f32
                 };
-                theme::progress_bar(ui, "step_progress", f);
+                theme::progress_line(ui, "step_progress", f);
             });
         let bar = self.bar();
         let mut action: Option<Act> = None;
         // On a phone, Back would be crowded out by two buttons: it goes on a row of its own under them.
         let stacked = ui.available_width() < 520.0 && bar.secondary.is_some() && bar.back.is_some();
         egui::Panel::bottom("actions")
-            .exact_size(if stacked { 120.0 } else { 72.0 })
+            .exact_size(if stacked { 116.0 } else { 64.0 })
+            .show_separator_line(false)
             .frame(
                 egui::Frame::new()
                     .fill(p.page)
                     .inner_margin(Margin::symmetric(24, 12)),
             )
             .show(ui, |ui| {
-                theme::hairline(ui);
-                ui.add_space(4.0);
+                let full = ui.ctx().content_rect();
+                theme::crisp_hline(
+                    ui.painter(),
+                    full.left(),
+                    full.right(),
+                    ui.max_rect().top() - 12.0,
+                    p.hairline,
+                );
                 if stacked {
                     ui.horizontal(|ui| {
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -2391,11 +2441,14 @@ impl eframe::App for App {
         // A card or sheet in front takes the key presses: Enter must not press a button behind it.
         let modal = self.changes_ui_open();
         self.changes_windows(ctx);
+        // A focused button takes Enter itself; the bar's primary would otherwise fire as well.
+        let focused = ctx.memory(|m| m.focused().is_some());
         ctx.input(|i| {
             if modal {
                 return;
             }
             if i.key_pressed(egui::Key::Enter)
+                && !focused
                 && let Some((_, act, true)) = &bar.primary
             {
                 action = Some(*act);
@@ -2470,6 +2523,11 @@ impl App {
             }
         }
         if *frames == 25 {
+            eprintln!(
+                "scale: the monitor's {:?}, drawn at {} pixels per point",
+                ctx.native_pixels_per_point(),
+                ctx.pixels_per_point()
+            );
             let path = path.clone();
             let done = self.shot_done.clone();
             ctx.request_screenshot(move |img| {

@@ -224,7 +224,7 @@ impl Naming {
     }
 }
 
-// ---- screens: friendly name and folders ------------------------------------------------------------------------
+// Screens: friendly name and folders.
 
 /// The names of the screens, kept for good in `Displays/names.json`, one per screen key (see [`Naming::screen_key`]).
 /// A name is stored the first time a screen is seen, so it never changes with the order the screens are listed in;

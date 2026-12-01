@@ -154,7 +154,7 @@ impl App {
         self.wrong_window(ctx);
     }
 
-    // ---- the Changes card ---------------------------------------------------------------------------------------
+    // The Changes card.
 
     fn card_window(&mut self, ctx: &egui::Context) {
         let Some(view) = &self.card_view else { return };
@@ -162,7 +162,7 @@ impl App {
         let card = view.card.clone();
         let head = self.t("changes_title");
         let maxh = scroll_height(ctx, 0.0);
-        modal(ctx, "changes_card", |ui| {
+        let escaped = modal(ctx, "changes_card", |ui| {
             title(ui, &head);
             egui::ScrollArea::vertical()
                 .max_height(maxh)
@@ -182,6 +182,9 @@ impl App {
                 }
             });
         });
+        if escaped && answer.is_none() {
+            answer = Some(false);
+        }
         let Some(yes) = answer else { return };
         let Some(view) = self.card_view.take() else {
             return;
@@ -218,16 +221,15 @@ impl App {
                             why,
                         ),
                         None => {
-                            ui.horizontal_wrapped(|ui| {
-                                ui.label(RichText::new(&r.setting).size(17.0).strong());
-                                ui.label(
-                                    RichText::new(self.tf(
-                                        "changes_row",
-                                        &[("before", r.before.clone()), ("after", r.after.clone())],
-                                    ))
-                                    .size(17.0),
-                                );
-                            });
+                            theme::lead_line(
+                                ui,
+                                &r.setting,
+                                &self.tf(
+                                    "changes_row",
+                                    &[("before", r.before.clone()), ("after", r.after.clone())],
+                                ),
+                                false,
+                            );
                             if let Some(n) = &r.note {
                                 meta(ui, n);
                             }
@@ -239,7 +241,7 @@ impl App {
         }
     }
 
-    // ---- the undo sheet -----------------------------------------------------------------------------------------
+    // The undo sheet.
 
     fn sheet_window(&mut self, ctx: &egui::Context) {
         let Some(view) = &self.sheet else { return };
@@ -251,7 +253,7 @@ impl App {
         let mut cancel = false;
         let head = self.t("undo_sheet_title");
         let maxh = scroll_height(ctx, 40.0);
-        modal(ctx, "undo_sheet", |ui| {
+        let escaped = modal(ctx, "undo_sheet", |ui| {
             title(ui, &head);
             egui::ScrollArea::vertical()
                 .max_height(maxh)
@@ -262,20 +264,15 @@ impl App {
                     }
                     ui.add_space(8.0);
                     for r in &rows {
-                        ui.horizontal_wrapped(|ui| {
-                            ui.label(
-                                RichText::new(format!("{}: {}", r.device, r.label))
-                                    .size(17.0)
-                                    .strong(),
-                            );
-                            ui.label(
-                                RichText::new(self.tf(
-                                    "undo_row",
-                                    &[("now", r.now.clone()), ("back", r.back_to.clone())],
-                                ))
-                                .size(17.0),
-                            );
-                        });
+                        theme::lead_line(
+                            ui,
+                            &format!("{}: {}", r.device, r.label),
+                            &self.tf(
+                                "undo_row",
+                                &[("now", r.now.clone()), ("back", r.back_to.clone())],
+                            ),
+                            false,
+                        );
                         if r.pulled_in {
                             meta(ui, &self.t("changes_linked_note"));
                         }
@@ -306,7 +303,7 @@ impl App {
         if let Some(v) = &mut self.sheet {
             v.hold_since = held_since;
         }
-        if cancel {
+        if cancel || (escaped && confirm.is_none()) {
             self.sheet = None;
         } else if let Some(ms) = confirm {
             self.confirm_sheet(ms);
@@ -331,7 +328,7 @@ impl App {
         }
     }
 
-    // ---- "Something looks wrong?" -------------------------------------------------------------------------------
+    // The "Something looks wrong?" section.
 
     fn wrong_window(&mut self, ctx: &egui::Context) {
         let Some(view) = &self.wrong else { return };
@@ -344,7 +341,7 @@ impl App {
         let mut undo_all = false;
         let head = self.t("wrong_title");
         let maxh = scroll_height(ctx, 0.0);
-        modal(ctx, "wrong_list", |ui| {
+        let escaped = modal(ctx, "wrong_list", |ui| {
             title(ui, &head);
             egui::ScrollArea::vertical()
                 .max_height(maxh)
@@ -366,7 +363,7 @@ impl App {
                                     &[("before", r.before.clone()), ("after", r.after.clone())],
                                 )
                             );
-                            let mut t = RichText::new(line).size(17.0);
+                            let mut t = RichText::new(line).size(theme::ty().body);
                             if r.reverted {
                                 // A row that was put back stays, struck through.
                                 t = t.strikethrough();
@@ -413,7 +410,7 @@ impl App {
                 }
             });
         });
-        if close {
+        if close || escaped {
             self.wrong = None;
         } else if let Some(id) = put_back {
             self.open_sheet(idx, Scope::Rows(vec![id]));
@@ -445,7 +442,7 @@ impl App {
         });
     }
 
-    // ---- start-up recovery --------------------------------------------------------------------------------------
+    // Start-up recovery.
 
     /// A screenshot run only: the card, the sheet or the list of changes, filled with made-up rows. Nothing is read
     /// from or written to any device or log. Returns whether the step was one of these.
@@ -600,23 +597,33 @@ impl App {
 fn scroll_height(ctx: &egui::Context, extra: f32) -> f32 {
     let r = ctx.content_rect();
     let buttons = if r.width() < 480.0 { 104.0 } else { 56.0 };
-    (r.height() - 48.0 - 52.0 - buttons - 24.0 - extra).max(120.0)
+    // The modal's own margins (24 each side) and the title's top space come off as well.
+    (r.height() - 48.0 - 52.0 - buttons - 24.0 - 64.0 - extra).max(120.0)
 }
 
-/// A real modal: what is behind it takes no clicks and no key presses while it is open.
-fn modal(ctx: &egui::Context, id: &str, content: impl FnOnce(&mut Ui)) {
-    let w = (ctx.content_rect().width() - 64.0).clamp(260.0, 560.0);
-    egui::Modal::new(egui::Id::unique(("changes_ui", id))).show(ctx, |ui| {
-        ui.set_width(w);
-        content(ui);
-    });
+/// A real modal: what is behind it takes no clicks and no key presses while it is open. True when Escape was pressed,
+/// which every caller treats as its safe answer (no, cancel, close).
+fn modal(ctx: &egui::Context, id: &str, content: impl FnOnce(&mut Ui)) -> bool {
+    let w = (ctx.content_rect().width() - 96.0).clamp(240.0, 540.0);
+    let p = theme::palette(ctx.global_style().visuals.dark_mode);
+    let frame = egui::Frame::new()
+        .fill(p.page)
+        .stroke(egui::Stroke::new(1.0, p.edge))
+        .corner_radius(egui::CornerRadius::same(14))
+        .inner_margin(egui::Margin::same(24));
+    let backdrop = egui::Color32::from_black_alpha(140);
+    egui::Modal::new(egui::Id::unique(("changes_ui", id)))
+        .frame(frame)
+        .backdrop_color(backdrop)
+        .show(ctx, |ui| {
+            ui.set_width(w);
+            content(ui);
+        });
+    ctx.input(|i| i.key_pressed(egui::Key::Escape))
 }
 
 fn small_button(ui: &mut Ui, text: &str, enabled: bool) -> egui::Response {
-    ui.add_enabled(
-        enabled,
-        egui::Button::new(RichText::new(text).size(15.0)).min_size(egui::vec2(60.0, 36.0)),
-    )
+    theme::secondary_button(ui, text, enabled)
 }
 
 /// Used by the recovery screen: the rows of a sheet, one line each.

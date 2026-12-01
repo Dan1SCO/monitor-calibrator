@@ -7,7 +7,8 @@ Screens are in `ui-flow.md`. UI words live in `data/ui/en.toml`.
 
 | Area | Decision |
 |---|---|
-| GUI | `egui`/`eframe` (glow), one exe or .app, no WebView, plain wizard. Stage 2. |
+| GUI | `egui`/`eframe` (glow, accesskit), one exe or .app, no WebView, plain wizard. The system's own font with hinting and the type scale come from `data/ui/look.toml`; the Windows exe carries a per-monitor DPI v2 manifest, an icon and version info (`build.rs`, `assets/`). |
+| Report | `verdict::build` turns a before and an after `Analysis` (every patch kept) and the aim into one `Page`: stats with before, after, an honest verdict and a picture, "What we did" from the change log, "What calibration cannot fix", a 0 to 100 score from the average delta E 2000 (checked against Argyll's `colverify` to 1e-6, `examples/de2000_check.rs`). The HTML report (`report.rs`) and the finish screen draw the same page; words, limits, score and colours are `data/report.toml`. The before is read on the hang step on the verification's patches, the screen as found. |
 | EDID | Windows: registry `Enum\DISPLAY\<hw>\<instance>\Device Parameters\EDID`, found from the DisplayConfig target's device path. macOS: `ioreg -k IODisplayEDID` matched to the CoreGraphics display by vendor and product; Apple Silicon lists no EDID, so the vendor, product and serial from CoreGraphics (and the name from `system_profiler`) stand in, and the monitor data files match on those. Own parser (`edid.rs`). |
 | DDC Windows | dxva2 (`ddc/win.rs`), same calls as `reference/ddc.ps1`. |
 | DDC macOS | Stage 2: Intel IOI2C, Apple Silicon private IOAVService (as m1ddc). Guided on-screen-menu steps are the fallback, so DDC is never required. Built-in screens: brightness by hand. |
@@ -71,6 +72,13 @@ use it as the target of "Match another screen". (b) Best screen wins: score each
 sourced facts in `known-models.toml`, explain in plain words, let the user override. (c) Match only what is physically
 possible: if a screen cannot reach the reference's brightness or gamut, match white and tone curve as closely as it
 can and say so. The report records what was matched to what.
+
+Tone when matching (owner's decision, 1 Dec 2026): when the goal is "make these screens look the same", the weaker
+screen's tone curve is fitted so its mid-tones match the reference's (a power curve above its own black, output-offset
+style), not BT.1886 per screen; BT.1886 on each screen's own black stays the choice when a screen is calibrated alone.
+Evidence: the MSI QD-OLED (black 0) shows 50 % grey at 18.9 % of white, the ROG IPS on BT.1886 with its real black at
+21.8 %, a 15 % mid-tone difference people see as "blue looks deeper on the MSI". The report names it ("Mid-tones matched
+to the MSI; near-black cannot match"). Not built yet: the matching path still aims each screen at the target's curve.
 
 ## Accuracy extras
 

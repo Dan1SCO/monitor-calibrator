@@ -1,10 +1,6 @@
 # Words the program shows, by key. Edit here; no rebuild needed. {name} style markers are filled in by the program.
 
-# ---- frame ---------------------------------------------------------------------------------------------------------
-# The bar under the title shows how far along you are; a "Step 4 of 25" count read as long, since it counts every
-# step for every connected screen.
-strip_step = "{name}"
-strip_step_short = "Step {n} of {total}"
+# The frame. No step count: it counts every step for every screen and reads as long; the progress line shows it.
 stop_title = "Stop?"
 stop_body = "Stop measuring? This screen will be left as it was."
 stopped_by_you = "Stopped. This screen was left as it was."
@@ -43,11 +39,11 @@ btn_restore_settings = "Restore the monitor's old settings"
 btn_remove_profile = "Remove the new colour profile"
 btn_put_back = "Put things back"
 
-# ---- recover -------------------------------------------------------------------------------------------------------
+# Putting things back after an unfinished visit.
 recover_title = "The last session did not finish"
 recover_body = "The last session stopped in the middle of a change. Each screen lists exactly what goes back; nothing is put back until you confirm it."
 
-# ---- step names (top strip) and titles --------------------------------------------------------------------------------
+# Step names (title area) and titles.
 welcome_step = "Welcome"
 welcome_title = "Monitor Calibrator"
 welcome_body = "Makes the screens on this computer show colours the way they should, and can make several screens look the same. You will need the colorimeter and about 30 minutes for each screen."
@@ -56,8 +52,22 @@ welcome_line_2 = "Every setting it changes is saved first, so you can put it bac
 welcome_line_3 = "It never needs an administrator password. If one step would, it asks you first."
 welcome_checking = "Looking at your screens."
 welcome_data_error = "A data file on the stick could not be read."
-welcome_kit_missing = "Part of the kit is missing from the stick: {path}"
-welcome_kit_missing_fix = "Copy the stick again from the computer it was made on."
+welcome_kit_missing = "The measuring tools are not on this stick yet."
+welcome_kit_missing_fix = "The kit can download them now: about 35 MB from the ArgyllCMS site, checked against the copy it expects before anything is unpacked."
+btn_get_tools = "Get the measuring tools"
+btn_check_screen = "Check this screen"
+extra_check_screen_desc = "Measure how accurate a screen is now, without changing anything. About 3 minutes."
+check_title = "Check this screen"
+check_body = "The colorimeter reads the screen as it is. Nothing on the screen or this computer is changed."
+check_no_screens = "No screens were found yet."
+check_no_meter = "The colorimeter is not plugged in."
+check_no_meter_fix = "Plug it into a USB port on this computer, wait a few seconds, then look again."
+btn_look_for_meter = "Look for the colorimeter again"
+btn_measure_screen = "Measure this screen"
+check_measuring = "Measuring the screen as it is now. Leave the colorimeter in place. About 3 minutes."
+check_failed = "The check stopped before it finished."
+welcome_getting_tools = "Downloading and checking the measuring tools."
+welcome_tools_download_failed = "The measuring tools could not be downloaded. Check that this computer is online and try again, or copy the stick again from the computer it was made on."
 welcome_tools_error = "The measuring tools could not be started."
 welcome_data_warning = "A data file was skipped or is missing something. The rest still works."
 warn_ccss_missing = "{name}: the colour correction file {file} is not on the stick, so its panel type's file is used instead (or none)."
@@ -205,7 +215,7 @@ hang_2 = "Tilt the screen back a little."
 hang_3 = "Hang it from the cable over the top of the screen, lens flat against the middle of the circle."
 hang_3_laptop = "Lay the lid back a little so the colorimeter rests flat in the middle of the circle."
 hang_4 = "Slide the counterweight on the cable up against the back of the screen so it does not swing."
-hang_checking = "Reading the screen."
+hang_checking = "Measuring the screen as it is now, for the before and after report. About 3 minutes."
 hang_error = "It is not reading the screen."
 hang_no_correction = "No colorimeter correction is known for this screen. It will be measured without one."
 
@@ -262,11 +272,12 @@ stage_colours = "Fine tuning the greys"
 stage_saving = "Saving the profile"
 stage_refine = "Making it more exact"
 stage_quick = "Reading"
+stage_before = "Measuring the screen as it is now"
 stage_verify = "Checking"
 
 verify_step = "Checking the result"
 verify_title = "Checking the {name}"
-verify_body = "Measuring a fresh set of colours with the new settings. About 2 minutes."
+verify_body = "Measuring a fresh set of colours with the new settings. About 3 minutes."
 verify_error = "The check stopped."
 
 screen_done_step = "This screen is done"
@@ -310,7 +321,7 @@ finish_mac_back_on = "You can turn True Tone, Night Shift and Automatically adju
 finish_oled_back = "Turn the screen-saving features back on in the monitor's menu."
 finish_undo = "Put things back"
 
-# ---- checks, as the detect command shows them --------------------------------------------------------------------------
+# Checks, as the detect command shows them.
 warn_refresh_low = "This screen is running below its best refresh rate. Set it back in Display settings before measuring."
 warn_hdr_on = "HDR is on for this screen. Turn it off in Display settings while measuring."
 note_built_in_no_ddc = "This is a built-in screen. It has no remote controls, so set its brightness with the brightness keys when asked."
@@ -365,7 +376,7 @@ recover_review = "See what goes back"
 recover_preview = "A look at how it was is still showing; it goes back to how it is now."
 recover_not_connected = "This screen is not connected, so nothing was touched. It is offered again next time."
 
-# ---- the extras: saved references, observer, PASS or FAIL, evenness, fine-tune, self-check, reminders ----------------
+# The extras: saved references, observer, PASS or FAIL, evenness, fine-tune, self-check, reminders.
 btn_read_it = "Read white"
 btn_leave_out = "Leave this out"
 btn_looks_same = "Looks the same"
@@ -472,7 +483,7 @@ fine_not_measured = "The white moved, but reading it again failed, so it was not
 fine_not_applied = "The monitor did not take the change, so nothing was kept."
 fine_target_line = "This screen's white is now {x}, {y}."
 
-# ---- comfort extras: room light, batch, set-up check, day and night, before and after, Apple Fine-Tune -----------------
+# Comfort extras: room light, batch, set-up check, day and night, before and after, Apple Fine-Tune.
 ambient_title = "The light in the room"
 ambient_body = "Put the colorimeter's diffuser over its sensor and point it at the room, toward the light you sit in, then press Measure the room. The screen is set to suit what it reads."
 ambient_row = "Light in the room"
@@ -557,7 +568,7 @@ apple_step_3 = "Type the three numbers above as the measured white."
 apple_step_4 = "Apply it, then read the white again to see it moved to the goal."
 apple_note = "Fine-Tune works on a MacBook Pro or an XDR or Studio display, not on a MacBook Air. Measure at the brightness you will use; a reading at 100 nits suits normal content and not HDR."
 
-# ---- 3D LUT ----
+# 3D LUT.
 btn_lut = "Make a 3D LUT"
 lut_step = "3D LUT"
 lut_title = "3D LUT for video"
@@ -604,7 +615,7 @@ lut_row_colours_desc = "{judged} of {total} corner colours are inside what this 
 lut_check_note = "This check proves the table matches the screen's profile. It does not measure the screen."
 btn_show_folder = "Show the folder"
 
-# ---- HDR ----
+# HDR.
 btn_hdr = "Measure HDR"
 hdr_step = "HDR"
 hdr_title = "HDR"
@@ -655,7 +666,7 @@ hdr_f_min = "Lowest brightness (cd/m2)"
 hdr_f_peak = "Peak brightness (cd/m2)"
 hdr_f_full = "Whole-screen brightness (cd/m2)"
 
-# ---- television mode and small screens ------------------------------------------------------------------------------
+# Television mode and small screens.
 btn_television = "Set up a television"
 extra_television_desc = "The computer or a USB stick shows the patches, the colorimeter reads them, and arrows say what to turn in the TV's own menu."
 small_curve_only = "A small screen: the correction only works from this computer"
@@ -845,7 +856,7 @@ tv_done_steps = "{n} grey steps read, {off} still need turning"
 tv_done_close_title = "Before you leave"
 tv_done_close_body = "Tick each one as you close it on the TV."
 
-# ---- the Extras screen and the card on a finished screen ------------------------------------------------------------
+# The Extras screen and the card on a finished screen.
 extras_step = "Extras"
 extras_title = "Extras"
 extras_body = "Nothing here is needed to calibrate a screen. Go back and press Calibrate for that."
@@ -861,7 +872,7 @@ extra_apple_desc = "The numbers to type into Apple's own Fine-Tune Calibration."
 extra_hdr_desc = "Reads how bright the screen gets in HDR and where it starts to clip."
 extra_lut_desc = "Makes a 3D LUT file from this calibration, for a video player or for PushFPS."
 
-# ---- the signal check ------------------------------------------------------------------------------------------------
+# The signal check.
 btn_signal_check = "Check what a console or streamer sends"
 signal_title = "What does it send?"
 signal_body = "Plug a USB capture device into this computer. Let the console, streamer or other computer show the grey steps, full screen. This reads them back and says whether blacks and whites arrive intact."

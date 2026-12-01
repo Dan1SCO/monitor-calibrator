@@ -30,7 +30,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-// ---- kinds of device and values ---------------------------------------------------------------------------------
+// Kinds of device and values.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -101,7 +101,7 @@ impl From<ddc::PolicyError> for Refusal {
     }
 }
 
-// ---- rules (data/safe-change.toml) ------------------------------------------------------------------------------
+// Rules (data/safe-change.toml).
 
 #[derive(Debug, Clone, Default, Deserialize)]
 struct ClassRules {
@@ -262,7 +262,7 @@ impl Rules {
     }
 }
 
-// ---- writers ----------------------------------------------------------------------------------------------------
+// Writers.
 
 /// One setting read for a snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -351,7 +351,7 @@ impl WriterSet {
     }
 }
 
-// ---- snapshot ---------------------------------------------------------------------------------------------------
+// Snapshot.
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Device {
@@ -403,7 +403,7 @@ impl Snapshot {
     }
 }
 
-// ---- the log ----------------------------------------------------------------------------------------------------
+// The log.
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -700,7 +700,7 @@ impl ChangeLog {
     }
 }
 
-// ---- plan and card ----------------------------------------------------------------------------------------------
+// Plan and card.
 
 /// A change somebody wants to make.
 #[derive(Debug, Clone)]
@@ -1016,7 +1016,7 @@ impl CardShown {
     }
 }
 
-// ---- apply ------------------------------------------------------------------------------------------------------
+// Apply.
 
 /// A value above the largest the device reported for the setting.
 fn above_max(value: &Value, max: Option<u32>) -> Option<String> {

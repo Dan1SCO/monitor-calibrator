@@ -1,0 +1,49 @@
+# `report-demo`: the before and after report drawn from the owner's real readings, copied here unchanged from
+# Documents\screen-lab so the report can be reviewed without measuring. The changes are the values read from each
+# monitor before and after; nothing here is made up.
+
+[[screen]]
+file = "msi-x50"
+name = "MSI MPG 272QR X50"
+target = "dark-room"
+# calibration\verify-srgb.ti3: the first check, in the monitor's sRGB mode as delivered (5954 K, 269 cd/m2).
+before = "msi-x50-before.ti3"
+# calibration\verify-500hz.ti3: the check after calibrating.
+after = "msi-x50-after.ti3"
+# calibration\x50-srgb-bt1886.icm is the profile that was installed.
+profile = "X50 sRGB BT.1886"
+changes = []
+# The monitor's own settings on that day were changed through MSI's app and not kept as a before and after record.
+notes = ["The monitor's own settings were changed in MSI's app that day and are not listed here: no record of their before and after values was kept."]
+before_note = "Before is the monitor in its sRGB mode as it was delivered, measured before anything was changed."
+
+[[screen]]
+file = "rog-pg27aqn"
+name = "ASUS ROG Swift PG27AQN"
+target = "dark-room"
+# pg27aqn\colour-check\before.ti3 and after.ti3, 1 Dec 2026: the same 69 patches both times, sRGB colour space both
+# times. Before = the monitor's out-of-box values and a straight curve; after = the calibrated values and the curve.
+before = "rog-pg27aqn-before.ti3"
+after = "rog-pg27aqn-after.ti3"
+profile = "PG27AQN sRGB BT.1886"
+# Its brightness was matched to the MSI: 127.6 cd/m2 (colour-check run notes), not the dark-room target's 120.
+goal_nits = 127.6
+notes = ["Brightness was matched to the MSI next to it: 127.6 cd/m2."]
+before_note = "Before is the monitor's out-of-box settings set again for this check, with no calibration curve loaded."
+
+[[screen]]
+file = "rog-pg27aqn-live-check"
+name = "ASUS ROG Swift PG27AQN"
+target = "dark-room"
+# The kit's own `check-screen` run on the ROG, 1 Dec 2026 18:02 to 18:05, its calibrated state (BT.1886 curve), 87
+# patches. Its white (128.2 cd/m2, xy 0.3131,0.3299) matches colour-check\after.ti3 (128.3, 0.3132,0.3300).
+before = "rog-pg27aqn-live-check.ti3"
+goal_nits = 127.6
+# DDC read back in colour-check\ddc-before-state.txt and ddc-restored.txt. 0x14 read 11 (User) in both, so no
+# colour temperature change is claimed. Gamma is MCCS 0x72: high byte = gamma x 100 - 100 (0x78 = 2.2, 0x8C = 2.4).
+changes = [
+  { what = "Brightness", old = "250", new = "104" },
+  { what = "Green", old = "100", new = "97" },
+  { what = "Blue", old = "100", new = "94" },
+  { what = "Gamma", old = "2.2", new = "2.4" },
+]

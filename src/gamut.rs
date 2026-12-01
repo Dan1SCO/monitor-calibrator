@@ -26,6 +26,12 @@ pub fn config() -> Result<Config> {
     read_toml(&paths::data_dir().join("gamut.toml"))
 }
 
+/// Read once for the window, which draws the finish screen every frame.
+pub fn shared() -> Option<&'static Config> {
+    static CFG: std::sync::OnceLock<Option<Config>> = std::sync::OnceLock::new();
+    CFG.get_or_init(|| config().ok()).as_ref()
+}
+
 /// How a screen's colour range sits against one standard.
 #[derive(Debug, Clone)]
 pub struct Coverage {
@@ -103,7 +109,7 @@ pub fn coverage(cfg: &Config, measured: [[f64; 2]; 3]) -> Vec<Coverage> {
         .collect()
 }
 
-// ---- the picture ------------------------------------------------------------------------------------------------
+// The picture.
 
 const W: f64 = 300.0;
 const H: f64 = 280.0;

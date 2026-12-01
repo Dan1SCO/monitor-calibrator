@@ -1,9 +1,10 @@
 //! ArgyllCMS `.ti3` (CGATS) reader. Values come back in absolute cd/m2.
 
 use anyhow::{Context, Result, bail};
+use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, path::Path};
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Patch {
     /// Device values in percent, 0..100.
     pub rgb: [f64; 3],

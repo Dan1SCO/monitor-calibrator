@@ -38,6 +38,12 @@ enum Cmd {
         /// Window size in points, for example 720x560.
         #[arg(long)]
         size: Option<String>,
+        /// Screenshot runs: draw at this scale (1.5 is Windows' 150 %), the window keeps its size in points.
+        #[arg(long)]
+        scale: Option<f32>,
+        /// Screenshot runs: "light" or "dark" instead of the system's choice.
+        #[arg(long)]
+        theme: Option<String>,
     },
     /// Replay a saved dispcal log through the progress parser (reads the file only).
     ProgressReplay { log: PathBuf },
@@ -139,6 +145,23 @@ enum Cmd {
         name: String,
         #[arg(long, default_value = "Calibration target")]
         target: String,
+    },
+    /// Measure one screen as it is (the verification patches, nothing changed) and write its check report.
+    CheckScreen {
+        /// The screen's number in `detect`.
+        display: usize,
+        #[arg(long, default_value = "standard")]
+        target: String,
+        #[arg(long)]
+        out: PathBuf,
+    },
+    /// Draw the before and after report from the real readings in data/demo (reads files only).
+    ReportDemo {
+        #[arg(long, default_value = "docs/report-demo")]
+        out: PathBuf,
+        /// Change nothing: fail when the reports in `out`, or the pictures taken of them, are older than their inputs.
+        #[arg(long)]
+        check: bool,
     },
     /// Show the state of the Windows calibration loader (read-only).
     LoaderState,
@@ -858,6 +881,146 @@ fn solve_cmd(path: &Path, gains: &str, reference: Option<&PathBuf>) -> Result<()
     Ok(())
 }
 
+#[derive(serde::Deserialize)]
+struct DemoFile {
+    screen: Vec<DemoScreen>,
+}
+
+#[derive(serde::Deserialize)]
+struct DemoScreen {
+    file: String,
+    name: String,
+    target: String,
+    before: Option<String>,
+    after: Option<String>,
+    profile: Option<String>,
+    #[serde(default)]
+    changes: Vec<monitor_calibrator::report::Change>,
+    #[serde(default)]
+    notes: Vec<String>,
+    /// The brightness actually aimed at, when it was not the target's (matched to another screen).
+    goal_nits: Option<f64>,
+    /// How the before was taken, when it was not the kit's own hang-step reading.
+    before_note: Option<String>,
+}
+
+/// One report per screen of `data/demo/demo.toml`, plus a before-only check of each.
+fn report_demo(out: &std::path::Path) -> Result<()> {
+    let dir = paths::data_dir().join("demo");
+    let demo: DemoFile = toml::from_str(&std::fs::read_to_string(dir.join("demo.toml"))?)?;
+    let targets = monitor_calibrator::data::targets()?;
+    std::fs::create_dir_all(out)?;
+    for s in demo.screen {
+        let t = targets
+            .get(&s.target)
+            .with_context(|| format!("no target {} in targets.toml", s.target))?;
+        let read = |f: &Option<String>| {
+            f.as_ref()
+                .map(|f| analyse::analyse(&Ti3::read(&dir.join(f))?))
+                .transpose()
+        };
+        let (before, after) = (read(&s.before)?, read(&s.after)?);
+        let mut aim = monitor_calibrator::verdict::AimSpec::from_target(t);
+        if s.goal_nits.is_some() {
+            aim.nits = s.goal_nits;
+        }
+        let words = format!(
+            "{} goal: white D65, {} {}, {}",
+            t.title,
+            match t.curve.as_str() {
+                "bt1886" => "BT.1886 curve",
+                "srgb" => "sRGB curve",
+                _ => "gamma",
+            },
+            t.gamma.map_or(String::new(), |g| format!("{g:.1}")),
+            aim.nits
+                .map_or("the screen's own brightness".into(), |n| format!(
+                    "{n:.1} cd/m2"
+                ))
+        );
+        let one = |before: Option<analyse::Analysis>,
+                   after: Option<analyse::Analysis>,
+                   changes: Vec<monitor_calibrator::report::Change>,
+                   profile: Option<String>,
+                   notes: Vec<String>| Assessment {
+            created: "1 Dec 2026".into(),
+            app_version: env!("CARGO_PKG_VERSION").to_string(),
+            displays: vec![DisplayResult {
+                monitor_id: results::safe_name(&s.file),
+                name: s.name.clone(),
+                target: words.clone(),
+                before,
+                after,
+                changes,
+                matched_to: None,
+                notes,
+                drift: None,
+                goal_xy: None,
+                validation: None,
+                evenness: None,
+                meter: None,
+                observer: None,
+                correction: None,
+                gamut_chart: true,
+                aim: Some(aim.clone()),
+                profile,
+                before_note: s.before_note.clone(),
+            }],
+        };
+        let has_after = after.is_some();
+        let full = one(
+            before.clone(),
+            after,
+            s.changes.clone(),
+            s.profile.clone(),
+            s.notes.clone(),
+        );
+        let p = out.join(format!("{}.html", s.file));
+        std::fs::write(&p, monitor_calibrator::report::render(&full))?;
+        println!("{}", p.display());
+        if !has_after {
+            continue;
+        }
+        let check = one(before, None, vec![], None, vec![]);
+        let p = out.join(format!("{}-check.html", s.file));
+        std::fs::write(&p, monitor_calibrator::report::render(&check))?;
+        println!("{}", p.display());
+    }
+    Ok(())
+}
+
+/// The committed demo reports must be what `report-demo` draws now, and `docs/screens/report/manifest.json` (written by
+/// `scripts/report-pictures.mjs`) must name the same files' SHA-256, so neither a report nor its pictures go stale.
+fn report_demo_check(out: &std::path::Path) -> Result<()> {
+    let fresh = std::env::temp_dir().join(format!("mc-report-demo-{}", std::process::id()));
+    report_demo(&fresh)?;
+    let manifest: std::collections::BTreeMap<String, String> =
+        std::fs::read_to_string(Path::new("docs/screens/report/manifest.json"))
+            .ok()
+            .and_then(|t| serde_json::from_str(&t).ok())
+            .unwrap_or_default();
+    let mut stale = vec![];
+    for e in std::fs::read_dir(&fresh)?.flatten() {
+        let name = e.file_name().to_string_lossy().into_owned();
+        let now = std::fs::read(e.path())?;
+        if std::fs::read(out.join(&name)).ok().as_deref() != Some(now.as_slice()) {
+            stale.push(format!("{name}: run `report-demo`"));
+        } else if manifest.get(&name) != Some(&prepare::sha256_file(&e.path())?) {
+            stale.push(format!(
+                "{name}: its pictures are older; run `npx -y -p playwright@1.65.1 node scripts/report-pictures.mjs`"
+            ));
+        }
+    }
+    if !stale.is_empty() {
+        bail!(
+            "the demo reports or their pictures are stale:\n{}",
+            stale.join("\n")
+        );
+    }
+    println!("the demo reports and their pictures match their inputs");
+    Ok(())
+}
+
 fn report_cmd(
     out: PathBuf,
     after: Option<PathBuf>,
@@ -891,6 +1054,9 @@ fn report_cmd(
                 observer: None,
                 correction: None,
                 gamut_chart: true,
+                aim: None,
+                profile: None,
+                before_note: None,
             }],
         }
     };
@@ -899,7 +1065,12 @@ fn report_cmd(
     Ok(())
 }
 
-fn gui(shot: Option<Vec<String>>, size: Option<String>) -> Result<()> {
+fn gui(
+    shot: Option<Vec<String>>,
+    size: Option<String>,
+    scale: Option<f32>,
+    theme: Option<String>,
+) -> Result<()> {
     let size = size.and_then(|s| {
         let (w, h) = s.split_once('x')?;
         Some([w.parse().ok()?, h.parse().ok()?])
@@ -911,15 +1082,27 @@ fn gui(shot: Option<Vec<String>>, size: Option<String>) -> Result<()> {
         // SAFETY: plain call; it only detaches this process from its console.
         let _ = unsafe { windows::Win32::System::Console::FreeConsole() };
     }
-    monitor_calibrator::app::run(monitor_calibrator::app::Options { shot, size })
+    monitor_calibrator::app::run(monitor_calibrator::app::Options {
+        shot,
+        size,
+        scale,
+        theme,
+    })
 }
 
 fn main() -> Result<()> {
     match Cli::parse().cmd.unwrap_or(Cmd::Gui {
         shot: None,
         size: None,
+        scale: None,
+        theme: None,
     }) {
-        Cmd::Gui { shot, size } => gui(shot, size),
+        Cmd::Gui {
+            shot,
+            size,
+            scale,
+            theme,
+        } => gui(shot, size, scale, theme),
         Cmd::FlowCheck => flow_check(),
         Cmd::ProgressReplay { log } => progress_replay(&log),
         Cmd::EnableLoader => enable_loader(),
@@ -1127,6 +1310,18 @@ fn main() -> Result<()> {
             name,
             target,
         } => report_cmd(out, after, before, name, target),
+        Cmd::ReportDemo { out, check } => {
+            if check {
+                report_demo_check(&out)
+            } else {
+                report_demo(&out)
+            }
+        }
+        Cmd::CheckScreen {
+            display,
+            target,
+            out,
+        } => monitor_calibrator::check_cli::check_screen(display, &target, &out),
         Cmd::LoaderState => {
             println!(
                 "{}",

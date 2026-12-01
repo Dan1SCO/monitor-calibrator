@@ -20,7 +20,7 @@ pub(crate) fn read_toml<T: for<'de> Deserialize<'de>>(path: &Path) -> Result<T> 
     toml::from_str(&text).with_context(|| format!("cannot parse {}", path.display()))
 }
 
-// ---- tools.toml -----------------------------------------------------------------------------------------------
+// tools.toml.
 
 #[derive(Debug, Deserialize)]
 pub struct ToolsFile {
@@ -67,7 +67,7 @@ pub fn tools() -> Result<ToolsFile> {
     read_toml(&paths::data_dir().join("tools.toml"))
 }
 
-// ---- targets.toml ---------------------------------------------------------------------------------------------
+// targets.toml.
 
 #[derive(Debug, Deserialize)]
 pub struct Target {
@@ -91,7 +91,7 @@ pub fn targets() -> Result<BTreeMap<String, Target>> {
     Ok(read_toml::<TargetsFile>(&paths::data_dir().join("targets.toml"))?.target)
 }
 
-// ---- the monitor records: library + the kit's own monitors/*.toml ---------------------------------------------
+// The monitor records: library + the kit's own monitors/*.toml.
 
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
 pub struct Traps {
@@ -453,7 +453,7 @@ pub fn ccss_missing(m: &MonitorFile) -> Option<String> {
         .cloned()
 }
 
-// ---- known-models.toml ----------------------------------------------------------------------------------------
+// known-models.toml.
 
 /// How a cited measurement becomes a score from 0 to 1: `1 - dE / worst_de`, using the greyscale dE when the source
 /// gives one, else the average colour dE.
@@ -547,7 +547,7 @@ pub fn panel_of(m: &MonitorFile) -> Option<&'static Panel> {
     m.panel_id.as_ref().and_then(|id| library().panels.get(id))
 }
 
-// ---- ui/en.toml -----------------------------------------------------------------------------------------------
+// ui/en.toml.
 
 /// All screen words, looked up by key.
 pub struct Texts(BTreeMap<String, String>);
@@ -591,7 +591,7 @@ impl Texts {
     }
 }
 
-// ---- flow.toml ------------------------------------------------------------------------------------------------
+// flow.toml.
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct StepDef {
@@ -626,7 +626,7 @@ pub fn flow_steps() -> Result<Vec<StepDef>> {
     Ok(read_toml::<FlowFile>(&paths::data_dir().join("flow.toml"))?.step)
 }
 
-// ---- pipeline.toml --------------------------------------------------------------------------------------------
+// pipeline.toml.
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct StageRule {
@@ -684,7 +684,7 @@ impl Pipeline {
     }
 }
 
-// ---- reference-kinds.toml -------------------------------------------------------------------------------------
+// reference-kinds.toml.
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ReferenceKind {

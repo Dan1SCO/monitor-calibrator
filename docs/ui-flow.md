@@ -120,8 +120,10 @@ All greys have equal red, green and blue. Text pairs were checked with the WCAG 
 | `text-3` | `#6b6b6b` | `#8a8a8a` | meta only (time left, file names); 5.1:1 and 5.3:1 |
 | `accent` | `#1d5fbf` | `#6ea8fe` | primary button, progress fill, selection, the target ring's goal |
 | `on-accent` | `#ffffff` | `#0f0f0f` | text on the accent; 6.1:1 and 7.9:1 |
-| `good` | `#1a7f4b` | `#4cc38a` | "Within target" mark, with a tick icon and words |
-| `bad` | `#c62828` | `#e5484d` | "Not working" mark, with a cross icon and words |
+| `good` | `#1a7f4b` | `#4cc38a` | "Within target" mark, with a tick icon and words; 4.8:1 and 8.3:1 |
+| `bad` | `#c62828` | `#e5484d` | "Not working" mark, with a cross icon and words; 5.4:1 and 4.7:1 |
+| `edge` | `#8c8c8c` | `#6e6e6e` | control outlines (secondary buttons, the modal frame); 3.2:1 and 3.6:1 on `page` |
+| `accent-hover`, `accent-down`, `pressed` | | | the primary and secondary buttons' hover and pressed fills |
 
 - Warnings have no colour of their own: a triangle icon in `text`, a bold first line, a hairline outline.
 - The theme follows the system (egui `ThemePreference::System`). During measuring the window turns to the dark
@@ -130,9 +132,11 @@ All greys have equal red, green and blue. Text pairs were checked with the WCAG 
 
 ### Type
 
-- Inter Regular, Medium and SemiBold, embedded. JetBrains Mono Regular for figures in lists only.
-- Sizes (egui points): title 32 SemiBold; section 20 Medium; body 18 Regular; row label 18 Medium; row
-  description 15; meta 15; hero reading 56 Medium; button 17 Medium.
+- The system's own interface font, Segoe UI on Windows and SF Pro on a Mac, Regular and SemiBold, loaded at start
+  with hinting on and sub-pixel binning off (`data/ui/look.toml`): egui's built-in Ubuntu Light has no hinting and its
+  thin strokes land between pixels at 100 %, which was the soft look. Cascadia Mono or Consolas for figures only.
+- Sizes (egui points, `data/ui/look.toml`): title 26 SemiBold; section 18 SemiBold; body 16; row description and meta
+  14; button 15 (SemiBold on the primary); hero reading 44 SemiBold; score 28.
 - Sentence case for headings and buttons. The program's own name and the report's title take a capital on
   every word ("Monitor Calibrator", "Calibration Report"), as the owner names pages.
 
@@ -140,10 +144,17 @@ All greys have equal red, green and blue. Text pairs were checked with the WCAG 
 
 - 4-point grid. Title to body 8; body to content 24; between rows 0 with a hairline; between groups 32;
   above the bottom bar 32.
-- Choice rows 64 tall (label and one line of description); simple rows 48; buttons 44 tall with 20 side padding;
-  every target at least 44 x 44.
-- Radius 8 on buttons, inputs and rows; 12 on the one outlined callout box. Nothing is pill-shaped.
-- Icons: one set (Phosphor, regular weight, as an egui font), 20 px, always beside a word, never alone.
+- Choice rows 68 tall (label and one line of description); simple rows 52; buttons 40 tall with 16 side padding
+  (12 for the quiet text button). Every 1-px line is drawn on a pixel centre and every button and progress bar on
+  whole pixels, so nothing smears across two pixel rows.
+- Radius 8 on buttons, inputs and rows; 10 on the callout box (filled `raised`, hairline edge); 14 on the Changes card,
+  undo sheet and "Something looks wrong?" windows (24 padding, the page behind dimmed). Nothing is pill-shaped.
+- Title area: the step's name in SemiBold on the left, "Step n of m" on the right, a 3-px progress line the full width
+  of the window under both. The bottom bar has a full-width hairline above it.
+- States: every button has rest, hover, pressed, focus (a 2-px accent ring) and disabled (no-entry cursor); every
+  clickable thing shows the pointing hand; Escape closes the card, the sheet and the list; with "reduce motion" on in
+  the system, nothing animates.
+- Icons are drawn (tick, cross, warning, info, chevrons), 20 px, always beside a word, never alone.
 
 ## 5. The screens, in order
 
@@ -183,8 +194,12 @@ Before step 1, if the last session did not finish, the program shows **Putting t
   below). Nothing else is on this screen but the screens due a check.
 - **Working**: while the window appears, the program checks the stick's tools quietly. Start is enabled once done
   (under a second).
-- **Error**: "Part of the kit is missing from the stick: `tools/argyll/bin`. Copy the stick again from the
-  computer it was made on." Button: `Quit`. Start stays disabled.
+- **Measuring tools missing** (a development checkout, or a stick made without them): "The measuring tools are not on
+  this stick yet." with a line saying the kit can download them (about 35 MB, checked against the copy it expects) and
+  one button `Get the measuring tools`, which runs the pinned, SHA-256 checked download of `prepare-stick` for this
+  computer only and then looks for the screens again. If the download fails (offline): "The measuring tools could not
+  be downloaded. Check that this computer is online and try again, or copy the stick again from the computer it was
+  made on." `Calibrate` stays disabled until the tools are there.
 - **Mac only**: if the app was moved off the stick into a folder macOS has locked (app translocation), the line
   "Open it straight from the stick, not from Downloads" appears with the folder path.
 
@@ -319,7 +334,9 @@ the panel is LED with HDR support.
   For a laptop: step 3 says "Lay the lid back a little so it rests flat in the middle of the circle".
 - **On the measured screen**: a dark grey screen with a thin white circle in the centre, so the person knows
   where. The circle sits where ArgyllCMS will draw its patches.
-- **Working**: once the person presses `It is in place`, a two-second reading checks the device sees the screen.
+- **Working**: once the person presses `It is in place`, the report's "before" is measured: the verification's 87
+  patches on the screen as found (no change by the kit yet, the curves as loaded), about 3 minutes, kept as
+  `before.ti3` in the run folder. A failed reading shows the error below.
 - **Error**: "It is not reading the screen. Check the diffuser arm is turned away and the lens touches the
   screen." Button `Try again`.
 - **Buttons**: `Back`, `It is in place`.
@@ -419,7 +436,10 @@ profile corrects white on its own.
 ### 15. All done `finish`
 
 - **Title**: All done
-- **List**: one row per screen with its verdict and, when matched, what to.
+- **Per screen, the short form of the report** (the same `verdict::Page` as the HTML): the headline sentence, the
+  accuracy score before and after out of 100 with its band word and one line on what it is made of, then one row per
+  stat (label, before and after values, a tick, cross or info mark with the plain verdict), "What we did" and "What
+  calibration cannot fix".
 - **Rows of follow-up**, each with its own button:
   - "The report is saved on the stick." `Open the report` (opens the HTML page in the browser).
     Meta text: `reports/2026-12-01 Living Room PC/report.html`.
@@ -499,6 +519,12 @@ Reached with `Extras` on the welcome screen, left with `Back`; it has no step co
 or night` open their panels under the list; `Check what a console or streamer sends` opens the signal check below;
 `Set up a television` chooses the television goal and goes to `plug_in`; `Open a past report` appears when there is one.
 At the bottom one `How colours are measured` disclosure holds the observer choice.
+
+**Check this screen** (first row, `check_screen` in `docs/screens/`): pick the screen (rows when there are several), then
+`Measure this screen`; the 87 verification patches are read on the screen as it is, nothing changed, about 3 minutes, a
+progress bar with "Measuring the screen as it is now". The result is the report's short form without an after, and
+`Open the report` opens the check report written to the visit's folder. No colorimeter: "The colorimeter is not plugged
+in." with `Look for the colorimeter again`. A failed reading: "The check stopped before it finished." with the reason.
 
 **The signal check.** Three numbered steps. 1: `Save the grey steps for a USB stick` (a picture and a Rec. 709 video go to
 `Signal check/` on the stick) and, with two or more screens, `Show them on <name>` for a screen whose output goes into a
@@ -581,6 +607,19 @@ Its own five steps replace the per-screen steps (`flow.toml`, `skip_goals`); the
   and the screen switches to the by-hand instructions.
 
 ## 8. The report page
+
+Built (this section's older plan below is replaced where they differ): one HTML file per visit drawn from
+`src/verdict.rs` (`Page`) by `src/report.rs`, words, limits, score and colours in `data/report.toml`. For each screen:
+the goal in plain words, a one-sentence headline, the accuracy score (100 minus 10 points per unit of average delta E
+2000 over the verification patches, against the goal's white, curve and the measured black and white) before and after
+with a band word, then Colour accuracy, White, Shadows and mid-greys, Brightness, Black and contrast, Colour range and
+Evenness (when measured), each with before and after, a verdict with a mark, one plain explanation and an inline SVG
+(a line with the "can't see the difference" zone, grey steps as shown, brightness bars, the gamut chart). Percentages
+only when before was outside the tolerance and after is better; "Already good before" otherwise; "Worse than before"
+with the way to put it back. "What we did" comes from the change log; "What calibration cannot fix" from the readings.
+"For the curious" folds the real numbers. A check without calibrating ("Check this screen" on the Extras screen, or
+`check-screen`) draws the same page with only the screen as it is now. `report-demo` draws it from the owner's real
+readings in `data/demo/`.
 
 One HTML file per visit, saved on the stick under `reports/<date> <computer name>/report.html`, with no script
 and no external files (fonts are the system's), so it opens anywhere and prints cleanly.

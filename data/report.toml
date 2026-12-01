@@ -1,0 +1,222 @@
+# The before and after report: limits, the score, the words and the colours. One model (src/verdict.rs) feeds the HTML
+# report and the window's finish screen. {before}, {after}, {pct}, {goal} and the like are filled in by the program.
+
+# Accuracy score, 0 to 100, from the average colour error (CIE delta E 2000) over the measured patches.
+[score]
+points_per_unit = 10.0
+explain = "The score is 100 minus 10 points for each unit of average colour error. 90 or more looks right to the eye."
+# Bands for the headline, on the same lines as the colour stat: 90 is an average delta E of 1 (unseen), 77 of 2.3
+# (the tolerance).
+good = 90.0
+fair = 77.0
+
+# Limits. Under `unseen` a difference cannot be seen side by side; `good` is the most a careful eye accepts.
+[limits]
+# delta E 2000 on the verification patches: under 1 excellent; 2.3 is the just-noticeable difference (Mahy, Van Eycken
+# and Oosterlinck 1994, quoted in Sharma, Digital Color Imaging Handbook, 2003); over 3 most people see it.
+de_unseen = 1.0
+de_good = 2.3
+de_visible = 3.0
+# White, distance from the goal white in u'v'.
+duv_unseen = 0.002
+duv_good = 0.004
+# Tone curve, average lightness error in CIE L* against the goal's curve, grey steps from `tone_from_pct` up.
+tone_unseen = 1.0
+tone_good = 2.0
+tone_from_pct = 10.0
+# Brightness, percent from the goal.
+nits_pct_good = 10.0
+# No improvement is shown as more than this percentage, and none at all under `min_pct`.
+max_pct = 99.0
+min_pct = 5.0
+# An after that is worse than before by more than this share (of before) is called worse.
+worse_share = 0.10
+# Colour range under this share of sRGB is named as something calibration cannot add.
+range_short_pct = 95.0
+# sRGB coverage that differs by more than this before and after: a colour space setting was changed.
+range_changed_pct = 2.0
+# A backlit screen at or above this contrast is normal for its kind (IPS panels measure about 700 to 1300 to 1); a
+# first guess, to check against the library's panel types.
+contrast_normal_min = 700.0
+
+[headline]
+fixed = "This screen was noticeably off. It is now accurate to within what the eye can see."
+polished = "This screen was close already. It is now accurate to within what the eye can see."
+better = "This screen is closer to accurate than it was."
+kept = "This screen was already accurate. It still is."
+worse = "This screen measured worse after calibrating. You can put the old settings back."
+only_good = "This screen is accurate to within what the eye can see."
+only_fair = "This screen is a little off. Most people would not notice, a side by side comparison would show it."
+only_off = "This screen is noticeably off. A calibration would fix most of it."
+
+[words]
+title_after = "Before and after"
+title_before = "Screen check"
+score = "Accuracy score"
+before = "Before"
+after = "After"
+now = "Now"
+goal = "Goal"
+not_measured = "Not measured"
+not_measured_before = "not measured before"
+already_good = "Already good, kept."
+already_good_closer = "Already good before, and closer still now."
+worse = "Worse than before. You can put the old settings back from the kit."
+unchanged = "Unchanged."
+unseen_zone = "Can't see the difference"
+did_title = "What we did"
+cannot_title = "What calibration cannot fix"
+curious_title = "For the curious"
+curious_intro = "The real numbers and the terms behind them."
+measured_with = "Measured with {meter}."
+correction = "Correction for this kind of screen: {correction}."
+target = "Goal: {target}"
+goal_numbers = "The goal in numbers"
+before_note = "Before was measured with the screen as found, after any menu settings the kit asked for and before anything the kit changed itself."
+perfect_black = "Perfect black"
+out_of = "/100"
+band_good = "Accurate"
+band_fair = "Close"
+band_off = "Off"
+made_by = "Made by {app} {version}."
+before_only_note = "Nothing was changed: this is the screen as it was found."
+
+# One stat per block. `label` names it, `explain` is the one plain line under it.
+[stat.accuracy]
+label = "Colour accuracy"
+explain = "How far the colours this screen shows are from the colours it was sent. Under 1 nobody can see it."
+improved = "Colour error down {pct}%: {before} to {after}"
+good = "Colours are accurate to within what the eye can see."
+fair = "Colours are a little off; most people would not see it, a side by side comparison would."
+off = "Colours are noticeably off: most people would see it."
+shared = "Compared on the {n} colours both readings have."
+fold_avg = "Average delta E 2000"
+fold_worst = "Worst delta E 2000"
+fold_patches = "Patches compared"
+
+[stat.white]
+label = "White"
+explain = "Whether white looks neutral, like daylight, or tinted. Its colour temperature is in kelvin (K); daylight white is about 6500 K."
+improved = "White error down {pct}%. White was too {tint}; now neutral."
+improved_still = "White error down {pct}%. White was too {tint}; now only slightly {tint_after}."
+neutral = "White is neutral."
+tinted = "White is too {tint}."
+tinted_slight = "White is slightly too {tint}; few people would notice."
+fold_duv = "Distance from the goal white (delta u'v')"
+fold_cct = "Colour temperature"
+
+# Blue and yellow lie along the line of daylight whites (cooler, warmer); green and pink across it.
+[stat.white.tint]
+blue = "blue"
+yellow = "yellow"
+green = "green"
+pink = "pink"
+pair = "{a} and a little {b}"
+
+[stat.tone]
+label = "Shadows and mid-greys"
+explain = "Whether dark and middle greys have the right brightness, so detail in shadows is neither lost nor washed out."
+improved = "Grey error down {pct}%. {was}; now on the curve."
+on_curve = "Greys follow the goal's curve."
+shadows_bright = "Shadows were too bright"
+shadows_dark = "Shadows were too dark"
+mids_bright = "Mid-greys were too bright"
+mids_dark = "Mid-greys were too dark"
+shadows_bright_now = "Shadows are too bright"
+shadows_dark_now = "Shadows are too dark"
+mids_bright_now = "Mid-greys are too bright"
+mids_dark_now = "Mid-greys are too dark"
+fold_lstar = "Average lightness error (L*)"
+fold_gamma = "Average gamma"
+ramp_target = "Goal"
+
+[stat.brightness]
+label = "Brightness"
+explain = "How bright white is, in candela per square metre (cd/m2)."
+set = "Brightness brought from {before} to {after} cd/m2; the goal was {goal}."
+on_goal = "Brightness is {after} cd/m2; the goal is {goal}."
+off_goal = "Brightness is {after} cd/m2, the goal is {goal}."
+short = "The screen cannot get as bright as the goal: {after} of {goal} cd/m2."
+
+[stat.contrast]
+label = "Black and contrast"
+explain = "How dark black is next to white. The panel sets this; calibration cannot make black deeper."
+oled = "Black is perfectly black: this screen makes its own light per pixel."
+lcd = "Black is {black} cd/m2, contrast {contrast} to 1: {kind}."
+lcd_normal = "normal for a screen with a backlight"
+lcd_low = "low even for a screen with a backlight"
+lower = "Contrast is lower because white is now less bright; black is the same, {black} cd/m2."
+same = "Black and contrast are as before."
+
+[stat.range]
+label = "Colour range"
+explain = "How many of the colours the web and most games use (sRGB) this screen can show. Calibration does not change it."
+line = "Shows {srgb}% of sRGB and {p3}% of the wider P3 range. Unchanged by calibration."
+line_now = "Shows {srgb}% of sRGB and {p3}% of the wider P3 range. Calibration does not change this."
+line_srgb = "Shows {srgb}% of sRGB. Calibration does not change this."
+changed = "Covered {before}% of sRGB before and {after}% after: the screen's colour space setting was changed, which sets the range. Calibration itself does not."
+
+[stat.evenness]
+label = "Evenness"
+explain = "Whether the corners and edges match the middle."
+good = "Even across the screen."
+uneven = "The edges differ from the middle by up to {pct}%."
+
+[cannot]
+black_lcd = "Black level: this screen has a backlight that always lets a little light through. No calibration can make its black deeper."
+range = "Colour range: this screen shows {srgb}% of sRGB. Calibration cannot add colours the panel cannot make."
+brightness = "Brightness: the screen cannot reach the goal of {goal} cd/m2."
+
+# "What we did" from the change log: the first rule whose `match` is in the setting's name (lower case) is used.
+# `down`/`up` when both values are numbers, `set` otherwise.
+[[did]]
+match = "blue"
+down = "Lowered blue from {old} to {new}"
+up = "Raised blue from {old} to {new}"
+[[did]]
+match = "green"
+down = "Lowered green from {old} to {new}"
+up = "Raised green from {old} to {new}"
+[[did]]
+match = "red"
+down = "Lowered red from {old} to {new}"
+up = "Raised red from {old} to {new}"
+[[did]]
+match = "brightness"
+set = "Set brightness to {new} (was {old})"
+[[did]]
+match = "gamma"
+set = "Set the screen's gamma to {new} (was {old})"
+[[did]]
+match = "colour space"
+set = "Switched the colour space from {old} to {new} in the monitor's menu"
+[[did]]
+match = "colour temperature"
+set = "Switched colour temperature to {new} (was {old})"
+[[did]]
+match = ""
+set = "Changed {what} from {old} to {new}"
+
+[did_extra]
+profile = "Installed a colour profile named {name}"
+
+# Colours of the HTML report (no orange or purple). Text pairs are 4.5:1 or more on `bg`; marks and lines 3:1.
+[colours.light]
+bg = "#fafafa"
+fg = "#171717"
+muted = "#525252"
+line = "#d4d4d4"
+accent = "#1d5fbf"
+good = "#1a7f4b"
+bad = "#c62828"
+zone = "#dbe7f6"
+
+[colours.dark]
+bg = "#141414"
+fg = "#ededed"
+muted = "#a3a3a3"
+line = "#3a3a3a"
+accent = "#6ea8fe"
+good = "#4cc38a"
+bad = "#ff7b72"
+zone = "#1f2d42"

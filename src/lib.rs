@@ -1,11 +1,15 @@
 //! Portable monitor calibration kit: one Rust codebase for Windows and macOS.
 
+/// The product's name wherever the program prints it; the window's words come from `data/ui/en.toml` `app_name`.
+pub const PRODUCT_NAME: &str = "Monitor Calibrator";
+
 pub mod ambient;
 pub mod analyse;
 pub mod app;
 pub mod apple;
 pub mod argyll;
 pub mod changes;
+pub mod check_cli;
 #[cfg(target_os = "macos")]
 pub mod colorsync;
 pub mod comfort_cli;
@@ -52,4 +56,5 @@ pub mod tv_cli;
 pub mod undo;
 pub mod uniformity;
 pub mod validate;
+pub mod verdict;
 pub mod writers;

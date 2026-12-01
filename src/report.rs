@@ -1,7 +1,9 @@
-//! The HTML report: one file, no scripts, one column, phone first, light and dark.
-//! Neutral greys, one blue accent, green and red only beside an icon and words.
+//! The HTML report of `verdict::Page`: one self-contained file, one phone-width column, light, dark and print.
 
-use crate::analyse::Analysis;
+use crate::{
+    analyse::Analysis,
+    verdict::{self, AimSpec, Mark, Page, Stat, Visual},
+};
 use serde::{Deserialize, Serialize};
 use std::fmt::Write;
 
@@ -29,13 +31,10 @@ pub struct DisplayResult {
     /// The goal white (xy) when it is not D65, because the screen was matched to another one.
     #[serde(default)]
     pub goal_xy: Option<[f64; 2]>,
-    /// PASS or FAIL with each check, when the screen was checked.
     #[serde(default)]
     pub validation: Option<crate::validate::Validation>,
-    /// The evenness check, when it was done in this visit.
     #[serde(default)]
     pub evenness: Option<crate::uniformity::Summary>,
-    /// The colorimeter self-check, when it was done in this visit.
     #[serde(default)]
     pub meter: Option<crate::validate::SelfCheck>,
     /// The observer the readings were worked out with (its label) and the correction file used, in words.
@@ -43,10 +42,18 @@ pub struct DisplayResult {
     pub observer: Option<String>,
     #[serde(default)]
     pub correction: Option<String>,
-    /// Draw the gamut chart. False for a reading made with another observer than the colorimeter's own: the chart's
-    /// spectral locus is CIE 1931, so it would be compared with something it does not belong to.
+    /// False for readings made with another observer: the chart's locus is CIE 1931 and would not belong to them.
     #[serde(default = "yes")]
     pub gamut_chart: bool,
+    /// What the screen was aimed at; the report's verdicts are worked out against it.
+    #[serde(default)]
+    pub aim: Option<AimSpec>,
+    /// The installed profile's name, for "What we did".
+    #[serde(default)]
+    pub profile: Option<String>,
+    /// How the before was taken, when it was not the kit's own hang-step reading.
+    #[serde(default)]
+    pub before_note: Option<String>,
 }
 
 fn yes() -> bool {
@@ -67,352 +74,566 @@ fn esc(s: &str) -> String {
         .replace('"', "&quot;")
 }
 
-/// Verdict on white: du'v' under 0.004 is good, under 0.008 fair.
-fn white_verdict(duv: f64) -> (&'static str, &'static str, &'static str) {
-    if duv < 0.004 {
-        ("good", "\u{2713}", "White is neutral")
-    } else if duv < 0.008 {
-        ("fair", "\u{2022}", "White is slightly off")
-    } else {
-        ("bad", "\u{2715}", "White is visibly off")
+impl Assessment {
+    /// An assessment dated now, by this build.
+    pub fn now(displays: Vec<DisplayResult>) -> Assessment {
+        Assessment {
+            created: crate::results::timestamp(),
+            app_version: env!("CARGO_PKG_VERSION").to_string(),
+            displays,
+        }
     }
 }
 
-/// The white target: a ring of radius 0.004 and 0.008 around D65, and a dot where the screen's white sits.
-fn white_target(a: &Analysis, goal_uv: [f64; 2]) -> String {
-    let scale = 60.0 / 0.02; // the picture edge is 0.02 in u'v'
-    let dx = ((a.white_uv[0] - goal_uv[0]) * scale).clamp(-58.0, 58.0);
-    let dy = (-(a.white_uv[1] - goal_uv[1]) * scale).clamp(-58.0, 58.0);
-    format!(
-        r#"<svg class="target" viewBox="-60 -60 120 120" role="img" aria-label="Where white sits against the goal: {:.4} away"><circle r="48" class="ring"/><circle r="24" class="ring"/><path d="M-60 0H60M0 -60V60" class="axis"/><circle r="3" class="goal"/><circle cx="{dx:.1}" cy="{dy:.1}" r="5" class="dot"/></svg>"#,
-        crate::solve::uv_distance(a.white_uv, goal_uv)
-    )
-}
-
-/// The goal white of a screen in u'v': D65 unless it was matched to another white.
-fn goal_uv_of(d: &DisplayResult) -> [f64; 2] {
-    d.goal_xy
-        .map_or(crate::solve::D65_UV, crate::solve::uv_from_xy)
-}
-
-/// Gamma per grey step, with the average as a line.
-fn tone_chart(a: &Analysis) -> String {
-    if a.gamma_steps.len() < 2 {
-        return String::new();
+impl DisplayResult {
+    /// One screen measured as found: a before, nothing changed.
+    pub fn as_found(
+        name: &str,
+        target: String,
+        before: Analysis,
+        aim: AimSpec,
+        correction: Option<String>,
+    ) -> DisplayResult {
+        DisplayResult {
+            name: name.to_string(),
+            monitor_id: crate::results::safe_name(name),
+            target,
+            before: Some(before),
+            after: None,
+            changes: vec![],
+            matched_to: None,
+            notes: vec![],
+            drift: None,
+            goal_xy: None,
+            validation: None,
+            evenness: None,
+            meter: None,
+            observer: None,
+            correction,
+            gamut_chart: true,
+            aim: Some(aim),
+            profile: None,
+            before_note: None,
+        }
     }
-    let (lo, hi) = (1.6, 2.8);
-    let y = |g: f64| 100.0 - 100.0 * ((g - lo) / (hi - lo)).clamp(0.0, 1.0);
-    let pts: Vec<String> = a
-        .gamma_steps
-        .iter()
-        .map(|(p, g)| format!("{:.1},{:.1}", (p - 10.0) / 80.0 * 200.0 + 10.0, y(*g)))
-        .collect();
-    let mut s = String::from(
-        r#"<svg class="tone" viewBox="0 0 220 110" role="img" aria-label="Gamma at each grey step">"#,
-    );
-    let _ = write!(
-        s,
-        r#"<line x1="10" x2="210" y1="{0:.1}" y2="{0:.1}" class="axis"/>"#,
-        y(a.gamma_avg)
-    );
-    let _ = write!(s, r#"<polyline points="{}" class="curve"/>"#, pts.join(" "));
-    s.push_str("</svg>");
-    s
+
+    /// The aim, or D65 with a 2.2 curve for a result saved before the aim was kept.
+    pub fn aim_or_default(&self) -> AimSpec {
+        self.aim.clone().unwrap_or_else(|| AimSpec {
+            title: String::new(),
+            note: None,
+            white_xy: self.goal_xy.unwrap_or(crate::solve::D65_XY),
+            curve: "power".into(),
+            gamma: Some(2.2),
+            nits: None,
+        })
+    }
+
+    pub fn page(&self, cfg: &verdict::Config, gamut: Option<&crate::gamut::Config>) -> Page {
+        let aim = self.aim_or_default();
+        verdict::build(
+            cfg,
+            &verdict::Input {
+                before: self.before.as_ref(),
+                after: self.after.as_ref(),
+                aim: &aim,
+                changes: &self.changes,
+                profile: self.profile.as_deref(),
+                evenness: self.evenness.as_ref(),
+                gamut: gamut.filter(|_| self.gamut_chart),
+            },
+        )
+    }
 }
 
 fn row(label: &str, value: &str) -> String {
     format!(
-        "<div class=\"row\"><dt>{}</dt><dd>{}</dd></div>",
+        "<tr><th scope=\"row\">{}</th><td>{}</td></tr>",
         esc(label),
         esc(value)
     )
 }
 
-fn numbers(a: &Analysis, goal_uv: [f64; 2]) -> String {
-    let (label, dist) = if goal_uv == crate::solve::D65_UV {
-        ("Distance from D65", a.duv)
-    } else {
-        (
-            "Distance from the goal white",
-            crate::solve::uv_distance(a.white_uv, goal_uv),
-        )
-    };
-    let mut s = String::from("<dl>");
-    s.push_str(&row(
-        "White brightness",
-        &format!("{:.0} cd/m2", a.white_nits),
-    ));
-    s.push_str(&row(
-        "White colour",
-        &format!(
-            "{:.0} K, xy {:.4}, {:.4}",
-            a.cct_k, a.white_xy[0], a.white_xy[1]
-        ),
-    ));
-    s.push_str(&row(label, &format!("{dist:.4} (du'v')")));
-    s.push_str(&row(
-        "Tone curve (gamma)",
-        &format!("{:.2} on average", a.gamma_avg),
-    ));
-    s.push_str(&row("Black", &format!("{:.3} cd/m2", a.black_nits)));
-    s.push_str(&row(
-        "Contrast",
-        &a.contrast
-            .map_or_else(|| "Perfect black".to_string(), |c| format!("{c:.0} : 1")),
-    ));
-    if let Some(p) = a.srgb_area_pct {
-        s.push_str(&row("Colour range", &format!("{p:.0} % of sRGB (area)")));
-    }
-    s.push_str("</dl>");
-    s
-}
-
-/// The words of one check, with its value and limit.
-fn check_words(c: &crate::validate::Check) -> (String, String) {
-    match c.id.as_str() {
-        "white" => (
-            "White colour".into(),
-            format!("{:.4} du'v' from the goal (limit {:.4})", c.value, c.limit),
-        ),
-        "brightness" => (
-            "Brightness".into(),
-            format!("{:.1} % from the goal (limit {:.0} %)", c.value, c.limit),
-        ),
-        "tone_avg" => (
-            "Tone curve, average".into(),
-            format!("{:.1} L* from the curve (limit {:.1})", c.value, c.limit),
-        ),
-        "tone_worst" => (
-            "Tone curve, worst step".into(),
-            format!("{:.1} L* from the curve (limit {:.1})", c.value, c.limit),
-        ),
-        "range" => (
-            "Colour range".into(),
-            format!(
-                "{:.0} % of the reference's (at least {:.0} %)",
-                c.value * 100.0,
-                c.limit * 100.0
-            ),
-        ),
-        other => (
-            other.to_string(),
-            format!("{:.2} (limit {:.2})", c.value, c.limit),
-        ),
+fn mark_html(m: Mark) -> (&'static str, &'static str, &'static str) {
+    match m {
+        Mark::Good => ("good", "\u{2713}", "Good"),
+        Mark::Fair => ("fair", "\u{25cb}", "Close"),
+        Mark::Bad => ("bad", "!", "Off"),
+        Mark::Info => ("info", "i", "Note"),
     }
 }
 
-fn validation_section(v: &crate::validate::Validation) -> String {
-    let (class, icon, words) = if v.pass {
-        ("good", "\u{2713}", "PASS: every check is inside its limit")
-    } else {
-        (
-            "bad",
-            "\u{2715}",
-            "FAIL: at least one check is outside its limit",
-        )
-    };
+/// The before row (named `first`) and the after row, each only when measured, with its class: `was` or `now`.
+fn before_after<T>(
+    cfg: &verdict::Config,
+    first: &str,
+    before: Option<T>,
+    after: Option<T>,
+) -> Vec<(String, T, &'static str)> {
+    [
+        before.map(|b| (first.to_string(), b, "was")),
+        after.map(|a| (cfg.word("after"), a, "now")),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
+}
+
+/// An error on a line, the "can't see" zone shaded, before as a ring and after as a dot.
+fn scale_svg(
+    cfg: &verdict::Config,
+    first: &str,
+    before: Option<f64>,
+    after: Option<f64>,
+    unseen: f64,
+    max: f64,
+) -> String {
+    let (x0, x1) = (8.0, 312.0);
+    let x = |v: f64| x0 + (x1 - x0) * (v / max).clamp(0.0, 1.0);
     let mut s = format!(
-        "<h3>Check</h3><p class=\"status {class}\"><span aria-hidden=\"true\">{icon}</span> {words}</p><dl>"
+        r#"<svg class="viz" viewBox="0 0 320 64" role="img" aria-label="{}: {}"><rect x="{x0}" y="22" width="{:.1}" height="12" class="zone"/><line x1="{x0}" x2="{x1}" y1="28" y2="28" class="track"/><text x="{x0}" y="52" class="t">{}</text>"#,
+        esc(&cfg.word("unseen_zone")),
+        esc(&format!(
+            "{} {}, {} {}",
+            first,
+            before.map_or("-".into(), |v| format!("{v:.1}")),
+            cfg.word("after"),
+            after.map_or("-".into(), |v| format!("{v:.1}"))
+        )),
+        x(unseen) - x0,
+        esc(&cfg.word("unseen_zone")),
     );
-    for c in &v.checks {
-        let (l, val) = check_words(c);
-        let mark = if c.pass { "\u{2713} " } else { "\u{2715} " };
-        s.push_str(&row(&format!("{mark}{l}"), &val));
-    }
-    s.push_str("</dl>");
-    s
-}
-
-fn evenness_section(e: &crate::uniformity::Summary) -> String {
-    use crate::uniformity::Band;
-    let mut s = String::from("<h3>Evenness</h3>");
-    let (class, icon, words) = if e.pass {
-        (
-            "good",
-            "\u{2713}",
-            "Even: every point is within 10 % and 0.004 of the centre",
-        )
-    } else {
-        (
-            "bad",
-            "\u{2715}",
-            "Not even everywhere: see the marked points",
-        )
-    };
-    let _ = write!(
-        s,
-        "<p class=\"status {class}\"><span aria-hidden=\"true\">{icon}</span> {words}</p><table><tbody>"
-    );
-    for r in 0..e.size {
-        s.push_str("<tr>");
-        for c in 0..e.size {
-            if let Some(p) = e.points.get(r * e.size + c) {
-                let lum = if p.white_lum_pct.abs() >= p.grey_lum_pct.abs() {
-                    p.white_lum_pct
-                } else {
-                    p.grey_lum_pct
-                };
-                let mark = match p.band {
-                    Band::Good => "\u{2713}",
-                    Band::Fair => "\u{2022}",
-                    Band::Poor => "\u{2715}",
-                };
-                let _ = write!(s, "<td class=\"num\">{mark} {lum:+.0} %</td>");
-            }
-        }
-        s.push_str("</tr>");
-    }
-    s.push_str("</tbody></table>");
-    let _ = write!(
-        s,
-        "<dl>{}{}</dl>",
-        row(
-            "Worst brightness difference",
-            &format!("{:.1} %", e.worst_lum_pct)
-        ),
-        row(
-            "Worst colour difference",
-            &format!("{:.4} du'v'", e.worst_duv)
-        ),
-    );
-    s
-}
-
-fn display_section(d: &DisplayResult) -> String {
-    let mut s = String::new();
-    let _ = write!(
-        s,
-        "<section><h2>{}</h2><p class=\"muted\">{}</p>",
-        esc(&d.name),
-        esc(&d.target)
-    );
-    if let Some(m) = &d.matched_to {
-        let _ = write!(s, "<p class=\"match\"><b>Matched to:</b> {}</p>", esc(m));
-    }
-    if let Some(a) = d.after.as_ref().or(d.before.as_ref()) {
-        let (class, icon, words) =
-            white_verdict(crate::solve::uv_distance(a.white_uv, goal_uv_of(d)));
-        let when = if d.after.is_some() { "After" } else { "Before" };
+    for (label, v, class) in before_after(cfg, first, before, after) {
         let _ = write!(
             s,
-            "<div class=\"hero\">{}<div><p class=\"status {class}\"><span aria-hidden=\"true\">{icon}</span> {words}</p><p class=\"muted\">{when}: {:.0} K, {:.0} cd/m2</p></div></div>",
-            white_target(a, goal_uv_of(d)),
-            a.cct_k,
-            a.white_nits
+            r#"<circle cx="{:.1}" cy="28" r="6" class="{class}"/><text x="{:.1}" y="14" text-anchor="middle" class="t">{}</text>"#,
+            x(v),
+            x(v),
+            esc(&label)
         );
-        s.push_str(&tone_chart(a));
     }
-    for (title, a) in [("Before", &d.before), ("After", &d.after)] {
+    s.push_str("</svg>");
+    s
+}
+
+/// Grey steps as the screen showed them, the goal's row first.
+fn ramp_svg(
+    cfg: &verdict::Config,
+    first: &str,
+    goal: &[f64],
+    before: Option<&Vec<f64>>,
+    after: Option<&Vec<f64>>,
+) -> String {
+    let mut rows = vec![(cfg.stat_word("tone", "ramp_target"), goal)];
+    for (label, vals, _) in before_after(
+        cfg,
+        first,
+        before.map(Vec::as_slice),
+        after.map(Vec::as_slice),
+    ) {
+        rows.push((label, vals));
+    }
+    let h = rows.len() as f64 * 30.0;
+    let mut s = format!(
+        r#"<svg class="viz" viewBox="0 0 320 {h:.0}" role="img" aria-label="Grey steps from black to white, the goal and as measured">"#
+    );
+    for (r, (label, vals)) in rows.iter().enumerate() {
+        let y = r as f64 * 30.0;
+        let _ = write!(
+            s,
+            r#"<text x="0" y="{:.0}" class="t">{}</text>"#,
+            y + 17.0,
+            esc(label)
+        );
+        let w = 256.0 / vals.len().max(1) as f64;
+        for (i, v) in vals.iter().enumerate() {
+            let g = (v.clamp(0.0, 1.0) * 255.0).round() as u8;
+            let _ = write!(
+                s,
+                r##"<rect x="{:.1}" y="{:.0}" width="{:.1}" height="24" fill="#{g:02x}{g:02x}{g:02x}"/>"##,
+                64.0 + i as f64 * w,
+                y,
+                w + 0.5
+            );
+        }
+    }
+    s.push_str("</svg>");
+    s
+}
+
+fn bars_svg(
+    cfg: &verdict::Config,
+    first: &str,
+    before: Option<f64>,
+    after: Option<f64>,
+    goal: Option<f64>,
+) -> String {
+    let max = [before, after, goal]
+        .into_iter()
+        .flatten()
+        .fold(1.0, f64::max)
+        * 1.1;
+    let w = |v: f64| 240.0 * v / max;
+    let rows = before_after(cfg, first, before, after);
+    let h = rows.len() as f64 * 28.0 + 18.0;
+    let mut s = format!(
+        r#"<svg class="viz" viewBox="0 0 320 {h:.0}" role="img" aria-label="Brightness before and after against the goal">"#
+    );
+    for (r, (label, v, class)) in rows.iter().enumerate() {
+        let y = r as f64 * 28.0;
+        let _ = write!(
+            s,
+            r#"<text x="0" y="{:.0}" class="t">{}</text><rect x="64" y="{:.0}" width="{:.1}" height="18" class="bar{class}"/><text x="{:.1}" y="{:.0}" class="t">{v:.0}</text>"#,
+            y + 14.0,
+            esc(label),
+            y + 1.0,
+            w(*v),
+            70.0 + w(*v),
+            y + 14.0
+        );
+    }
+    if let Some(g) = goal {
+        let gx = 64.0 + w(g);
+        let _ = write!(
+            s,
+            r#"<line x1="{gx:.1}" x2="{gx:.1}" y1="0" y2="{:.0}" class="goal"/><text x="{gx:.1}" y="{:.0}" text-anchor="middle" class="t">{} {}</text>"#,
+            h - 16.0,
+            h - 2.0,
+            esc(&cfg.word("goal")),
+            verdict::goal_nits(g)
+        );
+    }
+    s.push_str("</svg>");
+    s
+}
+
+fn stat_html(
+    cfg: &verdict::Config,
+    gamut: Option<&crate::gamut::Config>,
+    st: &Stat,
+    has_after: bool,
+    level: u8,
+) -> String {
+    let (class, icon, word) = mark_html(st.mark);
+    let mut s = format!(
+        "<article class=\"stat\"><h{level} class=\"st\">{}</h{level}><p class=\"explain\">{}</p>",
+        esc(&st.label),
+        esc(&st.explain)
+    );
+    let cell = |k: &str, v: &Option<String>| {
+        v.as_ref().map(|v| {
+            format!(
+                "<div><span class=\"k\">{}</span><span class=\"v\">{}</span></div>",
+                esc(k),
+                esc(v)
+            )
+        })
+    };
+    let first = if has_after {
+        cfg.word("before")
+    } else {
+        cfg.word("now")
+    };
+    let cells: Vec<String> = [
+        cell(&first, &st.before),
+        cell(&cfg.word("after"), &st.after),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    if !cells.is_empty() {
+        let _ = write!(s, "<div class=\"ba\">{}</div>", cells.concat());
+    }
+    let _ = write!(
+        s,
+        "<p class=\"verdict {class}\"><span class=\"mark\" role=\"img\" aria-label=\"{word}\">{icon}</span>{}</p>",
+        esc(&st.line)
+    );
+    match &st.visual {
+        Visual::Scale {
+            before,
+            after,
+            unseen,
+            max,
+        } => s.push_str(&scale_svg(cfg, &first, *before, *after, *unseen, *max)),
+        Visual::Ramp {
+            goal,
+            before,
+            after,
+        } if !goal.is_empty() => s.push_str(&ramp_svg(
+            cfg,
+            &first,
+            goal,
+            before.as_ref(),
+            after.as_ref(),
+        )),
+        Visual::Bars {
+            before,
+            after,
+            goal,
+        } => s.push_str(&bars_svg(cfg, &first, *before, *after, *goal)),
+        Visual::Gamut {
+            primaries,
+            white_uv,
+        } => {
+            if let Some(g) = gamut {
+                s.push_str(&crate::gamut::svg(g, Some(*primaries), *white_uv));
+                s.push_str("<ul class=\"key\"><li><span class=\"sw meas\"></span>This screen</li>");
+                for (i, stdd) in g.standard.iter().enumerate() {
+                    let _ = write!(
+                        s,
+                        "<li><span class=\"sw std{i}\"></span>{}</li>",
+                        esc(&stdd.label)
+                    );
+                }
+                s.push_str("</ul>");
+            }
+        }
+        _ => {}
+    }
+    s.push_str("</article>");
+    s
+}
+
+/// One screen's part. With `own_heading` false the page's h1 already names the screen.
+fn screen_html(
+    cfg: &verdict::Config,
+    gamut: Option<&crate::gamut::Config>,
+    d: &DisplayResult,
+    index: Option<usize>,
+) -> String {
+    let page = d.page(cfg, gamut);
+    let aim = d.aim_or_default();
+    // The id is the screen's place on the page: the monitor id carries its serial, and reports get shared.
+    let mut s = match index {
+        Some(n) => format!(
+            "<section class=\"screen\" aria-labelledby=\"s-{n}\"><h2 id=\"s-{n}\">{}</h2>",
+            esc(&d.name)
+        ),
+        None => format!("<section class=\"screen\" aria-label=\"{}\">", esc(&d.name)),
+    };
+    let level = if index.is_some() { 3 } else { 2 };
+    let goal = match &aim.note {
+        Some(n) if !aim.title.is_empty() => format!("{}. {n}", aim.title),
+        _ => d.target.clone(),
+    };
+    let _ = write!(
+        s,
+        "<p class=\"muted\">{}</p>",
+        esc(&verdict::fill(&cfg.word("target"), &[("target", goal)]))
+    );
+    if !page.headline.is_empty() {
+        let _ = write!(s, "<p class=\"headline\">{}</p>", esc(&page.headline));
+    }
+    if page.score_before.is_some() || page.score_after.is_some() {
+        let num = |v: Option<u32>, class: &str| {
+            v.map(|v| format!("<span class=\"{class}\">{v}</span>"))
+                .unwrap_or_default()
+        };
+        let arrow = if page.score_before.is_some() && page.score_after.is_some() {
+            "<span class=\"to\" aria-label=\"to\">\u{2192}</span>"
+        } else {
+            ""
+        };
+        let first = if page.score_after.is_some() {
+            "was"
+        } else {
+            "now"
+        };
+        let _ = write!(
+            s,
+            "<div class=\"score\"><p class=\"k\">{}</p><p class=\"nums\">{}{arrow}{}<span class=\"of\">{}</span><span class=\"band\">{}</span></p><p class=\"muted small\">{}</p></div>",
+            esc(&cfg.word("score")),
+            num(page.score_before, first),
+            num(page.score_after, "now"),
+            esc(&cfg.word("out_of")),
+            esc(&page.score_band),
+            esc(&page.score_explain)
+        );
+    }
+    if page.has_after {
+        let _ = write!(
+            s,
+            "<p class=\"muted small\">{}</p>",
+            esc(&d
+                .before_note
+                .clone()
+                .unwrap_or_else(|| cfg.word("before_note")))
+        );
+    } else {
+        let _ = write!(
+            s,
+            "<p class=\"muted\">{}</p>",
+            esc(&cfg.word("before_only_note"))
+        );
+    }
+    for st in &page.stats {
+        s.push_str(&stat_html(cfg, gamut, st, page.has_after, level));
+    }
+    list_html(
+        &mut s,
+        level,
+        &cfg.word("did_title"),
+        "<ul class=\"did\">",
+        &page.did,
+    );
+    list_html(
+        &mut s,
+        level,
+        &cfg.word("cannot_title"),
+        "<ul>",
+        &page.cannot,
+    );
+    for n in &d.notes {
+        let _ = write!(s, "<p class=\"muted\">{}</p>", esc(n));
+    }
+    if let Some(dr) = &d.drift {
+        let _ = write!(s, "<p class=\"muted\">{}</p>", esc(dr));
+    }
+    let _ = write!(
+        s,
+        "<details><summary>{}</summary><p class=\"muted\">{}</p><table>",
+        esc(&cfg.word("curious_title")),
+        esc(&cfg.word("curious_intro"))
+    );
+    s.push_str(&row(&cfg.word("goal_numbers"), &d.target));
+    for st in &page.stats {
+        for (k, v) in &st.fold {
+            s.push_str(&row(&format!("{}: {k}", st.label), v));
+        }
+    }
+    for (when, a) in [
+        (cfg.word("before"), &d.before),
+        (cfg.word("after"), &d.after),
+    ] {
         if let Some(a) = a {
-            let _ = write!(s, "<h3>{title}</h3>{}", numbers(a, goal_uv_of(d)));
+            s.push_str(&row(
+                &format!("White xy ({when})"),
+                &format!("{:.4}, {:.4}", a.white_xy[0], a.white_xy[1]),
+            ));
+            let steps: Vec<String> = a
+                .gamma_steps
+                .iter()
+                .map(|(p, g)| format!("{p:.0}%: {g:.2}"))
+                .collect();
+            s.push_str(&row(
+                &format!("Gamma per grey step ({when})"),
+                &steps.join(", "),
+            ));
+            if let Some(pr) = a.primaries {
+                for (n, p) in ["Red", "Green", "Blue"].iter().zip(pr) {
+                    s.push_str(&row(
+                        &format!("{n} primary xy ({when})"),
+                        &format!("{:.4}, {:.4}", p[0], p[1]),
+                    ));
+                }
+            }
         }
     }
     if let Some(v) = &d.validation {
-        s.push_str(&validation_section(v));
-    }
-    if d.gamut_chart
-        && let Some(a) = d.after.as_ref().or(d.before.as_ref())
-        && let Ok(cfg) = crate::gamut::config()
-        && let Some(g) = crate::gamut::section(&cfg, a.primaries, a.white_uv)
-    {
-        s.push_str(&g);
+        for c in &v.checks {
+            s.push_str(&row(
+                &format!("Check {} ({})", c.id, if c.pass { "pass" } else { "fail" }),
+                &format!("{:.3} (limit {:.3})", c.value, c.limit),
+            ));
+        }
     }
     if let Some(m) = &d.meter {
-        let (class, icon) = if m.pass {
-            ("good", "\u{2713}")
-        } else {
-            ("bad", "\u{2715}")
-        };
-        let words = if m.pass {
-            "The colorimeter and the screen agree with the saved reference"
-        } else {
-            "The colorimeter or the screen has changed since the reference was saved"
-        };
+        s.push_str(&row(
+            &format!("Meter check ({})", if m.pass { "pass" } else { "fail" }),
+            &format!("{:.4} delta u'v', {:.1}% brightness", m.duv, m.nits_pct),
+        ));
+    }
+    if let Some(o) = &d.observer {
+        s.push_str(&row("Observer", o));
+    }
+    if let Some(c) = &d.correction {
+        s.push_str(&row("Correction", c));
+    }
+    s.push_str("</table></details>");
+    if page.worse {
         let _ = write!(
             s,
-            "<h3>Colorimeter check</h3><p class=\"status {class}\"><span aria-hidden=\"true\">{icon}</span> {words}</p><dl>{}{}</dl>",
-            row(
-                "White colour off by",
-                &format!("{:.4} (du'v', limit {:.4})", m.duv, m.max_duv)
-            ),
-            row(
-                "Brightness off by",
-                &format!("{:.1} % (limit {:.0} %)", m.nits_pct, m.max_nits_pct)
-            ),
+            "<p class=\"verdict bad\"><span class=\"mark\" aria-hidden=\"true\">!</span>{}</p>",
+            esc(&cfg.word("worse"))
         );
-    }
-    if let Some(e) = &d.evenness {
-        s.push_str(&evenness_section(e));
-    }
-    if let Some(dr) = &d.drift {
-        let _ = write!(s, "<p><b>Since last time:</b> {}</p>", esc(dr));
-    }
-    if !d.changes.is_empty() {
-        s.push_str(
-            "<h3>What was changed</h3><table><tr><th>Setting</th><th>Was</th><th>Now</th></tr>",
-        );
-        for c in &d.changes {
-            let _ = write!(
-                s,
-                "<tr><td>{}</td><td class=\"num\">{}</td><td class=\"num\">{}</td></tr>",
-                esc(&c.what),
-                esc(&c.old),
-                esc(&c.new)
-            );
-        }
-        s.push_str("</table>");
-    }
-    if !d.notes.is_empty() {
-        s.push_str("<h3>Notes</h3><ul>");
-        for n in &d.notes {
-            let _ = write!(s, "<li>{}</li>", esc(n));
-        }
-        s.push_str("</ul>");
-    }
-    if let Some(a) = d.after.as_ref().or(d.before.as_ref()) {
-        s.push_str("<details><summary>Technical details</summary><dl>");
-        s.push_str(&row("Monitor id", &d.monitor_id));
-        if let Some(o) = &d.observer {
-            s.push_str(&row("Observer", o));
-        }
-        if let Some(c) = &d.correction {
-            s.push_str(&row("Correction", c));
-        }
-        for (p, g) in &a.gamma_steps {
-            s.push_str(&row(&format!("Gamma at {p:.0} %"), &format!("{g:.2}")));
-        }
-        if let Some(pr) = a.primaries {
-            for (n, p) in ["Red", "Green", "Blue"].iter().zip(pr) {
-                s.push_str(&row(
-                    &format!("{n} primary xy"),
-                    &format!("{:.4}, {:.4}", p[0], p[1]),
-                ));
-            }
-        }
-        s.push_str("</dl></details>");
     }
     s.push_str("</section>");
     s
 }
 
-const CSS: &str = r#":root{--bg:#f5f5f5;--fg:#1a1a1a;--muted:#5c5c5c;--line:#d4d4d4;--accent:#1d5fbf;--good:#1a7f37;--bad:#c62828}
-@media (prefers-color-scheme:dark){:root{--bg:#141414;--fg:#ececec;--muted:#a3a3a3;--line:#3a3a3a;--accent:#6ea8fe;--good:#56d364;--bad:#ff7b72}}
+/// A titled list, left out when empty; `ul` is its opening tag.
+fn list_html(s: &mut String, level: u8, title: &str, ul: &str, items: &[String]) {
+    if items.is_empty() {
+        return;
+    }
+    let _ = write!(s, "<h{level} class=\"list\">{}</h{level}>{ul}", esc(title));
+    for l in items {
+        let _ = write!(s, "<li>{}</li>", esc(l));
+    }
+    s.push_str("</ul>");
+}
+
+fn css(cfg: &verdict::Config) -> String {
+    let vars = |m: &str| {
+        cfg.colours
+            .get(m)
+            .map(|c| {
+                c.iter()
+                    .map(|(k, v)| format!("--{k}:{v};"))
+                    .collect::<String>()
+            })
+            .unwrap_or_default()
+    };
+    format!(
+        ":root{{{}color-scheme:light dark}}@media (prefers-color-scheme:dark){{:root{{{}}}}}{CSS}",
+        vars("light"),
+        vars("dark")
+    )
+}
+
+const CSS: &str = r#"
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:var(--bg);color:var(--fg);font:18px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:640px;margin:0 auto}
-h1{font-size:32px;line-height:1.2;margin:8px 0}
-h2{font-size:24px;margin:32px 0 4px;border-top:1px solid var(--line);padding-top:24px}
-h3{font-size:18px;margin:24px 0 4px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:680px;margin:0 auto;padding:0 16px}
+header{padding-top:24px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px;font-weight:650}
+h2{font-size:22px;line-height:1.25;margin:0 0 2px;font-weight:650}
+.st,h3{font-size:18px;margin:0 0 2px;font-weight:600}
+.list{font-size:18px;font-weight:600;margin:28px 0 6px}
 .muted{color:var(--muted);margin:4px 0}
-.hero{display:flex;gap:16px;align-items:center;margin:16px 0}
-.target{width:120px;height:120px;flex:none}
-.ring{fill:none;stroke:var(--line);stroke-width:1}
-.axis{stroke:var(--line);stroke-width:1;fill:none}
-.goal{fill:var(--fg)}
-.dot{fill:var(--accent)}
-.tone{width:100%;max-width:440px;height:auto}
-.curve{fill:none;stroke:var(--accent);stroke-width:2}
-.gamut{width:100%;max-width:440px;height:auto;display:block;margin:8px 0}
+.small{font-size:14px}
+.screen{padding:24px 0 8px;border-top:1px solid var(--line);margin-top:16px}
+.headline{font-size:20px;line-height:1.4;font-weight:600;margin:16px 0 8px}
+.score{margin:8px 0 8px}
+.score .k{margin:0;color:var(--muted);font-size:14px}
+.score .nums{margin:0;font-size:48px;font-weight:650;line-height:1.1;font-variant-numeric:tabular-nums}
+.score .was{color:var(--muted)}
+.score .now{color:var(--accent)}
+.score .to{color:var(--muted);font-size:32px;margin:0 12px;vertical-align:middle}
+.score .of{color:var(--muted);font-size:20px;font-weight:500;margin-left:4px}
+.score .band{font-size:18px;font-weight:600;margin-left:16px;color:var(--fg)}
+.stat{padding:20px 0;border-top:1px solid var(--line)}
+.stat:first-of-type{margin-top:16px}
+.explain{color:var(--muted);margin:0 0 10px;font-size:15px}
+.ba{display:flex;gap:32px;margin:0 0 6px}
+.ba div{display:flex;flex-direction:column}
+.ba .k{font-size:13px;color:var(--muted)}
+.ba .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.verdict{margin:4px 0 10px;display:flex;gap:10px;align-items:flex-start}
+.mark{flex:none;width:22px;height:22px;border-radius:11px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:1.5px solid currentColor;margin-top:1px}
+.good .mark{color:var(--good)}.bad .mark{color:var(--bad)}.fair .mark,.info .mark{color:var(--muted)}
+.viz{width:100%;max-width:420px;height:auto;display:block;margin:6px 0 0}
+.viz .t{font-size:11px;fill:var(--muted)}
+.zone{fill:var(--zone);stroke:var(--muted);stroke-width:1}
+.track{stroke:var(--line);stroke-width:2}
+.was{fill:var(--bg);stroke:var(--muted);stroke-width:2}
+.now{fill:var(--accent)}
+.barwas{fill:var(--muted)}
+.barnow{fill:var(--accent)}
+.goal{stroke:var(--fg);stroke-width:1.5;stroke-dasharray:3 3}
+.gamut{width:100%;max-width:420px;height:auto;display:block;margin:8px 0}
 .locus{fill:none;stroke:var(--muted);stroke-width:1.5}
 .std{fill:none;stroke-width:1.5}
 .std0{stroke:var(--muted)}
@@ -420,35 +641,70 @@ h3{font-size:18px;margin:24px 0 4px}
 .std2{stroke:var(--muted);stroke-dasharray:2 3}
 .meas{fill:var(--accent);fill-opacity:.18;stroke:var(--accent);stroke-width:2.5}
 .wp{fill:var(--fg)}
-.key{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 16px}
-.key li{display:flex;align-items:center;gap:6px;font-size:16px}
+.key{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.key li{display:flex;align-items:center;gap:6px}
 .sw{display:inline-block;width:22px;height:0;border-top:3px solid var(--muted)}
 .sw.std1{border-top:3px dashed var(--fg)}
 .sw.std2{border-top:3px dotted var(--muted)}
-.sw.meas{border-top:4px solid var(--accent);background:none}
-.status{font-weight:600;margin:0}
-.good{color:var(--good)}.bad{color:var(--bad)}.fair{color:var(--fg)}
-dl{margin:0}
-.row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid var(--line)}
-dt{color:var(--muted)}dd{margin:0;text-align:right;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:16px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:8px 4px;border-bottom:1px solid var(--line)}
-.num{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:16px}
-summary{cursor:pointer;margin-top:24px;color:var(--accent)}
+.sw.meas{border-top:4px solid var(--accent)}
+ul{padding-left:20px;margin:0}
+li{margin:4px 0}
+details{margin:24px 0 8px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;color:var(--accent);font-weight:600;min-height:44px;display:flex;align-items:center}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:6px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{font-weight:500;color:var(--muted);width:55%}
+td{font-variant-numeric:tabular-nums}
+footer{padding:16px 16px 32px;color:var(--muted);font-size:14px}
+@media print{:root{--bg:#fff;--fg:#000;--muted:#333;--line:#bbb}body{font-size:12pt}.stat{break-inside:avoid}details::details-content{content-visibility:visible;display:block}summary{display:none}}
 "#;
 
 /// Render the whole report page.
 pub fn render(a: &Assessment) -> String {
+    let cfg = match verdict::config() {
+        Ok(c) => c,
+        Err(e) => {
+            return format!(
+                "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Report</title></head><body><main><h1>Report</h1><p>The report's words could not be read: {}</p></main></body></html>\n",
+                esc(&format!("{e:#}"))
+            );
+        }
+    };
+    let gamut = crate::gamut::config().ok();
+    let any_after = a.displays.iter().any(|d| d.after.is_some());
+    let title = if any_after {
+        cfg.word("title_after")
+    } else {
+        cfg.word("title_before")
+    };
+    let names: Vec<&str> = a.displays.iter().map(|d| d.name.as_str()).collect();
+    let one = a.displays.len() == 1;
     let mut s = String::new();
     let _ = write!(
         s,
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>Monitor report</title><style>{CSS}</style></head><body><main><h1>Monitor report</h1><p class=\"muted\">{} \u{b7} Monitor Calibrator {}</p>",
+        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{}: {}, {}</title><style>{}</style></head><body><header><h1>{}</h1><p class=\"muted\">{}, {}</p></header><main>",
+        esc(&names.join(", ")),
+        esc(&title),
         esc(&a.created),
-        esc(&a.app_version)
+        css(&cfg),
+        esc(if one { names[0] } else { &title }),
+        esc(&title),
+        esc(&a.created),
     );
-    for d in &a.displays {
-        s.push_str(&display_section(d));
+    for (n, d) in a.displays.iter().enumerate() {
+        s.push_str(&screen_html(&cfg, gamut.as_ref(), d, (!one).then_some(n)));
     }
-    s.push_str("</main></body></html>\n");
+    let _ = writeln!(
+        s,
+        "</main><footer><p>{}</p></footer></body></html>",
+        esc(&verdict::fill(
+            &cfg.word("made_by"),
+            &[
+                ("app", crate::PRODUCT_NAME.to_string()),
+                ("version", a.app_version.clone())
+            ]
+        ))
+    );
     s
 }

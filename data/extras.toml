@@ -5,6 +5,13 @@
 # The action is named by `id` in the program.
 
 [[extra]]
+id = "check_screen"
+scope = "start"
+label = "btn_check_screen"
+desc = "extra_check_screen_desc"
+when = "has_screens"
+
+[[extra]]
 id = "check_setup"
 scope = "start"
 label = "btn_check_setup"

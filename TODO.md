@@ -2,6 +2,134 @@
 
 Minor edge cases and later work, found while building the wizard.
 
+- Order of the next PRs (each lands, a real run gates the next): 2 correctness core (neutral pattern source, measurement
+  saboteurs off, warm-up and measured settle time, correction matched to panel type, independent verification patches,
+  stray light, find-the-meter with a line-up guide and a moved-meter guard, near-black averaging in thorough mode, plain
+  errors, one run log, `doctor`), then a real run on the owner's MSI X50 and ROG PG27AQN with the colorimeter; 3 leave-
+  behind (settings file export, edit, import, compare; native loaders; power test; preset scan; Check this screen's three
+  levels: check, touch-up, full); 4 TVs; 5 menu-only settings and online data; 6 rename to Whitepoint, readability pass,
+  CODE-MAP, Extras diet (six entries: Check this screen, Match my screens, Set up a TV, Day and night, Put things back,
+  Save a problem report; the rest automatic or behind one Advanced row).
+- One-button main path (PR 2, with the engine change it needs): the first screen names the screen it will calibrate
+  ("Change screen", "All my screens" as a choice there) and offers "Quick calibrate" (primary) and "Full calibrate",
+  each with one line and a time taken from real runs, and one quiet "More" row. One press runs to the end: line-up
+  guide with an automatic start once the meter is on the target, warm-up, checks, calibrate, save in the screen and on
+  the computer, leave-behind check, verify, report. The press is consent for the routine allow-listed changes (forever
+  backup first; the report lists them with Put back); the engine still stops for a TV, a startup entry, an unverified
+  control, a protective feature or a brand flag. Menu-only steps are gathered into one prompt with live readings. Quick
+  vs Full is the only choice; the rest comes from data and readings and is stated in the report. Walk-away: progress
+  with time left, no sleep or screensaver during the run, a chime at the end, Stop always puts everything back; any
+  failure restores the state from before the press. Next visit the same unit gets "Check this screen" first. Target:
+  one press (plus placing the meter) from opening to the report.
+- PR 2, matching other screens to the one just calibrated: after Quick or Full the report screen's primary button is
+  "Match <screen> to this one" (nearest first, capture devices never listed), the small white box on that screen, the
+  kit starts when the meter lands, same depth as the run before, then the next screen, then "Done". The reference is
+  what the main screen measured after calibrating (white xy, luminance, the measured grey ramp), any brand or panel
+  type; mid-tones follow the reference's curve above the follower's own black (output-offset), not BT.1886 per screen
+  (to reproduce the coordinator's `pg27aqn\match-msi.ps1`, Argyll `-G 2.4 -f 1`); the weaker screen sets the limits and
+  says so (brightness with one "Lower both to 110?" default yes, black and contrast, gamut clamped to the common space);
+  after the last screen one by-eye "Do the two whites look the same to you?" (Yes the default), stored per pair and
+  labelled; the reference is kept with the unit so another computer can match to it later; "Change screen" picks any
+  reference; each matched screen gets its own report and one line at the top of the main one ("Matched: ROG PG27AQN,
+  white within 0.001, mid-grey within 1%").
+- PR 2 also: the measured screen is always fully covered by the kit's own window for the whole run (calibration and
+  verification): one uniform surround chosen by panel type from data (black for OLED and screens without dimming, the
+  constant average level for dimming LCD TVs), never the desktop or another window; checked every patch. Measured on
+  the ROG: black 0.147 cd/m2 with a black surround, 0.148 with white (dimming off); on OLED and dimming screens the
+  surround changes readings a lot.
+- PR 2 also, every screen during a measurement: the measured one fully covered (the surround and the patch, no taskbar);
+  the kit's window moves to another screen, borderless full screen in a measuring mode (black, no taskbar or Dock,
+  progress, time left, what is measured in plain words, the reading if it helps, Stop, dim grey text, accent only as a
+  hairline); further screens plain black; one screen only: black and patch, a faint countdown in a far corner between
+  patches, a sound at the end; everything put back exactly at the end, on Stop and after a crash. A "Keep using my
+  other screen" switch (off by default) leaves them as they are and the report says so; the stray-light check reads
+  black with the other screens dark and as they are, and above a data threshold says calmly "Light from your other
+  screen is reaching this one" (lamps, windows and bias lights in the same check and sentence).
+- PR 2 also, one screen: a tiny progress track at the edge farthest from the meter, a constant-light marker moving
+  along a fixed dim track (never a growing fill), time left in small dim text; the stray-light check reads black with it
+  shown and hidden and falls back to between-patch only above a data threshold, recorded. A keep-out box around the
+  patch (patch plus half its width each side, at least the meter body plus 20 mm, in data) holds only black and the
+  patch: the pointer is confined to the other screens (cursor clip on Windows, the macOS equivalent), or with one
+  screen hidden over the window and pushed out of the box; text stays outside it; each patch checks the box is clean
+  and re-reads if not; the pointer is released at the end, on Stop, on window close, in a panic hook and on Esc.
+- PR 2 also: a named lock on the meter, one process at a time, with "The meter is in use by another measurement"
+  in place of Argyll's raw access error; never move another program's window (skip measuring tools' windows when
+  clearing a screen), and notice when the kit's own patch window is moved or covered (position and occlusion checked
+  each patch) and stop the run.
+- PR 2 also: keep popups off the measured screen: with another screen present, make it the main display and move every
+  window off the measured one for the run; the OS's do-not-disturb on (Windows notifications, macOS Focus); taskbar or
+  Dock off the measured screen where the OS allows; the patch window topmost; all put back exactly, after a stop or a
+  crash too, as part of the snapshot through the engine, one quiet line. One screen: do-not-disturb and the topmost
+  patch only. A layout change resets the video-card curve on this PC, so reload and verify curves after moving the main
+  display, before measuring.
+- PR 2 also: record the refresh rate and VRR state with each calibration, a one-line "Set it to 500 Hz" through the
+  refresh class when the rate is below the maximum, and in Full a short grey re-check at the other rate the person uses
+  when the library flags the model; `doctor` readiness (stick complete and matching the pinned versions, free space,
+  meter seen, library date), one line on the first screen only when something is wrong.
+- PR 3 also: the guided path learns each menu control instead of hunting: lowest, highest and (if needed) middle
+  readings with the ranges the person types, a fitted response, "Set Brightness to 37", one confirming read; fixed order
+  (picture mode, colour space, temperature preset, gamma preset, brightness, RGB gains, brightness again); never past
+  the point where 95 to 100 % steps clip; saved with the unit and as a "learned on one unit" model entry; Quick does
+  only preset pick, brightness and white gains; one large-type instruction per screen that advances by itself when the
+  reading shows the change. Other user accounts on the computer are named in the report as not covered, with how to
+  cover them (no admin route).
+- PR 4 also: a "What plugs into this screen" card for the sources the person picks (PS5 and Xbox HDR values from the
+  measured peak and black, Windows HDR Calibration and SDR brightness, output range and 4:4:4, the TV input's enhanced
+  format, game mode and HGiG), checked through the capture stick when present.
+- Report and look, left from the sharp-report PR: the bottom bar's generic `Continue` should say what each step does
+  (with the one-button path); the "best screen" goal measures each screen twice (its quick check, then the report's
+  before on the hang step); the before is taken after the menu settings the set-up step asks for (said in the report),
+  so a truly out-of-box before needs the hang step moved ahead of set-up; `--scale` is egui's zoom, a real 125 or 150 %
+  Windows scale was not tried; the SF Pro weights on a Mac were type-checked, never drawn.
+- Edges and corners (with the Extras diet): off by default, one opt-in at the end of a calibration and in Check this
+  screen (5 or 9 positions, line-up ring at each, white, mid grey and black against the centre, lines in data in the
+  ISO 14861 style), honest outcomes (calibrate at the centre; a model's uniformity switch measured on and off; normal,
+  worth knowing, or ask the shop), black readings for bleed (the meter cannot see IPS glow), the map kept with the unit.
+- PR 5 library data: bundled sources with their notices and pinned hashes (linuxhw EDID index, hwdata pnp.ids,
+  ddccontrol-db as read-only hints, the DisplayCAL corrections we use, MonitorPicks panel labels; GPL data as separate
+  unmodified files), lookups only for one linuxhw file and one DisplayCAL query per unknown model, cached, never
+  blocking; review-site facts by hand only (no fetcher) as optional model fields with source and date: recommended
+  settings as a first guess, gamut, brightness, contrast, dimming, firmware traps and the review's post-calibration
+  numbers shown in Details beside this unit's ("A reviewed unit reached 1.1; this one reached 0.9"), a review link the
+  person can open, and a "models to look up" list in the store.
+- Parked: Linux port (nobody the kit is for uses it today; shared modules stay portable), ageing and wear tracking,
+  replay of recorded runs, twin copy, HDR colour-volume extras, re-check reminders, vendor paths for Gigabyte, Acer,
+  BenQ and Dell, the TV's own pattern generator (LG and Panasonic only, protocol varies by model), a portable "match
+  this reference" target file.
+
+- Next PR, "everything sticks" (the rule at the top of CLAUDE.md), not built yet: (1) the kit decides visiting or
+  resident (a TV, a screen that is not this computer's usual one, else one plain question "Does this screen stay with
+  this computer?"); visiting writes the whole result into the screen (picture mode, backlight, colour temperature, 2-
+  and multi-point white balance, gamma preset, colour space, game and processing switches) by a verified network or DDC
+  path or guided menu steps, never a profile; resident writes the screen first, then copies the profile into the OS
+  store and checks no path points at the stick. (2) A leave-behind check as the last step: read everything again,
+  check the installed profile is on the internal disk, the screen's default and loaded by the OS loader, then the power
+  test and the measured fingerprint, then one line per setting "Saved in the TV / monitor / on this computer". (3) Per
+  input and per mode memory from brand data (input, SDR, HDR, Dolby Vision, Game), "apply to all inputs" where the
+  brand has it, and the report names what is not covered. (4) The report shows what the screen's own controls reached
+  and, resident, what the profile adds, both measured. (5) Unknown brands: generic DDC, fingerprint, live guided menu
+  steps ("lower Blue gain, I will say when to stop") and learn mode. (6) A saboteur list in TOML checked at the end
+  (eco and ambient sensors, dynamic contrast, energy saving, auto or AI picture, motion smoothing, HDR auto-switch,
+  firmware picture reset; Night Light, True Tone, Night Shift, Auto HDR, vendor apps reloading their own profile). (7)
+  Resident: a copy of the report and the undo backup also on the computer so undo works without the stick. The vendor
+  read paths and learn mode are on the `vendor-read` branch.
+- TV PR after that, "write it into the set": src/tv today has LG ssap, Sony REST and Samsung IP Control requests behind
+  the guarded `Link` with only the dry-run transport, plus ADB for the kit's own pattern app. To build: a per-brand
+  ladder in data (first verified rung wins, all through the engine with read-back): (1) the set's settings API; (2)
+  Android TV over network ADB: documented `settings` keys (unknown keys read-only), else one generic menu walker fed by
+  data (setting, label synonyms per brand and language, expected value) that opens the picture settings, reads the
+  screen with `uiautomator dump`, moves with key events and dumps again to confirm, refusing when the dump does not show
+  what it expects and never entering service or factory menus; (3) webOS and Tizen: the same walker over remote keys only
+  where the API's get or the meter confirms, else guided steps with live readings. Monitors run no code: DDC or the
+  brand's USB path, then guided steps. A full settings snapshot first, per input and mode, `tv::link::fixed_deny` stays,
+  the leave-behind check after a power cycle with the link gone, ADB authorisation and helpers removed at the end unless
+  kept; developer mode offered with one sentence, guided steps the default. No menu walker on LG or Samsung. Android
+  export also dumps `settings list system|secure|global`, readable vendor picture providers and `dumpsys` of the picture
+  service (raw dump kept, known keys labelled from data); definitions per model come as data from an offline library task.
+  Patch style by panel (about 18 % average picture level for dimming LCD TVs, 10 % window for OLED) and per-brand point
+  sets in data (Samsung 2-point 20/100 SDR and 30/80 HDR; Sony 20-point and 6-colour where the mode has them; LG 26-point
+  SDR and 20-point HDR, not 42-point with this meter).
+
 - Stage F (signal check, Extras screen) opened no capture device and measured nothing. The check ran on frames made by
   ffmpeg from the wedge picture (yuyv422 video range, full range, nv12 at 1280x720, a clipped copy, the wedge's own
   Rec. 709 video decoded back) and on made-up ones. Never run: `signal-capture` against a real device (`signal-devices`
@@ -134,5 +262,6 @@ Minor edge cases and later work, found while building the wizard.
 - Mac: Intel DDC (IOI2C) is not built; Intel Macs get guided menu steps. `x86_64-apple-darwin` std is not installed on
   the owner's machines, so only CI (`mac-app`) compiles that target.
 - The Mac CI job `mac-app` builds the universal app but does not upload it (no verified pin for an upload action).
-- Inter and Phosphor fonts (the built-in fonts are used), the line drawings in `data/pictures/`, the Figma frames.
+- The window uses the system's own font (Segoe UI, SF Pro on a Mac, `data/ui/look.toml`); SF's weight axis through
+  `wght` was type-checked, never drawn on a Mac. Still to do: the line drawings in `data/pictures/`, the Figma frames.
 - The `ref_limits` brightness reach is an estimate from the DDC maximum.

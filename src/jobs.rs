@@ -50,6 +50,8 @@ pub enum Job {
     Undo,
     /// Switch the Windows calibration loader on again, through the administrator prompt.
     EnableLoader,
+    /// Download the pinned measuring tools onto the stick (the welcome screen's button).
+    GetTools,
     /// One point of the evenness grid.
     Point,
     /// The colorimeter self-check reading.
@@ -236,6 +238,8 @@ pub enum Outcome {
     Undone(Vec<String>),
     /// The loader's state after the administrator step: `Some(true)` on.
     Loader(Option<bool>),
+    /// The measuring tools are on the stick now.
+    Tools,
     /// White and grey at one point of the evenness grid.
     Point(uniformity::Reading),
     /// The room's light in lux.
@@ -489,7 +493,7 @@ impl DdcInfo {
     }
 }
 
-// ---- detect ---------------------------------------------------------------------------------------------------
+// Finding the screens.
 
 pub fn detect() -> Result<Detected> {
     let displays = crate::display::list()?;
@@ -524,7 +528,7 @@ pub fn instruments() -> Result<Vec<(u32, String)>> {
         .collect())
 }
 
-// ---- monitor set-up -------------------------------------------------------------------------------------------
+// Monitor set-up.
 
 /// Open the monitor's DDC link, read what it lists and save the settings that may be changed, in `backup.json`.
 pub fn setup(u: &Unit, monitor_name: &str) -> Result<DdcInfo> {
@@ -590,7 +594,7 @@ fn open_ddc(u: &Unit) -> Result<Ddc> {
     Ok(d)
 }
 
-// ---- readings -------------------------------------------------------------------------------------------------
+// Readings.
 
 fn stamp() -> String {
     chrono::Local::now().format("%H%M%S%3f").to_string()
@@ -766,16 +770,51 @@ pub fn read_quick(
     cancel: &AtomicBool,
     emit: &Emit,
 ) -> Result<(Ti3, Analysis)> {
+    read_set(u, "quick", "stage_quick", linear, cancel, emit)
+}
+
+/// The screen exactly as found, on the verification's patch set: no monitor change yet and the curves as loaded, so
+/// the report compares like with like. Kept as `before.ti3` in the run folder.
+pub fn read_before(u: &Unit, cancel: &AtomicBool, emit: &Emit) -> Result<(Ti3, Analysis)> {
+    let (t, a) = read_set(u, "verify", "stage_before", false, cancel, emit)?;
+    if let Some(src) = newest_read(&u.run_dir, "read-verify-") {
+        let _ = std::fs::copy(src, u.run_dir.join("before.ti3"));
+    }
+    Ok((t, a))
+}
+
+fn newest_read(dir: &Path, prefix: &str) -> Option<PathBuf> {
+    std::fs::read_dir(dir)
+        .ok()?
+        .flatten()
+        .map(|e| e.path())
+        .filter(|p| {
+            p.extension().is_some_and(|x| x == "ti3")
+                && p.file_name()
+                    .is_some_and(|n| n.to_string_lossy().starts_with(prefix))
+        })
+        .max_by_key(|p| p.metadata().and_then(|m| m.modified()).ok())
+}
+
+fn read_set(
+    u: &Unit,
+    set: &str,
+    stage: &str,
+    linear: bool,
+    cancel: &AtomicBool,
+    emit: &Emit,
+) -> Result<(Ti3, Analysis)> {
+    let total = patch_count(&data::patches(set)).unwrap_or(14).max(1);
     let mut n = 0u32;
-    let t = run_measure(u, "quick", &read_opts(u, linear)?, cancel, |l| {
+    let t = run_measure(u, set, &read_opts(u, linear)?, cancel, |l| {
         if crate::progress::parse_patch_line(&l.to_lowercase()).is_some() {
             n += 1;
             emit(Event::Progress {
                 idx: u.idx,
                 progress: Progress {
-                    stage: "stage_quick".into(),
+                    stage: stage.into(),
                     readings: n,
-                    fraction: n as f32 / 14.0,
+                    fraction: n as f32 / total as f32,
                     note: String::new(),
                 },
             });
@@ -783,6 +822,15 @@ pub fn read_quick(
     })?;
     let a = analyse::analyse(&t)?;
     Ok((t, a))
+}
+
+/// NUMBER_OF_SETS of a `.ti1`.
+fn patch_count(ti1: &Path) -> Option<u32> {
+    std::fs::read_to_string(ti1)
+        .ok()?
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("NUMBER_OF_SETS"))
+        .and_then(|v| v.trim().parse().ok())
 }
 
 /// Black patch level with the rest of the screen black (`fill`) or showing whatever the window above it shows.
@@ -802,7 +850,7 @@ pub fn read_black(u: &Unit, fill: bool, cancel: &AtomicBool) -> Result<f64> {
     Ok(k.xyz[1])
 }
 
-// ---- loops that change the monitor ----------------------------------------------------------------------------
+// Loops that change the monitor.
 
 fn gain_codes() -> [u8; 3] {
     [0x16, 0x18, 0x1A]
@@ -1064,7 +1112,7 @@ pub fn set_white(
     })
 }
 
-// ---- calibrate ------------------------------------------------------------------------------------------------
+// Calibrate.
 
 /// The goal of one calibration, resolved from a preset or a reference screen.
 #[derive(Debug, Clone)]
@@ -1207,7 +1255,7 @@ pub fn calibrate(
     Ok((finished, base.with_extension("cal")))
 }
 
-// ---- verify and install ---------------------------------------------------------------------------------------
+// Verify and install.
 
 /// The program's own check (never dispcal's): measure the verification patches with the new calibration applied,
 /// then install the profile for the current user and switch the loader back on.
@@ -1231,6 +1279,7 @@ pub fn verify_and_install(
             observer: u.observer.clone(),
             ..Default::default()
         };
+        let total = patch_count(&data::patches("verify")).unwrap_or(87).max(1);
         let mut n = 0u32;
         let t = run_measure(u, "verify", &opts, cancel, |l| {
             if crate::progress::parse_patch_line(&l.to_lowercase()).is_some() {
@@ -1240,7 +1289,7 @@ pub fn verify_and_install(
                     progress: Progress {
                         stage: "stage_verify".into(),
                         readings: n,
-                        fraction: n as f32 / 61.0,
+                        fraction: n as f32 / total as f32,
                         note: String::new(),
                     },
                 });
@@ -1307,7 +1356,7 @@ pub fn verify_and_install(
     Ok((analysis, installed, loader_off))
 }
 
-// ---- undo -----------------------------------------------------------------------------------------------------
+// Undo.
 
 /// Which of a screen's logged changes the finish screen's undo covers. It is limited to this visit and this screen:
 /// earlier calibrations of the screen stay as they are.
@@ -1500,7 +1549,7 @@ fn restore_curves(u: &Unit) {
     }
 }
 
-// ---- requests -------------------------------------------------------------------------------------------------
+// Requests.
 
 /// What the window asks a worker thread to do.
 pub enum Request {
@@ -1514,6 +1563,8 @@ pub enum Request {
     /// A reading of a screen that is not connected to this computer.
     Spot(Unit),
     Quick(Unit, Pipeline),
+    /// The report's "before": the verification's patches on the screen as found.
+    Before(Unit, Pipeline),
     Black {
         unit: Unit,
         fill: bool,
@@ -1557,6 +1608,7 @@ pub enum Request {
         side: crate::changes::Side,
     },
     EnableLoader,
+    GetTools,
     /// One point of the evenness grid; the patch is drawn at `at` (0 to 1 across, 0 to 1 down).
     Point {
         unit: Unit,
@@ -1619,7 +1671,7 @@ impl Request {
             Request::Instruments => Job::Instruments,
             Request::Setup { .. } => Job::Setup,
             Request::Read(_) | Request::Spot(_) => Job::Read,
-            Request::Quick(..) => Job::Quick,
+            Request::Quick(..) | Request::Before(..) => Job::Quick,
             Request::Black { fill: true, .. } => Job::DimmingBlack,
             Request::Black { .. } => Job::DimmingWhite,
             Request::Brightness { .. } => Job::Brightness,
@@ -1628,6 +1680,7 @@ impl Request {
             Request::Verify { .. } => Job::Verify,
             Request::Undo { .. } | Request::Redo { .. } | Request::Preview { .. } => Job::Undo,
             Request::EnableLoader => Job::EnableLoader,
+            Request::GetTools => Job::GetTools,
             Request::Point { .. } => Job::Point,
             Request::Meter(_) => Job::Meter,
             Request::Ambient { .. } => Job::Ambient,
@@ -1644,6 +1697,7 @@ impl Request {
             Request::Detect
             | Request::Instruments
             | Request::EnableLoader
+            | Request::GetTools
             | Request::Ambient { .. }
             | Request::SetupCheck { .. } => 0,
             Request::Lut { idx, .. } => *idx,
@@ -1655,6 +1709,7 @@ impl Request {
             | Request::Read(unit)
             | Request::Spot(unit)
             | Request::Quick(unit, _)
+            | Request::Before(unit, _)
             | Request::Black { unit, .. }
             | Request::Brightness { unit, .. }
             | Request::White { unit, .. }
@@ -1673,6 +1728,7 @@ impl Request {
             Request::Detect
             | Request::Instruments
             | Request::EnableLoader
+            | Request::GetTools
             | Request::Ambient { .. }
             | Request::SetupCheck { .. }
             | Request::Lut { .. } => None,
@@ -1684,6 +1740,7 @@ impl Request {
             | Request::Read(unit)
             | Request::Spot(unit)
             | Request::Quick(unit, _)
+            | Request::Before(unit, _)
             | Request::Black { unit, .. }
             | Request::Brightness { unit, .. }
             | Request::White { unit, .. }
@@ -1698,6 +1755,7 @@ impl Request {
     }
 
     fn run(self, cancel: &AtomicBool, emit: &Emit) -> Result<Outcome> {
+        let before = matches!(self, Request::Before(..));
         match self {
             Request::Detect => Ok(Outcome::Detected(Box::new(detect()?))),
             Request::Instruments => Ok(Outcome::Instruments(instruments()?)),
@@ -1709,8 +1767,12 @@ impl Request {
                 &u.observer,
                 cancel,
             )?)),
-            Request::Quick(u, pipe) => {
-                let (t, analysis) = read_quick(&u, false, cancel, emit)?;
+            Request::Quick(u, pipe) | Request::Before(u, pipe) => {
+                let (t, analysis) = if before {
+                    read_before(&u, cancel, emit)?
+                } else {
+                    read_quick(&u, false, cancel, emit)?
+                };
                 let solve = solve::white_solve(&t, [100.0; 3], pipe.white_gain_exponent, None).ok();
                 Ok(Outcome::Quick {
                     analysis: Box::new(analysis),
@@ -1757,6 +1819,16 @@ impl Request {
                 Ok(Outcome::Undone(preview_run(&unit, id, side)?))
             }
             Request::EnableLoader => Ok(Outcome::Loader(enable_loader_elevated()?)),
+            Request::GetTools => {
+                let root = crate::paths::stick_root();
+                crate::prepare::prepare_argyll(
+                    &root,
+                    &root.join("tools").join("downloads"),
+                    Some(crate::paths::platform_dir()),
+                    &mut |_| {},
+                )?;
+                Ok(Outcome::Tools)
+            }
             Request::Point { unit, cfg, at } => {
                 Ok(Outcome::Point(read_point(&unit, &cfg, at, cancel)?))
             }
@@ -1832,7 +1904,7 @@ pub fn spawn(mut req: Request, cancel: Arc<AtomicBool>, emit: Emit) {
     });
 }
 
-// ---- a screen that is not connected ---------------------------------------------------------------------------
+// A screen that is not connected.
 
 /// `Result is XYZ: 123.4 130.2 140.1, D50 Lab: ...` -> the XYZ.
 pub fn parse_spot_xyz(lines: &[String]) -> Option<[f64; 3]> {

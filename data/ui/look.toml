@@ -1,0 +1,32 @@
+# The window's fonts and type scale (src/app/theme.rs). A missing file falls back to the next, then to egui's own.
+# egui's Ubuntu Light has no hinting and lands between pixels at 100 %; Segoe UI and SF Pro are hinted and have a semibold.
+# Paths may start with {windir} or ~; `wght` picks the weight of a variable font (SF).
+
+[fonts.windows]
+regular = [{ path = "{windir}/Fonts/segoeui.ttf" }]
+semibold = [{ path = "{windir}/Fonts/seguisb.ttf" }]
+mono = [{ path = "{windir}/Fonts/CascadiaMono.ttf" }, { path = "{windir}/Fonts/consola.ttf" }]
+
+[fonts.macos]
+regular = [{ path = "/System/Library/Fonts/SFNS.ttf", wght = 400.0 }]
+semibold = [{ path = "/System/Library/Fonts/SFNS.ttf", wght = 600.0 }]
+mono = [{ path = "/System/Library/Fonts/SFNSMono.ttf", wght = 400.0 }]
+
+# Sub-pixel binning blurs glyphs (egui's own note), so each glyph lands on a whole pixel; full hinting also fits stems
+# horizontally.
+[render]
+hinting = true
+subpixel_binning = false
+full_hinting = true
+
+# Points (a pixel at 100 %). Body 16 reads from a step back; small text never under 13.
+[type]
+title = 26.0
+section = 18.0
+body = 16.0
+small = 14.0
+button = 15.0
+mono = 14.0
+# A big figure on a finished screen and the score on the report.
+figure = 44.0
+metric = 28.0

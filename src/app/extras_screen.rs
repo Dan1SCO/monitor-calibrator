@@ -85,7 +85,7 @@ impl App {
         }
     }
 
-    // ---- the Extras screen ---------------------------------------------------------------------------------------
+    // The Extras screen.
 
     pub(super) fn s_extras(&mut self, ui: &mut Ui) {
         theme::title(ui, &self.t("extras_title"));
@@ -118,6 +118,9 @@ impl App {
         if self.signal_open {
             self.signal_panel(ui);
         }
+        if self.check.open {
+            self.check_panel(ui);
+        }
         ui.add_space(8.0);
         if disclosure(ui, self.observer_open, &self.t("extras_measuring")).clicked() {
             self.observer_open = !self.observer_open;
@@ -129,6 +132,11 @@ impl App {
 
     fn run_start_extra(&mut self, id: &str) {
         match id {
+            "check_screen" => {
+                self.signal_open = false;
+                self.comfort.tool = None;
+                self.open_check();
+            }
             "check_setup" => {
                 self.signal_open = false;
                 self.comfort.tool = Some(Tool::Setup);
@@ -164,7 +172,7 @@ impl App {
         }
     }
 
-    // ---- the card on a finished screen ---------------------------------------------------------------------------
+    // The card on a finished screen.
 
     pub(super) fn extras_card(&mut self, ui: &mut Ui, i: usize) {
         let list: Vec<ExtraDef> = self
@@ -218,7 +226,7 @@ impl App {
         }
     }
 
-    // ---- the signal check ----------------------------------------------------------------------------------------
+    // The signal check.
 
     /// A screenshot run only: `MC_SHOT_SIGNAL` is "raw file,WxH,format" and fills the result; the device list is a
     /// made-up one. Nothing is opened.
@@ -278,6 +286,16 @@ impl App {
             d.after = Some(a);
             d.profile = Some(path);
             d.installed = true;
+        }
+        if let Ok(p) = std::env::var("MC_SHOT_BEFORE")
+            && let Ok(t) = crate::ti3::Ti3::read(std::path::Path::new(&p))
+            && let Ok(a) = crate::analyse::analyse(&t)
+            && let Some(d) = self.displays.first_mut()
+        {
+            d.before = Some(a);
+        }
+        if let Ok(k) = std::env::var("MC_SHOT_TARGET") {
+            self.target_key = k;
         }
     }
 

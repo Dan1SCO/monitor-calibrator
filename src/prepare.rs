@@ -141,6 +141,17 @@ pub fn prepare(
     only: Option<&str>,
     log: &mut dyn FnMut(&str),
 ) -> Result<()> {
+    prepare_argyll(stick, cache, only, log)?;
+    prepare_ffmpeg(stick, cache, only, log)
+}
+
+/// Only the measuring tools (the pinned Argyll build, SHA-256 checked); the window's "Get the measuring tools" button.
+pub fn prepare_argyll(
+    stick: &Path,
+    cache: &Path,
+    only: Option<&str>,
+    log: &mut dyn FnMut(&str),
+) -> Result<()> {
     let tools = data::tools()?;
     fs::create_dir_all(cache)?;
     for p in tools
@@ -169,7 +180,7 @@ pub fn prepare(
         tools.argyll.source_url
     );
     fs::write(stick.join("tools").join("ARGYLL-NOTICE.txt"), notice)?;
-    prepare_ffmpeg(stick, cache, only, log)
+    Ok(())
 }
 
 /// Fetch the pinned ffmpeg builds (data/tools.toml `[ffmpeg]`) and put the listed files under `tools/<platform>/`.

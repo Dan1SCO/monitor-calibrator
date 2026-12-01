@@ -4,8 +4,8 @@
 use super::{
     App, Dimming, Overlay, OverlayKind,
     theme::{
-        self, body, callout, choice_row, hairline, meta, quiet, section, status, tick_row, title,
-        value_row,
+        self, Semibold, body, callout, choice_row, hairline, meta, quiet, section, status,
+        tick_row, title, value_row,
     },
 };
 use crate::{
@@ -115,7 +115,7 @@ impl App {
         ui.add_space(16.0);
     }
 
-    // ---- 1 to 5 -------------------------------------------------------------------------------------------------
+    // Steps 1 to 5.
 
     fn s_welcome(&mut self, ui: &mut Ui) {
         if crate::paths::translocated() {
@@ -136,21 +136,30 @@ impl App {
         for w in self.data_warnings.iter().chain(&self.ccss_warnings) {
             callout(ui, &self.t("welcome_data_warning"), w);
         }
-        if crate::paths::argyll_bin().is_none() && self.argyll_error.is_some() {
-            let dir = crate::paths::stick_root()
-                .join("tools")
-                .join(crate::paths::platform_dir())
-                .join("bin");
+        if crate::paths::argyll_bin().is_none() {
+            // A development checkout or a stick made without tools: one button fetches the pinned, checked build.
             callout(
                 ui,
-                &self.tf(
-                    "welcome_kit_missing",
-                    &[("path", dir.display().to_string())],
-                ),
+                &self.t("welcome_kit_missing"),
                 &self.t("welcome_kit_missing_fix"),
             );
-        }
-        if let Some(e) = &self.argyll_error {
+            let getting = self.busy == Some(Job::GetTools);
+            ui.horizontal(|ui| {
+                if theme::primary_button(ui, &self.t("btn_get_tools"), !getting && !self.is_busy())
+                    .clicked()
+                {
+                    self.tools_error = None;
+                    self.spawn(Request::GetTools);
+                }
+                if getting {
+                    ui.spinner();
+                    quiet(ui, &self.t("welcome_getting_tools"));
+                }
+            });
+            if let Some(e) = &self.tools_error {
+                callout(ui, &self.t("welcome_tools_download_failed"), e);
+            }
+        } else if let Some(e) = &self.argyll_error {
             callout(ui, &self.t("welcome_tools_error"), e);
         }
         if !self.detected && self.argyll_error.is_none() {
@@ -407,7 +416,7 @@ impl App {
         });
     }
 
-    // ---- target and matching ----------------------------------------------------------------------------------------
+    // Target and matching.
 
     fn s_target(&mut self, ui: &mut Ui) {
         self.head(ui, "target");
@@ -764,7 +773,7 @@ impl App {
         }
     }
 
-    // ---- per screen -------------------------------------------------------------------------------------------------
+    // Per screen.
 
     fn s_monitor_setup(&mut self, ui: &mut Ui) {
         self.head_named(ui, "monitor_setup");
@@ -809,10 +818,10 @@ impl App {
             ui.horizontal_top(|ui| {
                 ui.label(
                     egui::RichText::new(format!("{}.", n + 1))
-                        .size(18.0)
-                        .strong(),
+                        .size(theme::ty().body)
+                        .semibold(),
                 );
-                ui.add(egui::Label::new(egui::RichText::new(s).size(18.0)).wrap());
+                ui.add(egui::Label::new(egui::RichText::new(s).size(theme::ty().body)).wrap());
             });
         }
         if self.monitor_of(i).is_some_and(|m| m.traps.oled_dims_static) {
@@ -856,8 +865,15 @@ impl App {
                 format!("hang_{n}")
             };
             ui.horizontal_top(|ui| {
-                ui.label(egui::RichText::new(format!("{n}.")).size(18.0).strong());
-                ui.add(egui::Label::new(egui::RichText::new(self.t(&key)).size(18.0)).wrap());
+                ui.label(
+                    egui::RichText::new(format!("{n}."))
+                        .size(theme::ty().body)
+                        .semibold(),
+                );
+                ui.add(
+                    egui::Label::new(egui::RichText::new(self.t(&key)).size(theme::ty().body))
+                        .wrap(),
+                );
             });
         }
         ui.add_space(12.0);
@@ -915,7 +931,8 @@ impl App {
         meta(ui, &self.t("row_brightness"));
         ui.label(
             egui::RichText::new(live.map_or("--".to_string(), |r| format!("{:.0}", r.nits)))
-                .size(56.0),
+                .size(theme::ty().figure)
+                .semibold(),
         );
         if let Some(g) = goal {
             let band = self.pipe.brightness_band_pct;
@@ -1119,7 +1136,7 @@ impl App {
         ui.add_space(8.0);
         ui.label(
             egui::RichText::new(self.tf("measure_count", &[("n", p.readings.to_string())]))
-                .size(32.0),
+                .size(theme::ty().metric),
         );
         ui.horizontal(|ui| {
             theme::progress_bar(ui, "run_progress", p.fraction);
@@ -1154,7 +1171,7 @@ impl App {
         }
     }
 
-    // ---- done ---------------------------------------------------------------------------------------------------------
+    // The finished screens.
 
     fn s_done(&mut self, ui: &mut Ui) {
         let Some(i) = self.pos.display else { return };
@@ -1173,8 +1190,8 @@ impl App {
             .to_string();
         ui.label(
             egui::RichText::new(self.t(&format!("verdict_{verdict}")))
-                .size(20.0)
-                .strong(),
+                .size(theme::ty().section)
+                .semibold(),
         );
         ui.add_space(8.0);
         let goal_uv = {
@@ -1266,17 +1283,46 @@ impl App {
             if !d.finished && d.after.is_none() {
                 continue;
             }
-            let v = d.after.as_ref().map_or("still_off".to_string(), |a| {
-                self.pipe
-                    .verdict(self.goal_distance(i, a), self.tone_error(i, a))
-                    .to_string()
-            });
-            value_row(
-                ui,
-                &d.friendly,
-                &self.t(&format!("verdict_short_{v}")),
-                d.matched_to.as_deref().unwrap_or(""),
-            );
+            let aim = self.aim(i);
+            let profile = d
+                .profile
+                .as_ref()
+                .filter(|_| d.installed)
+                .and_then(|p| p.file_stem())
+                .map(|s| s.to_string_lossy().into_owned());
+            match crate::verdict::shared() {
+                Some(cfg) => {
+                    let page = crate::verdict::build(
+                        cfg,
+                        &crate::verdict::Input {
+                            before: d.before.as_ref(),
+                            after: d.after.as_ref(),
+                            aim: &aim,
+                            changes: &d.changes,
+                            profile: profile.as_deref(),
+                            evenness: d.even.summary.as_ref(),
+                            gamut: crate::gamut::shared(),
+                        },
+                    );
+                    if self.displays.len() > 1 {
+                        section(ui, &d.friendly);
+                    }
+                    report_summary(ui, cfg, &page);
+                }
+                None => {
+                    let v = d.after.as_ref().map_or("still_off".to_string(), |a| {
+                        self.pipe
+                            .verdict(self.goal_distance(i, a), self.tone_error(i, a))
+                            .to_string()
+                    });
+                    value_row(
+                        ui,
+                        &d.friendly,
+                        &self.t(&format!("verdict_short_{v}")),
+                        d.matched_to.as_deref().unwrap_or(""),
+                    );
+                }
+            }
         }
         ui.add_space(8.0);
         if let Some(p) = self.report_path.clone() {
@@ -1390,6 +1436,99 @@ impl App {
                 });
             });
         });
+    }
+}
+
+/// The finish screen's short form of the report: the headline, the score, and one row per stat with its verdict. The
+/// same `Page` the HTML report draws, so the window and the file never disagree.
+pub(super) fn report_summary(
+    ui: &mut Ui,
+    cfg: &crate::verdict::Config,
+    page: &crate::verdict::Page,
+) {
+    use crate::verdict::Mark;
+    let p = theme::palette_of(ui);
+    let t = theme::ty();
+    if !page.headline.is_empty() {
+        ui.label(
+            egui::RichText::new(&page.headline)
+                .size(t.section)
+                .semibold(),
+        );
+        ui.add_space(4.0);
+    }
+    if let Some(after) = page.score_after.or(page.score_before) {
+        ui.horizontal(|ui| {
+            if let (Some(b), Some(_)) = (page.score_before, page.score_after) {
+                ui.label(
+                    egui::RichText::new(b.to_string())
+                        .size(t.metric)
+                        .color(p.text2),
+                );
+                ui.label(
+                    egui::RichText::new("\u{2192}")
+                        .size(t.section)
+                        .color(p.text2),
+                );
+            }
+            ui.label(
+                egui::RichText::new(after.to_string())
+                    .size(t.metric)
+                    .semibold()
+                    .color(p.accent),
+            );
+            ui.label(
+                egui::RichText::new(cfg.word("out_of"))
+                    .size(t.body)
+                    .color(p.text2),
+            );
+            ui.add_space(8.0);
+            ui.label(
+                egui::RichText::new(&page.score_band)
+                    .size(t.body)
+                    .semibold(),
+            );
+            ui.label(
+                egui::RichText::new(cfg.word("score"))
+                    .size(t.small)
+                    .color(p.text2),
+            );
+        });
+        meta(ui, &page.score_explain);
+    }
+    ui.add_space(8.0);
+    for st in &page.stats {
+        hairline(ui);
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.label(egui::RichText::new(&st.label).size(t.body).semibold());
+            let v = match (&st.before, &st.after) {
+                (Some(b), Some(a)) => format!("{b}  \u{2192}  {a}"),
+                (Some(x), None) | (None, Some(x)) => x.clone(),
+                (None, None) => String::new(),
+            };
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.label(egui::RichText::new(v).size(t.body));
+            });
+        });
+        match st.mark {
+            Mark::Good => status(ui, true, &st.line),
+            Mark::Bad => status(ui, false, &st.line),
+            Mark::Fair | Mark::Info => theme::marked(ui, theme::Icon::Info, p.text2, &st.line),
+        }
+        ui.add_space(4.0);
+    }
+    if !page.did.is_empty() {
+        section(ui, &cfg.word("did_title"));
+        for l in &page.did {
+            status(ui, true, l);
+        }
+    }
+    if !page.cannot.is_empty() {
+        section(ui, &cfg.word("cannot_title"));
+        for l in &page.cannot {
+            quiet(ui, l);
+        }
     }
 }
 

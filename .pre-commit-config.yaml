@@ -26,6 +26,13 @@ repos:
         types_or: [rust, toml]
         pass_filenames: false
         require_serial: true
+      - id: report-demo
+        name: demo reports and their pictures up to date
+        entry: cargo run --locked -q -- report-demo --check
+        language: unsupported
+        files: ^(src/|data/|docs/report-demo/|docs/screens/report/)
+        pass_filenames: false
+        require_serial: true
       - id: test
         name: cargo test (tests)
         entry: cargo test --locked

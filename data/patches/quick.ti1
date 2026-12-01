@@ -1,7 +1,7 @@
 CTI1
 
 DESCRIPTOR "Quick check: white, black, greys, primaries"
-ORIGINATOR "msi-monitor-tools"
+ORIGINATOR "screen-lab"
 CREATED "2026-11-30"
 KEYWORD "APPROX_WHITE_POINT"
 APPROX_WHITE_POINT "95.045 100.000 108.905"

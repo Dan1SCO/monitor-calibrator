@@ -27,6 +27,9 @@ pub struct Analysis {
     pub primaries: Option<[[f64; 2]; 3]>,
     /// Triangle area of the measured primaries over the sRGB triangle, in percent.
     pub srgb_area_pct: Option<f64>,
+    /// Every patch as read (absolute XYZ): the colour accuracy of the report is worked out from these.
+    #[serde(default)]
+    pub patches: Vec<crate::ti3::Patch>,
 }
 
 fn tri_area(p: [[f64; 2]; 3]) -> f64 {
@@ -70,6 +73,7 @@ pub fn analyse(t: &Ti3) -> Result<Analysis> {
         gamma_avg,
         primaries,
         srgb_area_pct: primaries.map(|p| 100.0 * tri_area(p) / tri_area(SRGB_PRIMARIES)),
+        patches: t.patches.clone(),
     })
 }
 

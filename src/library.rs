@@ -56,7 +56,7 @@ pub fn ccss_files() -> Vec<PathBuf> {
     v
 }
 
-// ---- files as the library writes them -----------------------------------------------------------------------
+// Files as the library writes them.
 
 #[derive(Debug, Deserialize)]
 struct RawEdid {
@@ -125,7 +125,7 @@ struct RawPanel {
     sources: Vec<String>,
 }
 
-// ---- the library in memory ----------------------------------------------------------------------------------
+// The library in memory.
 
 /// One marketing model. `slug` is `<brand folder>/<file name>`, for example `msi/mpg-271qr-x50`.
 #[derive(Debug, Clone)]
