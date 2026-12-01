@@ -1,0 +1,5 @@
+/target
+# Written on the stick at run time or fetched by prepare-stick
+/tools
+/results
+/docs/research/appllama/

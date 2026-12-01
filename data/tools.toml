@@ -1,0 +1,21 @@
+# Pinned colour-measurement tools. prepare-stick downloads each package, checks the SHA-256 and unpacks it into
+# tools/<platform>/. Update by changing version, url and sha256 together (download the file and hash it).
+[argyll]
+version = "3.5.0"
+licence_url = "https://www.argyllcms.com/License.txt"
+source_url = "https://www.argyllcms.com/Argyll_V3.5.0_src.zip"
+
+[[argyll.package]]
+platform = "win"
+url = "https://www.argyllcms.com/Argyll_V3.5.0_win64_exe.zip"
+sha256 = "c80f78ba30e715079a00a14c2e7c9f533c58e6c8fdbc27f2d32b3d7813f9d132"
+
+[[argyll.package]]
+platform = "mac-arm64"
+url = "https://www.argyllcms.com/Argyll_V3.5.0_macOS11_arm64_bin.tgz"
+sha256 = "b1f27d638ddca054db3f5ff866410d5b36f179770cee5591f116352b1853d957"
+
+[[argyll.package]]
+platform = "mac-x64"
+url = "https://www.argyllcms.com/Argyll_V3.5.0_osx10.6_x86_64_bin.tgz"
+sha256 = "69fcab29d555890434e90c91f7a2b86f0a21551f194dd816a8681d0f7e99a01d"

@@ -1,0 +1,34 @@
+# Checks that run before every commit. Set up once per clone: prek install
+# Run them all by hand: prek run --all-files
+# reference/ and data/ccss/ are copies of measurement data and seed scripts: kept byte for byte
+exclude: ^(reference|data/ccss)/
+repos:
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+  - repo: local
+    hooks:
+      - id: fmt
+        name: cargo fmt (layout)
+        entry: cargo fmt --all
+        language: unsupported
+        types: [rust]
+        pass_filenames: false
+      - id: clippy
+        name: cargo clippy (lint and types)
+        entry: cargo clippy --locked --all-targets -- -D warnings
+        language: unsupported
+        types_or: [rust, toml]
+        pass_filenames: false
+        require_serial: true
+      - id: test
+        name: cargo test (tests)
+        entry: cargo test --locked
+        language: unsupported
+        types_or: [rust, toml]
+        pass_filenames: false

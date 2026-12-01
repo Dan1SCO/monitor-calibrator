@@ -1,0 +1,119 @@
+//! White-point gain solve, ported from `reference/calibration/cal-lib.ps1` (Get-WhiteSolve).
+
+use crate::ti3::Ti3;
+use anyhow::{Context, Result};
+
+/// CIE 1976 u'v' of D65.
+pub const D65_UV: [f64; 2] = [0.1978, 0.4683];
+pub const D65_XY: [f64; 2] = [0.3127, 0.3290];
+
+pub fn xy(xyz: [f64; 3]) -> [f64; 2] {
+    let s = xyz[0] + xyz[1] + xyz[2];
+    [xyz[0] / s, xyz[1] / s]
+}
+
+pub fn uv(xyz: [f64; 3]) -> [f64; 2] {
+    let d = xyz[0] + 15.0 * xyz[1] + 3.0 * xyz[2];
+    [4.0 * xyz[0] / d, 9.0 * xyz[1] / d]
+}
+
+/// Distance in u'v' between a white and D65.
+pub fn duv_from_d65(xyz: [f64; 3]) -> f64 {
+    let c = uv(xyz);
+    ((c[0] - D65_UV[0]).powi(2) + (c[1] - D65_UV[1]).powi(2)).sqrt()
+}
+
+/// McCamy's correlated colour temperature from xy.
+pub fn cct(xy: [f64; 2]) -> f64 {
+    let n = (xy[0] - 0.3320) / (0.1858 - xy[1]);
+    449.0 * n.powi(3) + 3525.0 * n * n + 6823.3 * n + 5520.33
+}
+
+pub fn inv3(a: [f64; 9]) -> [f64; 9] {
+    let det = a[0] * (a[4] * a[8] - a[5] * a[7]) - a[1] * (a[3] * a[8] - a[5] * a[6])
+        + a[2] * (a[3] * a[7] - a[4] * a[6]);
+    [
+        (a[4] * a[8] - a[5] * a[7]) / det,
+        (a[2] * a[7] - a[1] * a[8]) / det,
+        (a[1] * a[5] - a[2] * a[4]) / det,
+        (a[5] * a[6] - a[3] * a[8]) / det,
+        (a[0] * a[8] - a[2] * a[6]) / det,
+        (a[2] * a[3] - a[0] * a[5]) / det,
+        (a[3] * a[7] - a[4] * a[6]) / det,
+        (a[1] * a[6] - a[0] * a[7]) / det,
+        (a[0] * a[4] - a[1] * a[3]) / det,
+    ]
+}
+
+#[derive(Debug, Clone)]
+pub struct WhiteSolve {
+    /// White luminance, cd/m2.
+    pub lum: f64,
+    pub x: f64,
+    pub y: f64,
+    /// u'v' distance from D65.
+    pub duv: f64,
+    /// Average gamma over the 10..90 % greys.
+    pub gamma: f64,
+    /// Next RGB gains (percent, 0..100).
+    pub next: [i32; 3],
+}
+
+/// Summary and next gains for one measured mode. `gains` are the current gains (percent).
+/// `ref_m` is a measurement from an additive mode, whose primaries stand in for modes that remap colour,
+/// where R+G+B no longer adds up to white (scaled to this mode's white level).
+pub fn white_solve(
+    m: &Ti3,
+    gains: [f64; 3],
+    gain_exp: f64,
+    ref_m: Option<&Ti3>,
+) -> Result<WhiteSolve> {
+    let need = |t: &Ti3, r, g, b| {
+        t.find(r, g, b)
+            .map(|p| p.xyz)
+            .with_context(|| format!("patch {r},{g},{b} missing"))
+    };
+    let w = need(m, 100.0, 100.0, 100.0)?;
+    let k = need(m, 0.0, 0.0, 0.0)?;
+    let keys = [(100.0, 0.0, 0.0), (0.0, 100.0, 0.0), (0.0, 0.0, 100.0)];
+    let mut p = [[0.0; 3]; 3];
+    for (i, (r, g, b)) in keys.into_iter().enumerate() {
+        p[i] = match ref_m {
+            Some(rm) => {
+                let f = w[1] / need(rm, 100.0, 100.0, 100.0)?[1];
+                let q = need(rm, r, g, b)?;
+                [q[0] * f, q[1] * f, q[2] * f]
+            }
+            None => need(m, r, g, b)?,
+        };
+    }
+    let [x, y] = xy(w);
+    let mut gs = Vec::new();
+    for q in [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0] {
+        let r = need(m, q, q, q)?;
+        gs.push(((r[1] - k[1]) / (w[1] - k[1])).ln() / (q / 100.0).ln());
+    }
+    let inv = inv3([
+        p[0][0], p[1][0], p[2][0], p[0][1], p[1][1], p[2][1], p[0][2], p[1][2], p[2][2],
+    ]);
+    // Channel scale = (primaries' mix for D65) / (primaries' mix for the measured white): driven by the white error,
+    // so the primaries not adding up exactly to white (correction-file and measurement error) cancels out.
+    let tgt = [0.95047 * w[1], w[1], 1.08883 * w[1]];
+    let mut cand = [0.0; 3];
+    for r in 0..3 {
+        let num = inv[3 * r] * tgt[0] + inv[3 * r + 1] * tgt[1] + inv[3 * r + 2] * tgt[2];
+        let den = inv[3 * r] * w[0] + inv[3 * r + 1] * w[1] + inv[3 * r + 2] * w[2];
+        cand[r] = gains[r] * (num / den).max(0.01).powf(1.0 / gain_exp);
+    }
+    let mx = cand.iter().copied().fold(f64::MIN, f64::max);
+    let sc = if mx > 100.0 { 100.0 / mx } else { 1.0 };
+    let next = cand.map(|c| (c * sc).round().clamp(0.0, 100.0) as i32);
+    Ok(WhiteSolve {
+        lum: w[1],
+        x,
+        y,
+        duv: duv_from_d65(w),
+        gamma: gs.iter().sum::<f64>() / gs.len() as f64,
+        next,
+    })
+}

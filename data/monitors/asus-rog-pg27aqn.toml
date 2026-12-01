@@ -1,0 +1,13 @@
+# ASUS ROG Swift PG27AQN, 27" 1440p IPS. Findings from reference/pg27aqn/re/control-map.md and the probe runs.
+name = "ASUS ROG PG27AQN"
+vendor = "AUS"
+product = 0x27BC
+panel_tech = "wled-ips"
+colour_space_modes = ["sRGB", "Wide Gamut"]
+ccss = "ips-ROG-PG27AQN-srgb.ccss"
+ddc_allowed = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A, 0x72]
+osd_steps_by_hand = ["osd_set_srgb_mode", "osd_variable_backlight_off"]
+
+[traps]
+local_dimming = true
+needs_gamut_clamp = true

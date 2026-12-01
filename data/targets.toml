@@ -1,0 +1,31 @@
+# Calibration presets. curve: power | bt1886 | srgb. nits missing = the display's own maximum
+# (or the reference display's, when matching).
+[target.standard]
+title = "Standard"
+white_xy = [0.3127, 0.3290]
+curve = "power"
+gamma = 2.2
+nits = 120.0
+note = "Everyday use in a normally lit room."
+
+[target.dark-room]
+title = "Dark room"
+white_xy = [0.3127, 0.3290]
+curve = "bt1886"
+gamma = 2.4
+nits = 120.0
+note = "Films and games in a dim room. Uses the screen's real black."
+
+[target.bright-room]
+title = "Bright room"
+white_xy = [0.3127, 0.3290]
+curve = "srgb"
+nits = 160.0
+note = "A bright room or a window nearby."
+
+[target.match]
+title = "Match another screen"
+white_xy = [0.3127, 0.3290]
+curve = "power"
+gamma = 2.2
+note = "White, brightness and tone curve are filled in from the screen you choose to match."

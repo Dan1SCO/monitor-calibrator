@@ -1,0 +1,8 @@
+Eco           gains 94/97/99  white 59 cd/m2  xy 0.3138,0.3276  du'v' 0.0014  gamma 1.99  -> next 93/97/99
+User          gains 93/97/99  white 244 cd/m2  xy 0.3124,0.3280  du'v' 0.0006  gamma 2.21  -> next 93/97/99
+Premium Color gains 95/98/100  white 249 cd/m2  xy 0.3127,0.3281  du'v' 0.0006  gamma 2.21  -> next 95/98/100
+FPS           gains 94/98/100  white 249 cd/m2  xy 0.3132,0.3282  du'v' 0.0008  gamma 2.00  -> next 94/98/100
+Racing        gains 95/98/100  white 251 cd/m2  xy 0.3129,0.3291  du'v' 0.0002  gamma 2.21  -> next 95/98/100
+RTS           gains 94/98/100  white 249 cd/m2  xy 0.3121,0.3283  du'v' 0.0005  gamma 2.22  -> next 94/98/100
+RPG           gains 95/98/100  white 249 cd/m2  xy 0.3134,0.3279  du'v' 0.0011  gamma 2.21  -> next 95/98/100
+Black-White   gains 94/98/100  white 250 cd/m2  xy 0.3125,0.3281  du'v' 0.0005  gamma 2.17  -> next 94/98/100

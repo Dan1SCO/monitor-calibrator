@@ -1,0 +1,13 @@
+# Colorimeter corrections by panel technology. A monitor's own data file can name a better one.
+# These came from the owner's measurements with an i1 Pro 2 reference; add more as models are measured.
+[panel.qd-oled]
+ccss = "qd-oled-AW2725DF.ccss"
+note = "QD-OLED (made with an Alienware AW2725DF)"
+
+[panel.wled-ips]
+ccss = "ips-white-led-LG-UltraGear.ccss"
+note = "White-LED IPS (made with an LG UltraGear)"
+
+[panel.pfs-ips]
+ccss = "pfs-ips-Samsung-G70D.ccss"
+note = "Phosphor-film IPS (made with a Samsung Odyssey G70D)"

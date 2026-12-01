@@ -1,0 +1,7 @@
+# Facts about how accurate known displays are out of the box, used to pick the best reference display.
+# Every entry needs a source; the program drops an entry without one and never shows a fact it cannot cite.
+# [[model]]
+# model = "MacBook Air 13-inch (M-series)"
+# accuracy_score = 0.0..1.0
+# factory_calibrated = true
+# source = "https://..."

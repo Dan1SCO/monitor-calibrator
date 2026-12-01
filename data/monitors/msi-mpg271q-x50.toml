@@ -1,0 +1,13 @@
+# MSI MPG 271Q X50, 27" QD-OLED. Findings from reference/ (calibration and probe runs).
+name = "MSI MPG 271Q X50"
+vendor = "MSI"
+product = 0x3CF4
+panel_tech = "qd-oled"
+colour_space_modes = ["sRGB"]
+ccss = "qd-oled-AW2725DF.ccss"
+ddc_allowed = [0x10, 0x12, 0x14, 0x16, 0x18, 0x1A]
+osd_steps_by_hand = ["osd_set_srgb_mode", "osd_oled_care_off"]
+
+[traps]
+oled_dims_static = true
+needs_gamut_clamp = true

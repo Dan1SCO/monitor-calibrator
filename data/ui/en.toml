@@ -1,0 +1,11 @@
+# Words the program shows, by key. Edit here; no rebuild needed.
+warn_refresh_low = "This screen is running below its best refresh rate. Set it back in Display settings before measuring."
+warn_hdr_on = "HDR is on for this screen. Turn it off in Display settings while measuring."
+note_built_in_no_ddc = "This is a built-in screen. It has no remote controls, so set its brightness with the brightness keys when asked."
+warn_oled_dims_static = "This OLED screen dims still pictures. Turn off its screen-saving or care feature while measuring, or readings will drift."
+warn_local_dimming = "This screen may dim parts of the picture by itself. Turn off local dimming or Variable Backlight in its menu while measuring."
+warn_needs_gamut_clamp = "This screen has a wide colour range. Switch it to its sRGB colour mode, or readings will not match what most content expects."
+warn_mac_true_tone = "On a Mac, turn off True Tone, Night Shift and Automatically adjust brightness while measuring. You can turn them back on afterwards."
+osd_set_srgb_mode = "In the monitor's menu, set the colour space to sRGB."
+osd_oled_care_off = "In the monitor's menu, turn off the OLED screen-saving options (OLED Care) while measuring."
+osd_variable_backlight_off = "In the monitor's menu, turn Variable Backlight off."
