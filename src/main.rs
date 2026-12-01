@@ -906,10 +906,21 @@ struct DemoScreen {
 
 /// One report per screen of `data/demo/demo.toml`, plus a before-only check of each.
 fn report_demo(out: &std::path::Path) -> Result<()> {
+    std::fs::create_dir_all(out)?;
+    for (name, html) in demo_pages()? {
+        let p = out.join(name);
+        std::fs::write(&p, html)?;
+        println!("{}", p.display());
+    }
+    Ok(())
+}
+
+/// The demo reports as (file name, page), drawn in memory.
+fn demo_pages() -> Result<Vec<(String, String)>> {
     let dir = paths::data_dir().join("demo");
     let demo: DemoFile = toml::from_str(&std::fs::read_to_string(dir.join("demo.toml"))?)?;
     let targets = monitor_calibrator::data::targets()?;
-    std::fs::create_dir_all(out)?;
+    let mut pages = vec![];
     for s in demo.screen {
         let t = targets
             .get(&s.target)
@@ -975,37 +986,41 @@ fn report_demo(out: &std::path::Path) -> Result<()> {
             s.profile.clone(),
             s.notes.clone(),
         );
-        let p = out.join(format!("{}.html", s.file));
-        std::fs::write(&p, monitor_calibrator::report::render(&full))?;
-        println!("{}", p.display());
+        pages.push((
+            format!("{}.html", s.file),
+            monitor_calibrator::report::render(&full),
+        ));
         if !has_after {
             continue;
         }
         let check = one(before, None, vec![], None, vec![]);
-        let p = out.join(format!("{}-check.html", s.file));
-        std::fs::write(&p, monitor_calibrator::report::render(&check))?;
-        println!("{}", p.display());
+        pages.push((
+            format!("{}-check.html", s.file),
+            monitor_calibrator::report::render(&check),
+        ));
     }
-    Ok(())
+    Ok(pages)
 }
 
 /// The committed demo reports must be what `report-demo` draws now, and `docs/screens/report/manifest.json` (written by
 /// `scripts/report-pictures.mjs`) must name the same files' SHA-256, so neither a report nor its pictures go stale.
+/// The pages are compared in memory: nothing is written.
 fn report_demo_check(out: &std::path::Path) -> Result<()> {
-    let fresh = std::env::temp_dir().join(format!("mc-report-demo-{}", std::process::id()));
-    report_demo(&fresh)?;
+    use sha2::Digest as _;
     let manifest: std::collections::BTreeMap<String, String> =
         std::fs::read_to_string(Path::new("docs/screens/report/manifest.json"))
             .ok()
             .and_then(|t| serde_json::from_str(&t).ok())
             .unwrap_or_default();
     let mut stale = vec![];
-    for e in std::fs::read_dir(&fresh)?.flatten() {
-        let name = e.file_name().to_string_lossy().into_owned();
-        let now = std::fs::read(e.path())?;
-        if std::fs::read(out.join(&name)).ok().as_deref() != Some(now.as_slice()) {
+    for (name, html) in demo_pages()? {
+        let hash: String = sha2::Sha256::digest(html.as_bytes())
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        if std::fs::read(out.join(&name)).ok().as_deref() != Some(html.as_bytes()) {
             stale.push(format!("{name}: run `report-demo`"));
-        } else if manifest.get(&name) != Some(&prepare::sha256_file(&e.path())?) {
+        } else if manifest.get(&name) != Some(&hash) {
             stale.push(format!(
                 "{name}: its pictures are older; run `npx -y -p playwright@1.65.1 node scripts/report-pictures.mjs`"
             ));
